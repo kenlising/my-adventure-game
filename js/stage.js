@@ -79,6 +79,7 @@ function openChest(col, row) {
   burst(x, y, "#ffd700", 24, 3.5);
   floatText(x, y - 16, "+200", "#ffd700");
   shake(4, 12);
+  freezeFrame(5);
   beep("chest");
 
   // Pick 3 different upgrades we're allowed to offer.
@@ -145,13 +146,15 @@ function goToNextStage() {
   stage += 1;
   beep("stairs");
 
-  buildMap();            // map.js: brand-new level
+  buildMap();            // map.js: brand-new level (a little bigger each stage)
+  fitCanvas();           // touch.js: phones can show a bit more of a bigger map
   placePlayerAtStart();  // player.js
   spawnShrimpFromMap();  // enemies.js: more shrimp this time!
   resetPickups();        // pickups.js
   iceShots.length = 0;   // weapons.js: clear anything still flying
   flames.length = 0;
   clearEffects();        // effects.js
+  resetFog();            // fog.js: a new map to explore
 
   // Keep health, upgrades and ice cubes, but start the stage fresh otherwise.
   player.hasKey = false;

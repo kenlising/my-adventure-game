@@ -11,6 +11,13 @@ const floatingTexts = [];
 let shakeTime = 0;
 let shakeStrength = 0;
 
+// HIT-STOP: freeze the whole game for a few frames when something big
+// happens. It's tiny (a tenth of a second) but makes hits feel POWERFUL.
+let hitStop = 0;
+function freezeFrame(frames) {
+  hitStop = Math.max(hitStop, frames);
+}
+
 function shake(strength, frames) {
   // A bigger shake replaces a smaller one; a small one doesn't cancel a big one.
   if (strength >= shakeStrength || shakeTime <= 0) {
@@ -93,4 +100,5 @@ function clearEffects() {
   particles.length = 0;
   floatingTexts.length = 0;
   shakeTime = 0;
+  hitStop = 0;
 }

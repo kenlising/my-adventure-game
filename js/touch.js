@@ -51,7 +51,9 @@ function fitCanvas() {
   const screenW = window.innerWidth;
   const screenH = window.innerHeight;
   canvas.height = 576;
-  canvas.width = Math.round(Math.min(1400, Math.max(800, 576 * (screenW / screenH))));
+  // ...but never wider than the map itself, or you'd see past its edge.
+  const mapWidth = MAP_COLS * TILE;
+  canvas.width = Math.round(Math.min(mapWidth, Math.max(800, 576 * (screenW / screenH))));
   const scale = Math.min(screenW / canvas.width, screenH / canvas.height);
   canvas.style.width = Math.floor(canvas.width * scale) + "px";
   canvas.style.height = Math.floor(canvas.height * scale) + "px";

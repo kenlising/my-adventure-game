@@ -258,11 +258,11 @@ function drawMinimap() {
   ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
   ctx.fillRect(left - 3, top - 3, w + 6, h + 6);
 
-  // Floor, door, key, treasure
+  // Floor, door, key, treasure (only places you've explored: see fog.js)
   for (let row = 0; row < map.length; row++) {
     for (let col = 0; col < map[row].length; col++) {
       const tile = map[row][col];
-      if (tile === "#") continue;
+      if (tile === "#" || !isExplored(col, row)) continue;
       if (tile === "D") ctx.fillStyle = "#8b5a2b";
       else if (tile === "K") ctx.fillStyle = "#ffd700";
       else if (tile === "T" || tile === "O") ctx.fillStyle = "#ff4d4d";
@@ -272,9 +272,10 @@ function drawMinimap() {
     }
   }
 
-  // A dot for a thing at its tile.
+  // A dot for a thing at its tile (if that spot has been explored).
   const dot = (thing, color, size = 3) => {
     const t = tileOf(thing);
+    if (!isExplored(t.col, t.row)) return;
     ctx.fillStyle = color;
     ctx.fillRect(left + t.col * MINI + (MINI - size) / 2, top + t.row * MINI + (MINI - size) / 2, size, size);
   };

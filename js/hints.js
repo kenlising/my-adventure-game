@@ -1,0 +1,61 @@
+// =====================================================================
+//  HINTS: helpful tips that show up ONCE, the first time something
+//  happens (like the first time you see a mantis shrimp).
+//  Each hint has:
+//    id    - a name, so we remember it's been shown
+//    when  - a check that says "now's the time to show this"
+//    text  - the tip
+// =====================================================================
+
+const HINTS = [
+  {
+    id: "start",
+    when: () => true,
+    text: () => "Find the key somewhere far away! The minimap fills in as you explore.",
+  },
+  {
+    id: "mantis",
+    when: () => enemies.some(s => s.kind === "mantis" && s.state === "normal" && onScreen(s)),
+    text: () => "Teal MANTIS shrimp charge when they see you! Step sideways or DIVE through.",
+  },
+  {
+    id: "frozen",
+    when: () => enemies.some(s => s.state === "frozen" && onScreen(s)),
+    text: () => "Combo: DIVE into a frozen shrimp to SHATTER it!",
+  },
+  {
+    id: "steam",
+    when: () => player.spicyTime > 0 && player.iceCubes > 0,
+    text: () => "Combo: freeze a shrimp with ice, then breathe fire on it to STEAM it!",
+  },
+  {
+    id: "butteredMantis",
+    when: () => enemies.some(s => s.kind === "mantis" && s.state === "buttered"),
+    text: () => "Your buttered mantis charges at enemy shrimp for you!",
+  },
+];
+
+const hintsShown = {};
+let hintCooldown = 0; // frames before the next hint may appear (so they don't pile up)
+
+// Called every frame from update.js.
+function checkHints() {
+  if (hintCooldown > 0) {
+    hintCooldown -= 1;
+    return;
+  }
+  for (const h of HINTS) {
+    if (!hintsShown[h.id] && h.when()) {
+      hintsShown[h.id] = true;
+      message = "TIP: " + h.text();
+      hintCooldown = 240; // 4 seconds before another tip
+      return;
+    }
+  }
+}
+
+// Is a thing on screen right now?
+function onScreen(thing) {
+  const t = tileOf(thing);
+  return tileOnScreen(t.col, t.row); // enemies.js
+}

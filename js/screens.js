@@ -3,6 +3,7 @@
 //
 //  Points:  butter a shrimp +30   cook a shrimp +50
 //           buttered shrimp defeats one +40
+//           COMBOS: shatter (dive into frozen) +60, steamed (fire on frozen) +80
 //           open a chest +200     take the stairs +500
 //
 //  The high score is saved in the browser ("localStorage"), so it's
@@ -10,7 +11,7 @@
 // =====================================================================
 
 let score = 0;
-const stats = { cooked: 0, buttered: 0, eaten: 0, frames: 0 };
+const stats = { cooked: 0, buttered: 0, eaten: 0, combos: 0, frames: 0 };
 
 let highScore = 0;
 let bestStage = 0;
@@ -19,9 +20,17 @@ let newRecord = false;
 // Load the saved high score. (try/catch: if the browser doesn't allow
 // saving, we just carry on without it.)
 try {
-  highScore = Number(localStorage.getItem("penguinHighScore")) || 0;
-  bestStage = Number(localStorage.getItem("penguinBestStage")) || 0;
+  highScore = safeWholeNumber(localStorage.getItem("penguinHighScore"));
+  bestStage = safeWholeNumber(localStorage.getItem("penguinBestStage"));
 } catch (e) {}
+
+// Saved data could have been changed by anyone using the browser, so we
+// only accept a sensible whole number (anything else counts as 0).
+function safeWholeNumber(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0 || n > 1e9) return 0;
+  return Math.floor(n);
+}
 
 function addScore(points) {
   score += points;
@@ -148,7 +157,7 @@ function drawGameOverScreen() {
     "Reached stage " + stage,
     "Shrimp cooked: " + stats.cooked,
     "Shrimp buttered: " + stats.buttered,
-    "Chili shrimp eaten: " + stats.eaten,
+    "Chili shrimp eaten: " + stats.eaten + "      Combos: " + stats.combos,
     "Time: " + formatTime(stats.frames),
   ];
   lines.forEach((line, i) => centerText(line, 300 + i * 28, 19, "#dddddd"));

@@ -21,8 +21,23 @@
 //  throw it away and try again. Computers are fast!
 // =====================================================================
 
-const MAP_COLS = 50;          // tiles across
-const MAP_ROWS = 30;          // tiles down
+// The map starts smaller and grows a little each stage, up to a limit.
+const MAP_START_COLS = 40;    // tiles across on stage 1
+const MAP_START_ROWS = 24;    // tiles down on stage 1
+const MAP_GROW_COLS = 2;      // extra tiles across each stage
+const MAP_GROW_ROWS = 1;      // extra tiles down each stage
+const MAP_MAX_COLS = 50;      // never bigger than this
+const MAP_MAX_ROWS = 30;
+let MAP_COLS = MAP_START_COLS; // the current stage's size (set by buildMap)
+let MAP_ROWS = MAP_START_ROWS;
+
+// How big the map is on a stage.
+function mapSizeFor(stageNumber) {
+  return {
+    cols: Math.min(MAP_MAX_COLS, MAP_START_COLS + (stageNumber - 1) * MAP_GROW_COLS),
+    rows: Math.min(MAP_MAX_ROWS, MAP_START_ROWS + (stageNumber - 1) * MAP_GROW_ROWS),
+  };
+}
 const ROOM_ATTEMPTS = 120;    // how many times we try to fit a room in
 const ROOM_MIN_SIZE = 4;      // smallest room (tiles)
 const ROOM_MAX_SIZE = 10;     // biggest room (tiles)
@@ -258,6 +273,9 @@ const map = [];
 // when you take the stairs.) We empty the same map list and refill it,
 // so every file that uses "map" sees the new level.
 function buildMap() {
+  const size = mapSizeFor(stage);
+  MAP_COLS = size.cols;
+  MAP_ROWS = size.rows;
   const rows = generateMap(shrimpCountFor(stage));
   map.length = 0;
   for (const row of rows) map.push(row.split(""));

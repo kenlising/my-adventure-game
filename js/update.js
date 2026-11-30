@@ -35,6 +35,12 @@ function update() {
     return;
   }
 
+  // Hit-stop: a big moment just happened, so freeze for a few frames. (effects.js)
+  if (hitStop > 0) {
+    hitStop -= 1;
+    return;
+  }
+
   // ---- From here on, we're playing! ----
   stats.frames += 1;
   updateEffects(); // effects.js
@@ -92,6 +98,8 @@ function update() {
   updatePickups();  // pickups.js
   updateEnemies();  // enemies.js
   if (gameState !== "playing") return; // a shrimp just knocked us out
+  updateFog();      // fog.js: reveal the minimap around us
+  checkHints();     // hints.js: one-time tips
 
   // What tile is the CENTER of the player standing on?
   const c = centerOf(player);

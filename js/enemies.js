@@ -25,6 +25,8 @@
 //    "mantis" - teal, from stage 2 on. Spots you, winds up, then
 //               CHARGES in a straight line for 2 damage. Dazed (and
 //               harmless) for a moment if it crashes into a wall.
+//               A BUTTERED mantis keeps this skill, and charges at
+//               enemy shrimp instead!
 //
 //  When a shrimp dies, a new one appears somewhere else later.
 //
@@ -158,7 +160,7 @@ function updateEnemies() {
       if (player.butterTime > 0) {
         shrimp.charge = "none"; // even a mantis is scared of butter
         scatter(shrimp);
-      } else if (shrimp.kind === "mantis" && updateMantis(shrimp)) {
+      } else if (shrimp.kind === "mantis" && updateMantis(shrimp, player)) {
         // The mantis is busy winding up, charging or dazed.
       } else {
         // Is a buttered shrimp close by? Get it!
@@ -175,7 +177,14 @@ function updateEnemies() {
       shrimp.frozenTime -= 1;
       if (shrimp.frozenTime <= 0) shrimp.state = "normal"; // thawed out!
     } else if (shrimp.state === "buttered") {
-      huntOtherShrimp(shrimp);
+      // A buttered shrimp keeps its special skills! A buttered mantis
+      // still winds up and charges, but at enemy shrimp instead of you.
+      const target = nearestShrimp(shrimp, isBadShrimp, Infinity);
+      if (shrimp.kind === "mantis" && target && updateMantis(shrimp, target)) {
+        // busy winding up, charging or dazed
+      } else {
+        huntOtherShrimp(shrimp);
+      }
     }
     // "cooked" chili shrimp just sits there smelling delicious.
 
@@ -193,6 +202,8 @@ function updateEnemies() {
         stats.buttered += 1;
         beep("buttered");
         message = "You buttered a shrimp! It's on your side now.";
+      } else if (shrimp.state === "frozen" && player.diveTime > 0) {
+        shatterShrimp(shrimp); // COMBO: dive into a frozen shrimp!
       } else if (shrimp.state === "normal" && player.invincibleTime === 0 &&
                  player.diveTime === 0 && shrimp.charge !== "dazed") {
         if (shrimp.charge === "charging") {
@@ -223,9 +234,11 @@ function updateEnemies() {
   }
 }
 
-// MANTIS SHRIMP behavior. Returns true if the mantis is busy (so it
-// shouldn't do its normal patrolling this frame).
-function updateMantis(m) {
+// MANTIS SHRIMP behavior. "target" is who it wants to charge at: the
+// penguin for an enemy mantis, or an enemy shrimp for a buttered one.
+// Returns true if the mantis is busy (so it shouldn't do its normal
+// patrolling or hunting this frame).
+function updateMantis(m, target) {
   if (m.charge === "windup") {
     m.chargeTimer -= 1;
     if (m.chargeTimer <= 0) {
@@ -254,6 +267,27 @@ function updateMantis(m) {
     m.x = nextX;
     m.y = nextY;
     m.walkTime += 2;
+
+    // A buttered mantis smashes the first enemy shrimp it charges into.
+    // (An enemy mantis hitting the penguin is handled in updateEnemies.)
+    if (m.state === "buttered") {
+      const victim = enemies.find(other => other !== m && !other.gone && isBadShrimp(other) && touching(m, other));
+      if (victim) {
+        // COMBO: the charge knocks the victim flying backwards (until it hits a wall).
+        const len = Math.hypot(m.chargeDX, m.chargeDY) || 1;
+        for (let i = 0; i < 40; i++) {
+          if (!hitsWall(victim.x + m.chargeDX / len, victim.y, victim.size)) victim.x += m.chargeDX / len;
+          if (!hitsWall(victim.x, victim.y + m.chargeDY / len, victim.size)) victim.y += m.chargeDY / len;
+        }
+        freezeFrame(4);
+        damageShrimp(victim, MANTIS_DAMAGE);
+        shake(3, 8);
+        m.charge = "none";
+        m.chargeRest = MANTIS_REST;
+        return true;
+      }
+    }
+
     if (m.chargeTimer <= 0) {
       m.charge = "none"; // ran out of steam without hitting anything
       m.chargeRest = MANTIS_REST;
@@ -276,10 +310,10 @@ function updateMantis(m) {
     return false;
   }
 
-  // Can we see the penguin? Then wind up, aiming at where it is RIGHT NOW.
+  // Can we see the target? Then wind up, aiming at where it is RIGHT NOW.
   // (It doesn't re-aim later, so you can dodge out of the way!)
-  const dir = directionTo(m, player);
-  if (dir.distance < MANTIS_SIGHT && canSee(m, player)) {
+  const dir = directionTo(m, target);
+  if (dir.distance < MANTIS_SIGHT && canSee(m, target)) {
     m.charge = "windup";
     m.chargeTimer = MANTIS_WINDUP;
     m.chargeDX = dir.x * MANTIS_CHARGE_SPEED;
@@ -507,9 +541,15 @@ function nearestShrimp(shrimp, wanted, maxDistance) {
 // If the attacker is touching the target and ready, hit it for 1 health.
 function tryAttack(attacker, target) {
   if (!touching(attacker, target) || attacker.attackCooldown > 0) return;
-  target.hp -= 1;
-  target.hitFlash = 12;
   attacker.attackCooldown = ATTACK_DELAY;
+  damageShrimp(target, 1);
+}
+
+// Take health away from a shrimp, and handle it being defeated.
+function damageShrimp(target, amount) {
+  if (target.gone) return; // already defeated this frame
+  target.hp -= amount;
+  target.hitFlash = 12;
   if (target.hp <= 0) {
     target.gone = true;
     shrimpDied(target.kind);
@@ -612,21 +652,56 @@ function freezeShrimp(shrimp) {
 // Called by weapons.js every frame a shrimp is in the fire breath.
 function burnShrimp(shrimp) {
   if (!isBadShrimp(shrimp)) return;
-  shrimp.hp -= FIRE_DAMAGE;
+
+  // COMBO: fire on a FROZEN shrimp makes a burst of steam that cooks it
+  // instantly! (Ice first, then fire.)
+  const steamed = shrimp.state === "frozen";
+  if (steamed) {
+    shrimp.hp = 0;
+  } else {
+    shrimp.hp -= FIRE_DAMAGE;
+  }
+
   if (shrimp.hp <= 0) {
     shrimp.hp = 0;
     shrimp.state = "cooked";
     shrimp.charge = "none";
     shrimpDied(shrimp.kind); // a new shrimp will show up somewhere later
     const c = centerOf(shrimp);
-    burst(c.x, c.y, "#ff9800", 16, 3);
-    floatText(c.x, c.y - 14, "+50", "#ff9800");
     shake(3, 8);
     beep("defeat");
-    addScore(50);
     stats.cooked += 1;
-    message = "You made chili shrimp! Eat it when you're hurt.";
+    if (steamed) {
+      burst(c.x, c.y, "#ffffff", 26, 3.5); // a big puff of steam
+      floatText(c.x, c.y - 14, "+80 STEAMED!", "#ffffff");
+      freezeFrame(5);
+      addScore(80);
+      stats.combos += 1;
+      message = "COMBO! Ice + fire = instant steamed shrimp!";
+    } else {
+      burst(c.x, c.y, "#ff9800", 16, 3);
+      floatText(c.x, c.y - 14, "+50", "#ff9800");
+      addScore(50);
+      message = "You made chili shrimp! Eat it when you're hurt.";
+    }
   }
+}
+
+// COMBO: belly-diving into a frozen shrimp smashes it to pieces!
+function shatterShrimp(shrimp) {
+  shrimp.gone = true;
+  shrimpDied(shrimp.kind);
+  const c = centerOf(shrimp);
+  burst(c.x, c.y, "#aee6ff", 30, 4.5); // ice shards everywhere
+  burst(c.x, c.y, "#ffffff", 10, 2);
+  floatText(c.x, c.y - 14, "+60 SHATTER!", "#aee6ff");
+  shake(6, 12);
+  freezeFrame(6);
+  playSound("ice", 0.7);
+  beep("defeat");
+  addScore(60);
+  stats.combos += 1;
+  message = "COMBO! You shattered a frozen shrimp!";
 }
 
 

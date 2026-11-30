@@ -84,6 +84,7 @@ function hurtPlayer(attacker, damage = 1) {
   floatText(c.x, c.y - 16, "-" + damage, "#ff5555");
   burst(c.x, c.y, "#ffffff", 8);
   shake(damage > 1 ? 9 : 5, 15);
+  if (damage > 1) freezeFrame(6); // a big hit freezes the moment
   beep("hurt");
 
   // Knockback: get pushed away from the shrimp, one pixel at a time,
