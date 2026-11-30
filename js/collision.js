@@ -1,0 +1,119 @@
+// =====================================================================
+//  COLLISION: helpers for checking tiles, walls, and touching
+//  Any "thing" here (player, shrimp, ice cube...) is an object with
+//  x, y (its top-left corner) and size (it's a square).
+// =====================================================================
+
+// Which tile is at this pixel position?
+function tileAt(px, py) {
+  const col = Math.floor(px / TILE);
+  const row = Math.floor(py / TILE);
+  if (row < 0 || row >= map.length || col < 0 || col >= map[0].length) {
+    return "#"; // outside the map counts as wall
+  }
+  return map[row][col];
+}
+
+// Can things NOT walk through this tile?
+function isSolid(tile) {
+  return tile === "#" || tile === "D";
+}
+
+// Would a box of this size hit a wall if it were at (x, y)?
+// We check all four corners of the square.
+// If no size is given, we use the player's size.
+function hitsWall(x, y, size = player.size) {
+  const s = size - 1;
+  return (
+    isSolid(tileAt(x,     y))     ||
+    isSolid(tileAt(x + s, y))     ||
+    isSolid(tileAt(x,     y + s)) ||
+    isSolid(tileAt(x + s, y + s))
+  );
+}
+
+// Do two things overlap?
+// "forgiveness" shrinks both boxes a little so it only counts when they
+// REALLY touch, which feels fairer. Use 0 for exact checks.
+function touching(a, b, forgiveness = 4) {
+  return (
+    a.x + forgiveness < b.x + b.size - forgiveness &&
+    a.x + a.size - forgiveness > b.x + forgiveness &&
+    a.y + forgiveness < b.y + b.size - forgiveness &&
+    a.y + a.size - forgiveness > b.y + forgiveness
+  );
+}
+
+// The middle point of a thing.
+function centerOf(thing) {
+  return { x: thing.x + thing.size / 2, y: thing.y + thing.size / 2 };
+}
+
+// Which way is "to" from "from"? Returns x and y between -1 and 1
+// (a direction of length 1), plus the distance between them in pixels.
+function directionTo(from, to) {
+  const a = centerOf(from);
+  const b = centerOf(to);
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const distance = Math.hypot(dx, dy) || 1; // "|| 1" avoids dividing by zero
+  return { x: dx / distance, y: dy / distance, distance: distance };
+}
+
+// Which tile (col, row) is the middle of this thing in?
+function tileOf(thing) {
+  const c = centerOf(thing);
+  return { col: Math.floor(c.x / TILE), row: Math.floor(c.y / TILE) };
+}
+
+
+// ---------------------------------------------------------------------
+// PATHFINDING
+// ---------------------------------------------------------------------
+
+// "Flood fill": start at one tile and spread out tile by tile, like
+// spilled water, through every tile that isn't a wall or locked door.
+// Returns a Map from "row,col" to a spot:
+//   { row, col, steps, parent }
+//   steps  = how many tiles away from the start it is
+//   parent = the spot we came from (follow parents back to the start)
+function floodFill(startCol, startRow) {
+  const start = { row: startRow, col: startCol, steps: 0, parent: null };
+  const spots = new Map([[startRow + "," + startCol, start]]);
+  const queue = [start];
+
+  // Walk through the queue with a counter (faster than removing items
+  // from the front, which matters now that the map is big).
+  for (let i = 0; i < queue.length; i++) {
+    const here = queue[i];
+    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const row = here.row + dr;
+      const col = here.col + dc;
+      const id = row + "," + col;
+      const tile = (map[row] && map[row][col]) || "#";
+      if (!spots.has(id) && !isSolid(tile)) {
+        const spot = { row: row, col: col, steps: here.steps + 1, parent: here };
+        spots.set(id, spot);
+        queue.push(spot);
+      }
+    }
+  }
+  return spots;
+}
+
+// Turn a spot from floodFill into a list of tiles to walk through,
+// from the first step after the start, up to and including the spot.
+function pathTo(spot) {
+  const path = [];
+  while (spot && spot.parent) {
+    path.push({ col: spot.col, row: spot.row });
+    spot = spot.parent;
+  }
+  return path.reverse(); // we built it backwards (goal -> start), so flip it
+}
+
+// The list of tiles to walk from one tile to another (or null if there's no way).
+function findPath(fromCol, fromRow, toCol, toRow) {
+  const spot = floodFill(fromCol, fromRow).get(toRow + "," + toCol);
+  return spot ? pathTo(spot) : null;
+}

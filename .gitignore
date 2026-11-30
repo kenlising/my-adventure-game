@@ -1,0 +1,5 @@
+# Files your computer makes on its own that don't belong in the game
+Thumbs.db
+desktop.ini
+.DS_Store
+node_modules/

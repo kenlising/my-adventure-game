@@ -1,0 +1,44 @@
+// =====================================================================
+//  INPUT: keep track of the keyboard
+//    keys["a"]         is true the whole time A is HELD down
+//    justPressed("q")  is true only on the ONE frame Q was first pressed
+//                      (good for things like switching weapons, so one
+//                       press = one switch)
+//  The touch controls (touch.js) use pressKey / releaseKey too, so the
+//  rest of the game doesn't care if you're on a keyboard or a phone.
+// =====================================================================
+
+const keys = {};
+const pressed = {};
+
+// Hold a key down.
+function pressKey(k) {
+  if (!keys[k]) pressed[k] = true; // it wasn't held before, so it's a new press
+  keys[k] = true;
+}
+
+// Let go of a key.
+function releaseKey(k) {
+  keys[k] = false;
+}
+
+window.addEventListener("keydown", e => {
+  pressKey(e.key.toLowerCase());
+  unlockAudio(); // sound.js: browsers only allow sound after you press something
+  // stop arrow keys and space from scrolling the web page
+  if (e.key.startsWith("Arrow") || e.key === " ") e.preventDefault();
+});
+
+window.addEventListener("keyup", e => {
+  releaseKey(e.key.toLowerCase());
+});
+
+function justPressed(k) {
+  return pressed[k] === true;
+}
+
+// Called at the end of every frame (in main.js) so "just pressed"
+// only lasts one frame.
+function clearPressed() {
+  for (const k in pressed) delete pressed[k];
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <!-- SECURITY: the browser may only load this game's own files, and the
+       page may not send data to any other website. (Styles are allowed
+       inline because of the <style> block below.) -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <!-- PRIVACY: don't tell other websites which page a player came from. -->
+  <meta name="referrer" content="no-referrer">
+  <!-- Phones: use the real screen width, and don't let pinching zoom the page. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- When added to an iPhone home screen, open full screen like an app. -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#000000">
+  <title>My Adventure Game</title>
+  <style>
+    /* This part (CSS) controls how the page looks. */
+    body {
+      background: #222;
+      color: #eee;
+      font-family: sans-serif;
+      text-align: center;
+      margin: 8px;
+    }
+    h1 { margin: 4px; }
+    p { margin: 4px; }
+    canvas {
+      background: #000;
+      border: 4px solid #555;
+      touch-action: none; /* fingers on the game don't scroll or zoom the page */
+    }
+
+    /* On phones and tablets (touch.js adds the "touch" class): hide the
+       text, and let the game fill the whole screen, centered. */
+    body.touch {
+      margin: 0;
+      background: #000;
+      overflow: hidden;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.touch h1, body.touch p { display: none; }
+    body.touch canvas { border: none; display: block; }
+  </style>
+</head>
+<body>
+  <h1>My Adventure Game</h1>
+  <p>Find the key, open the vault, open the chest, and take the stairs to the next stage!
+     Ice cubes freeze shrimp, chilis let you breathe fire (eat chili shrimp to heal!), and butter turns shrimp to your side.
+     Watch out for teal <b>mantis shrimp</b>: they charge!</p>
+  <p>Arrows/WASD = move &nbsp;·&nbsp; SPACE = weapon &nbsp;·&nbsp; Q = switch &nbsp;·&nbsp; SHIFT = belly dive &nbsp;·&nbsp; P = pause &nbsp;·&nbsp; M = sound</p>
+
+  <!-- The canvas is the "screen" our game draws on. -->
+  <canvas id="game" width="800" height="576"></canvas>
+
+  <!-- Load our game code. ORDER MATTERS: each file can only use
+       things from files loaded above it. main.js starts the game, so it's last. -->
+  <script src="js/config.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/touch.js"></script>
+  <script src="js/collision.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/weapons.js"></script>
+  <script src="js/pickups.js"></script>
+  <script src="js/stage.js"></script>
+  <script src="js/screens.js"></script>
+  <script src="js/update.js"></script>
+  <script src="js/draw.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
