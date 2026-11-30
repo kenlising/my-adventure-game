@@ -47,6 +47,40 @@ const SHRIMP_PER_STAGE = 3;   // extra shrimp on each stage after that
 const MAX_SHRIMP = 30;        // but never more than this
 const SHRIMP_SAFE_DISTANCE = 10; // no shrimp within this many steps of the start
 
+// BOSS STAGES: every few stages, a boss arena instead of a normal map.
+const BOSS_EVERY = 5;         // stages 5, 10, 15... are boss stages
+const ARENA_COLS = 30;        // boss arena size
+const ARENA_ROWS = 20;
+
+function isBossStage(stageNumber) {
+  return stageNumber % BOSS_EVERY === 0;
+}
+
+// The boss arena: one big room with four 2x2 pillars to hide behind.
+// The player starts near the bottom; the boss appears near the top
+// (boss.js puts it there).
+function generateBossArena() {
+  const grid = [];
+  for (let row = 0; row < ARENA_ROWS; row++) {
+    const line = [];
+    for (let col = 0; col < ARENA_COLS; col++) {
+      const edge = row === 0 || col === 0 || row === ARENA_ROWS - 1 || col === ARENA_COLS - 1;
+      line.push(edge ? "#" : ".");
+    }
+    grid.push(line);
+  }
+  // Pillars, a quarter of the way in from each side
+  const pillarCols = [Math.floor(ARENA_COLS * 0.25), Math.floor(ARENA_COLS * 0.75) - 1];
+  const pillarRows = [Math.floor(ARENA_ROWS * 0.3), Math.floor(ARENA_ROWS * 0.7) - 1];
+  for (const pc of pillarCols) {
+    for (const pr of pillarRows) {
+      grid[pr][pc] = grid[pr][pc + 1] = grid[pr + 1][pc] = grid[pr + 1][pc + 1] = "#";
+    }
+  }
+  grid[ARENA_ROWS - 3][Math.floor(ARENA_COLS / 2)] = "P";
+  return grid.map(row => row.join(""));
+}
+
 // How many shrimp a stage has.
 function shrimpCountFor(stageNumber) {
   return Math.min(MAX_SHRIMP, SHRIMP_COUNT + (stageNumber - 1) * SHRIMP_PER_STAGE);
@@ -273,10 +307,17 @@ const map = [];
 // when you take the stairs.) We empty the same map list and refill it,
 // so every file that uses "map" sees the new level.
 function buildMap() {
-  const size = mapSizeFor(stage);
-  MAP_COLS = size.cols;
-  MAP_ROWS = size.rows;
-  const rows = generateMap(shrimpCountFor(stage));
+  let rows;
+  if (isBossStage(stage)) {
+    MAP_COLS = ARENA_COLS;
+    MAP_ROWS = ARENA_ROWS;
+    rows = generateBossArena();
+  } else {
+    const size = mapSizeFor(stage);
+    MAP_COLS = size.cols;
+    MAP_ROWS = size.rows;
+    rows = generateMap(shrimpCountFor(stage));
+  }
   map.length = 0;
   for (const row of rows) map.push(row.split(""));
 }

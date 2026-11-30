@@ -29,6 +29,11 @@ const HINTS = [
     text: () => "Combo: freeze a shrimp with ice, then breathe fire on it to STEAM it!",
   },
   {
+    id: "boss",
+    when: () => bossAlive(),
+    text: () => "Hit the Prawn King with ice and fire. Make him crash into a wall, then DIVE into him!",
+  },
+  {
     id: "butteredMantis",
     when: () => enemies.some(s => s.kind === "mantis" && s.state === "buttered"),
     text: () => "Your buttered mantis charges at enemy shrimp for you!",

@@ -169,6 +169,8 @@ function updateEnemies() {
           chase(shrimp, traitor, ENEMY_SPEED * 1.3, 0);
           tryAttack(shrimp, traitor);
           shrimp.mode = "patrol"; // afterwards, just patrol from wherever we end up
+        } else if (shrimp.minion) {
+          chase(shrimp, player, ENEMY_SPEED * 1.15, 0); // the boss's minions hunt you down
         } else {
           wander(shrimp);
         }
@@ -179,7 +181,8 @@ function updateEnemies() {
     } else if (shrimp.state === "buttered") {
       // A buttered shrimp keeps its special skills! A buttered mantis
       // still winds up and charges, but at enemy shrimp instead of you.
-      const target = nearestShrimp(shrimp, isBadShrimp, Infinity);
+      // (With no enemy shrimp left, it goes for the boss!)
+      const target = nearestShrimp(shrimp, isBadShrimp, Infinity) || (bossAlive() ? boss : null);
       if (shrimp.kind === "mantis" && target && updateMantis(shrimp, target)) {
         // busy winding up, charging or dazed
       } else {
@@ -271,6 +274,15 @@ function updateMantis(m, target) {
     // A buttered mantis smashes the first enemy shrimp it charges into.
     // (An enemy mantis hitting the penguin is handled in updateEnemies.)
     if (m.state === "buttered") {
+      // Charging into the boss? Smash him!
+      if (bossAlive() && touching(m, boss)) {
+        damageBoss(MANTIS_DAMAGE);
+        shake(4, 8);
+        freezeFrame(4);
+        m.charge = "none";
+        m.chargeRest = MANTIS_REST;
+        return true;
+      }
       const victim = enemies.find(other => other !== m && !other.gone && isBadShrimp(other) && touching(m, other));
       if (victim) {
         // COMBO: the charge knocks the victim flying backwards (until it hits a wall).
@@ -516,6 +528,13 @@ function huntOtherShrimp(shrimp) {
   if (target) {
     chase(shrimp, target, HUNT_SPEED, 0);
     tryAttack(shrimp, target);
+  } else if (bossAlive()) {
+    // No enemy shrimp left: go nibble the boss!
+    chase(shrimp, boss, HUNT_SPEED, 0);
+    if (touching(shrimp, boss) && shrimp.attackCooldown === 0) {
+      shrimp.attackCooldown = ATTACK_DELAY;
+      damageBoss(1);
+    }
   } else {
     chase(shrimp, player, ENEMY_SPEED, 48);
   }
@@ -575,6 +594,11 @@ function shrimpDied(kind) {
 }
 
 function updateRespawns() {
+  // No respawning in the boss arena: the boss summons his own minions.
+  if (isBossStage(stage)) {
+    respawnTimers.length = 0;
+    return;
+  }
   for (let i = respawnTimers.length - 1; i >= 0; i--) {
     const timer = respawnTimers[i];
     timer.time -= 1;

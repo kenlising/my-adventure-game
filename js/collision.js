@@ -20,16 +20,21 @@ function isSolid(tile) {
 }
 
 // Would a box of this size hit a wall if it were at (x, y)?
-// We check all four corners of the square.
+// For small things we check the four corners of the square. For BIG
+// things (like the boss, which is wider than a tile) we also check points
+// in between, less than a tile apart, so a wall can't slip between them.
 // If no size is given, we use the player's size.
 function hitsWall(x, y, size = player.size) {
   const s = size - 1;
-  return (
-    isSolid(tileAt(x,     y))     ||
-    isSolid(tileAt(x + s, y))     ||
-    isSolid(tileAt(x,     y + s)) ||
-    isSolid(tileAt(x + s, y + s))
-  );
+  const step = TILE - 1;
+  for (let dx = 0; ; dx = Math.min(dx + step, s)) {
+    for (let dy = 0; ; dy = Math.min(dy + step, s)) {
+      if (isSolid(tileAt(x + dx, y + dy))) return true;
+      if (dy === s) break;
+    }
+    if (dx === s) break;
+  }
+  return false;
 }
 
 // Do two things overlap?

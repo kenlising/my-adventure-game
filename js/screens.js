@@ -5,13 +5,14 @@
 //           buttered shrimp defeats one +40
 //           COMBOS: shatter (dive into frozen) +60, steamed (fire on frozen) +80
 //           open a chest +200     take the stairs +500
+//           defeat the Prawn King +1000
 //
 //  The high score is saved in the browser ("localStorage"), so it's
 //  still there next time you play.
 // =====================================================================
 
 let score = 0;
-const stats = { cooked: 0, buttered: 0, eaten: 0, combos: 0, frames: 0 };
+const stats = { cooked: 0, buttered: 0, eaten: 0, combos: 0, bosses: 0, frames: 0 };
 
 let highScore = 0;
 let bestStage = 0;
@@ -154,7 +155,7 @@ function drawGameOverScreen() {
   }
 
   const lines = [
-    "Reached stage " + stage,
+    "Reached stage " + stage + (stats.bosses > 0 ? "      Prawn Kings defeated: " + stats.bosses : ""),
     "Shrimp cooked: " + stats.cooked,
     "Shrimp buttered: " + stats.buttered,
     "Chili shrimp eaten: " + stats.eaten + "      Combos: " + stats.combos,

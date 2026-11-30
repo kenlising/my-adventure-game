@@ -48,6 +48,7 @@ const player = {
   // Belly dive
   diveTime: 0,      // frames of sliding left (0 = not diving)
   diveCooldown: 0,  // frames until the dive is ready again (0 = ready)
+  diveHitBoss: false, // so one dive only hits the boss once (boss.js)
 };
 
 // Start a belly dive, if it's recharged.
@@ -55,6 +56,7 @@ function startDive() {
   if (player.diveCooldown > 0 || player.diveTime > 0) return;
   player.diveTime = DIVE_TIME;
   player.diveCooldown = player.diveCooldownMax;
+  player.diveHitBoss = false;
   playSound("dive", 0.6);
   const c = centerOf(player);
   burst(c.x, c.y + 8, "#dddddd", 8, 2); // a puff of dust as we flop down

@@ -11,9 +11,11 @@ const FOG_REVEAL_RADIUS = 6; // how far around you gets revealed (tiles)
 // explored[row][col] is true once you've been near that tile.
 let explored = [];
 
-// Forget everything (new stage).
+// Forget everything (new stage). The boss arena is one room, so you can
+// see all of it straight away.
 function resetFog() {
-  explored = map.map(row => row.map(() => false));
+  const seeAll = isBossStage(stage);
+  explored = map.map(row => row.map(() => seeAll));
 }
 resetFog();
 

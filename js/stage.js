@@ -166,9 +166,15 @@ function goToNextStage() {
   switchWeapon(); // pick a weapon we still have (or none)
 
   stageBannerTime = STAGE_BANNER_TIME;
-  const mantis = mantisCountFor(stage);
-  message = "Stage " + stage + "! " + enemies.length + " shrimp lurk here" +
-    (mantis > 0 ? " (" + mantis + " mantis!)" : "") + "... find the key!";
+  if (isBossStage(stage)) {
+    spawnBoss(); // boss.js
+    message = "BOSS STAGE! The Prawn King appears! Watch for his warnings...";
+  } else {
+    clearBoss();
+    const mantis = mantisCountFor(stage);
+    message = "Stage " + stage + "! " + enemies.length + " shrimp lurk here" +
+      (mantis > 0 ? " (" + mantis + " mantis!)" : "") + "... find the key!";
+  }
 }
 
 
@@ -188,10 +194,11 @@ function drawStageBanner() {
   ctx.globalAlpha = Math.min(1, stageBannerTime / 30);
   ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
   ctx.fillRect(0, canvas.height / 2 - 45, canvas.width, 80);
-  ctx.fillStyle = "#ffd700";
+  const bossStage = isBossStage(stage);
+  ctx.fillStyle = bossStage ? "#ff5555" : "#ffd700";
   ctx.font = "bold 48px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("STAGE " + stage, canvas.width / 2, canvas.height / 2 + 12);
+  ctx.fillText("STAGE " + stage + (bossStage ? ": BOSS!" : ""), canvas.width / 2, canvas.height / 2 + 12);
   ctx.globalAlpha = 1;
 }
 

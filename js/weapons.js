@@ -130,6 +130,16 @@ function updateIceShots() {
       continue;              // skip to the next shot
     }
 
+    // Hit the boss? (Too big to freeze, but it hurts!)
+    if (bossAlive() && touching(shot, boss, 0)) {
+      const c = centerOf(shot);
+      burst(c.x, c.y, "#aee6ff", 8, 2);
+      playSound("ice", 0.4);
+      damageBoss(1);
+      iceShots.splice(i, 1);
+      continue;
+    }
+
     for (const shrimp of enemies) {
       if (isBadShrimp(shrimp) && touching(shot, shrimp, 0)) {
         freezeShrimp(shrimp);
@@ -142,6 +152,7 @@ function updateIceShots() {
 
 function updateFlames() {
   const hotShrimp = new Set(); // a Set is a list with no duplicates
+  let bossIsHot = false;
 
   for (let i = flames.length - 1; i >= 0; i--) {
     const f = flames[i];
@@ -159,10 +170,12 @@ function updateFlames() {
     for (const shrimp of enemies) {
       if (isBadShrimp(shrimp) && touching(f, shrimp, 0)) hotShrimp.add(shrimp);
     }
+    if (bossAlive() && touching(f, boss, 0)) bossIsHot = true;
   }
 
   // Each shrimp burns once per frame, no matter how many puffs hit it.
   for (const shrimp of hotShrimp) burnShrimp(shrimp);
+  if (bossIsHot) damageBoss(BOSS_FIRE_DAMAGE); // boss.js
 }
 
 

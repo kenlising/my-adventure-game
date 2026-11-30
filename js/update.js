@@ -97,7 +97,8 @@ function update() {
   updateWeapons();  // weapons.js
   updatePickups();  // pickups.js
   updateEnemies();  // enemies.js
-  if (gameState !== "playing") return; // a shrimp just knocked us out
+  updateBoss();     // boss.js (only does something on boss stages)
+  if (gameState !== "playing") return; // a shrimp or the boss just knocked us out
   updateFog();      // fog.js: reveal the minimap around us
   checkHints();     // hints.js: one-time tips
 

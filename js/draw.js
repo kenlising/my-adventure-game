@@ -20,6 +20,7 @@ function draw() {
   drawMap();
   drawPickups();  // pickups.js
   drawEnemies();  // enemies.js
+  drawBoss();     // boss.js
   drawPlayer();
   drawWeapons();  // weapons.js (on top, so flames cover the shrimp)
   drawEffects();  // effects.js (particles and floating numbers on top of everything)
@@ -31,6 +32,7 @@ function draw() {
   } else {
     drawMinimap();
     drawHUD();
+    drawBossBar();     // boss.js
     drawStageBanner(); // stage.js
     if (gameState === "paused") drawPauseScreen();      // screens.js
     if (gameState === "choosing") drawChestChoice();    // stage.js
@@ -293,6 +295,9 @@ function drawMinimap() {
     else if (shrimp.kind === "mantis") dot(shrimp, "#26c6a6");
     else dot(shrimp, "#ff8f70");
   }
+
+  // The boss: a big red dot
+  if (bossAlive()) dot(boss, "#ff3b3b", 7);
 
   // The penguin: a blinking white dot, a bit bigger
   if (frameCount % 30 < 20) dot(player, "#ffffff", 5);

@@ -135,6 +135,12 @@ const BEEPS = {
   select:   [[700, 700, 0.06, "square", 0]],
   upgrade:  [[440, 880, 0.25, "triangle", 0]],
   gameover: [[392, 392, 0.25, "triangle", 0], [330, 330, 0.25, "triangle", 0.25], [262, 200, 0.6, "triangle", 0.5]],
+  // Boss sounds
+  roar:     [[90, 60, 0.6, "sawtooth", 0], [120, 70, 0.5, "square", 0.05]],
+  bubble:   [[300, 900, 0.12, "sine", 0], [400, 1000, 0.1, "sine", 0.08]],
+  summon:   [[200, 400, 0.15, "triangle", 0], [300, 600, 0.15, "triangle", 0.12]],
+  bossDown: [[523, 523, 0.12, "square", 0], [659, 659, 0.12, "square", 0.12], [784, 784, 0.12, "square", 0.24],
+             [1047, 1047, 0.5, "square", 0.36]],
 };
 
 function beep(name) {
