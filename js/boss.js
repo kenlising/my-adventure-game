@@ -293,7 +293,9 @@ function defeatBoss() {
 
 
 // ---------------------------------------------------------------------
-// BUBBLES: the boss's spray attack
+// BUBBLES: the boss's spray attack, and pistol shrimp shots.
+// Most bubbles hurt the penguin. "Friendly" bubbles (shot by a buttered
+// pistol shrimp) only hurt enemy shrimp and the boss instead.
 // ---------------------------------------------------------------------
 function updateBubbles() {
   for (let i = bubbles.length - 1; i >= 0; i--) {
@@ -307,7 +309,15 @@ function updateBubbles() {
       bubbles.splice(i, 1);
       continue;
     }
-    if (touching(player, b, 2) && player.diveTime === 0 && player.invincibleTime === 0) {
+    if (b.friendly) {
+      const victim = enemies.find(s => !s.gone && isBadShrimp(s) && touching(s, b, 2));
+      if (victim || (bossAlive() && touching(boss, b, 2))) {
+        if (victim) damageShrimp(victim, 1);
+        else damageBoss(1);
+        burst(c.x, c.y, "#f7dc6f", 6, 1.5);
+        bubbles.splice(i, 1);
+      }
+    } else if (touching(player, b, 2) && player.diveTime === 0 && player.invincibleTime === 0) {
       hurtPlayer(b, 1);
       burst(c.x, c.y, "#bde8ff", 6, 1.5);
       bubbles.splice(i, 1);
@@ -323,7 +333,8 @@ function drawBoss() {
   // Bubbles
   for (const b of bubbles) {
     const c = centerOf(b);
-    ctx.fillStyle = "rgba(170, 220, 255, 0.45)";
+    // Friendly bubbles (from your buttered pistol shrimp) are golden.
+    ctx.fillStyle = b.friendly ? "rgba(247, 220, 111, 0.55)" : "rgba(170, 220, 255, 0.45)";
     drawEllipse(c.x, c.y, 6, 6);
     ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
     ctx.lineWidth = 1.5;

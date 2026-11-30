@@ -142,7 +142,15 @@ function updateIceShots() {
 
     for (const shrimp of enemies) {
       if (isBadShrimp(shrimp) && touching(shot, shrimp, 0)) {
-        freezeShrimp(shrimp);
+        if (shrimp.kind === "hermit") {
+          // CLINK! Ice bounces off a hermit crab's shell.
+          const c = centerOf(shot);
+          burst(c.x, c.y, "#ffffff", 6, 2);
+          beep("clink");
+          message = "Ice bounces off the hermit crab's shell! Try fire breath.";
+        } else {
+          freezeShrimp(shrimp);
+        }
         iceShots.splice(i, 1);
         break; // this shot is used up; stop checking shrimp
       }

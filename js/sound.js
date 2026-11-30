@@ -135,6 +135,8 @@ const BEEPS = {
   select:   [[700, 700, 0.06, "square", 0]],
   upgrade:  [[440, 880, 0.25, "triangle", 0]],
   gameover: [[392, 392, 0.25, "triangle", 0], [330, 330, 0.25, "triangle", 0.25], [262, 200, 0.6, "triangle", 0.5]],
+  snap:     [[1800, 400, 0.08, "square", 0]],                 // pistol shrimp fires
+  clink:    [[2000, 1600, 0.06, "triangle", 0], [2400, 2000, 0.05, "triangle", 0.05]], // ice bounces off a shell
   // Boss sounds
   roar:     [[90, 60, 0.6, "sawtooth", 0], [120, 70, 0.5, "square", 0.05]],
   bubble:   [[300, 900, 0.12, "sine", 0], [400, 1000, 0.1, "sine", 0.08]],

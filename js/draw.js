@@ -293,6 +293,8 @@ function drawMinimap() {
     else if (shrimp.state === "cooked") dot(shrimp, "#d35400");
     else if (shrimp.state === "frozen") dot(shrimp, "#aee6ff");
     else if (shrimp.kind === "mantis") dot(shrimp, "#26c6a6");
+    else if (shrimp.kind === "pistol") dot(shrimp, "#7f8cff");
+    else if (shrimp.kind === "hermit") dot(shrimp, "#e0b07a");
     else dot(shrimp, "#ff8f70");
   }
 

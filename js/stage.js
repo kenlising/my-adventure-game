@@ -171,9 +171,14 @@ function goToNextStage() {
     message = "BOSS STAGE! The Prawn King appears! Watch for his warnings...";
   } else {
     clearBoss();
-    const mantis = mantisCountFor(stage);
+    // List the special kinds on this stage, like "(2 mantis, 1 pistol)".
+    const special = [];
+    for (const kind of ["mantis", "pistol", "hermit"]) {
+      const n = enemies.filter(s => s.kind === kind).length;
+      if (n > 0) special.push(n + " " + kind);
+    }
     message = "Stage " + stage + "! " + enemies.length + " shrimp lurk here" +
-      (mantis > 0 ? " (" + mantis + " mantis!)" : "") + "... find the key!";
+      (special.length > 0 ? " (" + special.join(", ") + ")" : "") + "... find the key!";
   }
 }
 

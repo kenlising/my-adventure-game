@@ -19,6 +19,16 @@ const HINTS = [
     text: () => "Teal MANTIS shrimp charge when they see you! Step sideways or DIVE through.",
   },
   {
+    id: "pistol",
+    when: () => enemies.some(s => s.kind === "pistol" && s.state === "normal" && onScreen(s)),
+    text: () => "Blue PISTOL shrimp shoot bubbles! When its claw glows, step aside.",
+  },
+  {
+    id: "hermit",
+    when: () => enemies.some(s => s.kind === "hermit" && s.state === "normal" && onScreen(s)),
+    text: () => "HERMIT crabs hide in shells: ice bounces off, but fire breath cooks them!",
+  },
+  {
     id: "frozen",
     when: () => enemies.some(s => s.state === "frozen" && onScreen(s)),
     text: () => "Combo: DIVE into a frozen shrimp to SHATTER it!",

@@ -27,6 +27,10 @@
 //               harmless) for a moment if it crashes into a wall.
 //               A BUTTERED mantis keeps this skill, and charges at
 //               enemy shrimp instead!
+//    "pistol" - blue-violet, from stage 3. Its claw glows, then it shoots
+//               a fast bubble at you. Buttered, it shoots enemies instead.
+//    "hermit" - a crab in a shell, from stage 4. Ice bounces off it, and
+//               its shell halves damage from shrimp attacks. Use fire!
 //
 //  When a shrimp dies, a new one appears somewhere else later.
 //
@@ -68,6 +72,32 @@ function mantisCountFor(stageNumber) {
   return Math.min(6, stageNumber - 1);
 }
 
+// PISTOL SHRIMP: from stage 3. Has one giant claw that SNAPS to shoot a
+// fast bubble at you from far away. The claw glows just before it fires.
+const PISTOL_RANGE = 7 * TILE;   // how far it can shoot (pixels)
+const PISTOL_WINDUP = 35;        // frames the claw glows before the shot (your warning!)
+const PISTOL_COOLDOWN = 110;     // frames between shots
+const PISTOL_SHOT_SPEED = 4.5;   // the bubble's speed (pixels per frame)
+
+function pistolCountFor(stageNumber) {
+  return Math.max(0, Math.min(4, stageNumber - 2));
+}
+
+// HERMIT CRAB: from stage 4. Hides in a shell: ice cubes BOUNCE OFF it,
+// and its shell halves damage from shrimp attacks. Fire works fine!
+const HERMIT_HP = 4;             // a bit tougher than a shrimp
+
+function hermitCountFor(stageNumber) {
+  return Math.max(0, Math.min(4, stageNumber - 3));
+}
+
+// Give a shrimp its kind, and the health that kind starts with.
+function setKind(shrimp, kind) {
+  shrimp.kind = kind;
+  shrimp.maxHp = kind === "hermit" ? HERMIT_HP : SHRIMP_MAX_HP;
+  shrimp.hp = shrimp.maxHp;
+}
+
 // The list of all shrimp.
 const enemies = [];
 
@@ -77,10 +107,13 @@ const respawnTimers = [];
 
 // Make a new shrimp standing on tile (col, row).
 // axis "H" = patrols left/right, "V" = patrols up/down.
-// kind "normal" or "mantis".
+// kind "normal", "mantis", "pistol" or "hermit".
 function makeShrimp(col, row, axis, kind = "normal") {
-  return {
+  const shrimp = {
     kind: kind,
+    shoot: "none",     // (pistol) "none" or "aim" (claw glowing, about to fire)
+    shootTimer: 0,     // (pistol) frames until the shot
+    shootRest: 0,      // (pistol) frames until it may shoot again
     charge: "none",    // (mantis) "none", "windup", "charging" or "dazed"
     chargeTimer: 0,    // (mantis) frames left in the current charge step
     chargeRest: 0,     // (mantis) frames until it may charge again
@@ -109,6 +142,8 @@ function makeShrimp(col, row, axis, kind = "normal") {
     repickTime: 0,     // frames before it may pick a new hiding spot
     repathTime: 0,     // frames before a chasing shrimp re-plans its route
   };
+  setKind(shrimp, kind); // sets its health (hermit crabs get more)
+  return shrimp;
 }
 
 // Find every H and V on the map, create a shrimp there, and turn the
@@ -125,10 +160,17 @@ function spawnShrimpFromMap() {
       }
     }
   }
-  // Turn a few random shrimp into mantis shrimp, depending on the stage.
+  // Turn some random shrimp into special kinds, depending on the stage.
   const shuffled = enemies.slice();
   shuffle(shuffled); // map.js
-  shuffled.slice(0, mantisCountFor(stage)).forEach(s => { s.kind = "mantis"; });
+  const mantis = mantisCountFor(stage);
+  const pistol = pistolCountFor(stage);
+  const hermit = hermitCountFor(stage);
+  shuffled.forEach((s, i) => {
+    if (i < mantis) setKind(s, "mantis");
+    else if (i < mantis + pistol) setKind(s, "pistol");
+    else if (i < mantis + pistol + hermit) setKind(s, "hermit");
+  });
 }
 spawnShrimpFromMap();
 
@@ -159,9 +201,12 @@ function updateEnemies() {
     if (shrimp.state === "normal") {
       if (player.butterTime > 0) {
         shrimp.charge = "none"; // even a mantis is scared of butter
+        shrimp.shoot = "none";
         scatter(shrimp);
       } else if (shrimp.kind === "mantis" && updateMantis(shrimp, player)) {
         // The mantis is busy winding up, charging or dazed.
+      } else if (shrimp.kind === "pistol" && updatePistol(shrimp, player, false)) {
+        // The pistol shrimp is aiming its claw.
       } else {
         // Is a buttered shrimp close by? Get it!
         const traitor = nearestShrimp(shrimp, other => other.state === "buttered", AGGRO_RANGE);
@@ -185,6 +230,8 @@ function updateEnemies() {
       const target = nearestShrimp(shrimp, isBadShrimp, Infinity) || (bossAlive() ? boss : null);
       if (shrimp.kind === "mantis" && target && updateMantis(shrimp, target)) {
         // busy winding up, charging or dazed
+      } else if (shrimp.kind === "pistol" && target && updatePistol(shrimp, target, true)) {
+        // busy aiming a friendly bubble at an enemy
       } else {
         huntOtherShrimp(shrimp);
       }
@@ -195,9 +242,10 @@ function updateEnemies() {
     if (touching(player, shrimp)) {
       if (player.butterTime > 0 && isBadShrimp(shrimp)) {
         shrimp.state = "buttered";
-        shrimp.hp = SHRIMP_MAX_HP; // fresh and ready to fight for you
+        shrimp.hp = shrimp.maxHp; // fresh and ready to fight for you
         shrimp.path = null;
         shrimp.charge = "none";
+        shrimp.shoot = "none";
         const c = centerOf(shrimp);
         burst(c.x, c.y, "#f7dc6f", 14);
         floatText(c.x, c.y - 14, "+30", "#f7dc6f");
@@ -333,6 +381,44 @@ function updateMantis(m, target) {
     if (Math.abs(dir.x) > 0.1) m.facing = Math.sign(dir.x);
     beep("charge");
     return true;
+  }
+  return false;
+}
+
+// PISTOL SHRIMP behavior. "target" is who it shoots at: the penguin for an
+// enemy, or an enemy shrimp / the boss for a buttered one (then the bubble
+// is "friendly" and only hurts enemies). Returns true while it's aiming.
+function updatePistol(p, target, friendly) {
+  if (p.shootRest > 0) p.shootRest -= 1;
+
+  if (p.shoot === "aim") {
+    p.shootTimer -= 1;
+    const dir = directionTo(p, target);
+    if (Math.abs(dir.x) > 0.1) p.facing = Math.sign(dir.x);
+    if (p.shootTimer <= 0) {
+      // SNAP! Fire a bubble at where the target is right now.
+      const c = centerOf(p);
+      bubbles.push({ // boss.js moves and draws all bubbles
+        x: c.x - 5, y: c.y - 5, size: 10,
+        dx: dir.x * PISTOL_SHOT_SPEED, dy: dir.y * PISTOL_SHOT_SPEED,
+        life: 120, friendly: friendly,
+      });
+      burst(c.x + p.facing * 12, c.y, "#ffffff", 5, 1.5);
+      if (tileOnScreen(tileOf(p).col, tileOf(p).row)) beep("snap");
+      p.shoot = "none";
+      p.shootRest = PISTOL_COOLDOWN;
+    }
+    return true;
+  }
+
+  // Ready, and can see the target? Start aiming (the claw glows: your warning).
+  if (p.shootRest === 0) {
+    const dir = directionTo(p, target);
+    if (dir.distance < PISTOL_RANGE && canSee(p, target)) {
+      p.shoot = "aim";
+      p.shootTimer = PISTOL_WINDUP;
+      return true;
+    }
   }
   return false;
 }
@@ -567,6 +653,7 @@ function tryAttack(attacker, target) {
 // Take health away from a shrimp, and handle it being defeated.
 function damageShrimp(target, amount) {
   if (target.gone) return; // already defeated this frame
+  if (target.kind === "hermit") amount /= 2; // its shell soaks up half the hit
   target.hp -= amount;
   target.hitFlash = 12;
   if (target.hp <= 0) {
@@ -663,10 +750,11 @@ function chase(shrimp, goal, speed, stopDistance) {
 
 // Called by weapons.js when an ice cube hits a shrimp.
 function freezeShrimp(shrimp) {
-  if (!isBadShrimp(shrimp)) return;
+  if (!isBadShrimp(shrimp) || shrimp.kind === "hermit") return; // ice can't get through a shell
   shrimp.state = "frozen";
   shrimp.frozenTime = FREEZE_TIME;
   shrimp.charge = "none"; // a frozen mantis forgets its charge
+  shrimp.shoot = "none";  // a frozen pistol shrimp can't shoot
   const c = centerOf(shrimp);
   burst(c.x, c.y, "#aee6ff", 12);
   playSound("ice", 0.5);
@@ -749,6 +837,24 @@ const MANTIS_COLORS = {
   cooked:   ["#e8452c", "#962d1c"],
 };
 
+// Pistol shrimp are blue-violet.
+const PISTOL_COLORS = {
+  normal:   ["#7f8cff", "#3b3f9e"],
+  frozen:   ["#7f8cff", "#3b3f9e"],
+  buttered: ["#f4d03f", "#b7950b"],
+  cooked:   ["#e8452c", "#962d1c"],
+};
+
+// Hermit crabs: a reddish crab (the shell has its own colors).
+const HERMIT_COLORS = {
+  normal:   ["#d35f4a", "#7b2d1f"],
+  frozen:   ["#d35f4a", "#7b2d1f"],
+  buttered: ["#f4d03f", "#b7950b"],
+  cooked:   ["#e8452c", "#962d1c"],
+};
+
+const KIND_COLORS = { normal: SHRIMP_COLORS, mantis: MANTIS_COLORS, pistol: PISTOL_COLORS, hermit: HERMIT_COLORS };
+
 function drawEnemies() {
   for (const shrimp of enemies) {
     ctx.save();
@@ -756,6 +862,13 @@ function drawEnemies() {
 
     if (shrimp.state === "cooked") {
       drawChiliShrimp();
+      if (shrimp.kind === "hermit") {
+        ctx.save();
+        ctx.translate(6, 0);
+        ctx.scale(0.45, 0.45);
+        drawHermitShell("#e0b07a", "#a0703a"); // its empty shell on the plate
+        ctx.restore();
+      }
     } else {
       drawLiveShrimp(shrimp);
     }
@@ -831,7 +944,7 @@ function drawShrimpBody(body, outline, swim) {
 
 function drawLiveShrimp(shrimp) {
   const isMantis = shrimp.kind === "mantis";
-  let [body, outline] = (isMantis ? MANTIS_COLORS : SHRIMP_COLORS)[shrimp.state];
+  let [body, outline] = KIND_COLORS[shrimp.kind][shrimp.state];
   // Flash white when hit.
   if (shrimp.hitFlash > 0 && shrimp.hitFlash % 4 < 2) body = "#ffffff";
 
@@ -855,8 +968,13 @@ function drawLiveShrimp(shrimp) {
     }
   }
 
-  drawShrimpBody(body, outline, swim);
+  if (shrimp.kind === "hermit") {
+    drawHermitCrab(body, outline, swim, shrimp.state === "buttered");
+  } else {
+    drawShrimpBody(body, outline, swim);
+  }
   if (isMantis) drawMantisExtras();
+  if (shrimp.kind === "pistol") drawPistolClaw(shrimp.shoot === "aim" ? 1 - shrimp.shootTimer / PISTOL_WINDUP : 0);
   if (shrimp.state === "buttered") {
     // Shiny highlight
     ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
@@ -902,7 +1020,7 @@ function drawLiveShrimp(shrimp) {
 
   // Health bar above the shrimp (gold for your buttered shrimp).
   const barColor = shrimp.state === "buttered" ? "#f4d03f" : undefined;
-  drawHealthBar(0, -18, 20, shrimp.hp / SHRIMP_MAX_HP, barColor);
+  drawHealthBar(0, -18, 20, shrimp.hp / shrimp.maxHp, barColor);
 }
 
 // The mantis shrimp's special parts: a big folded punching claw in front,
@@ -932,6 +1050,88 @@ function drawMantisExtras() {
     ctx.fillStyle = "#000000";
     ctx.fillRect(ex - 2.5, -11.5, 5, 1);
   }
+}
+
+// The pistol shrimp's giant snapping claw, in front of its head.
+// "glow" goes from 0 to 1 while it aims: the claw glows brighter and
+// brighter until it SNAPS. That's your warning!
+function drawPistolClaw(glow) {
+  if (glow > 0) {
+    ctx.fillStyle = "rgba(255, 255, 255, " + (0.25 + glow * 0.5) + ")";
+    drawEllipse(15, 1, 6 + glow * 4, 6 + glow * 4);
+  }
+  ctx.fillStyle = glow > 0.6 ? "#ffffff" : "#a8b2ff";
+  ctx.strokeStyle = "#3b3f9e";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(14, 1, 6, 4, 0.2, 0, Math.PI * 2); // big claw
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(19, -1, 3, 1.6, -0.4, 0, Math.PI * 2); // the snapping pincer
+  ctx.fill();
+  ctx.stroke();
+}
+
+// A hermit crab: a little crab peeking out of a big spiral shell.
+// (Drawn facing right, centered on (0, 0).)
+function drawHermitCrab(body, outline, walk, buttered) {
+  // Legs and claw sticking out the front of the shell
+  ctx.strokeStyle = outline;
+  ctx.lineWidth = 1.5;
+  for (const ly of [2, 6]) {
+    const step = Math.sin(walk * 0.5 + ly) * 1.5;
+    ctx.beginPath();
+    ctx.moveTo(5, ly);
+    ctx.lineTo(11 + step, ly + 4);
+    ctx.stroke();
+  }
+  ctx.fillStyle = body;
+  ctx.strokeStyle = outline;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(9, 0, 4, 4.5, 0, 0, Math.PI * 2); // head and body
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(13, 3, 3.5, 2.5, 0.4, 0, Math.PI * 2); // claw
+  ctx.fill();
+  ctx.stroke();
+  // Eyes on little stalks
+  ctx.strokeStyle = outline;
+  ctx.beginPath();
+  ctx.moveTo(9, -4); ctx.lineTo(9, -8);
+  ctx.moveTo(11, -3); ctx.lineTo(12, -7);
+  ctx.stroke();
+  ctx.fillStyle = "#000000";
+  drawEllipse(9, -8.5, 1.3, 1.3);
+  drawEllipse(12, -7.5, 1.3, 1.3);
+
+  // The shell (gold if buttered)
+  drawHermitShell(buttered ? "#f7dc6f" : "#e0b07a", buttered ? "#b7950b" : "#a0703a");
+}
+
+// A spiral shell, centered a little behind (0, 0).
+function drawHermitShell(shellColor, lineColor) {
+  ctx.fillStyle = shellColor;
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.ellipse(-3, 0, 10, 9, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // The spiral: a curve that winds inward
+  ctx.beginPath();
+  for (let i = 0; i <= 30; i++) {
+    const angle = i * 0.4;
+    const r = 8 - i * 0.25;
+    const x = -3 + Math.cos(angle) * r;
+    const y = Math.sin(angle) * r * 0.9;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+  drawEllipse(-6, -4, 3, 1.5, -0.4); // shine
 }
 
 // A little 5-pointed star centered at (x, y).
