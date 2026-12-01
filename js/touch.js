@@ -9,8 +9,8 @@
 //  The buttons press the same "keys" as the keyboard (see input.js),
 //  so the rest of the game works exactly the same.
 //
-//  It also makes the game fill the phone's screen, and asks you to turn
-//  the phone sideways if it's held upright.
+//  It also asks you to turn the phone sideways if it's held upright.
+//  (Fitting the game to the screen is in screen-fit.js.)
 // =====================================================================
 
 // Is this a touch screen? We guess from the device at the start, and
@@ -24,11 +24,11 @@ const JOYSTICK_DEADZONE = 0.35; // ignore tiny thumb wiggles (0 to 1)
 // The on-screen buttons. pos() works out where each one goes, so they
 // stay in the corners whatever the screen size.
 const TOUCH_BUTTONS = [
-  { key: " ",     label: "USE",  r: 50, pos: () => ({ x: canvas.width - 85,  y: canvas.height - 100 }) },
-  { key: "shift", label: "DIVE", r: 38, pos: () => ({ x: canvas.width - 205, y: canvas.height - 60 }) },
-  { key: "q",     label: "SWAP", r: 28, pos: () => ({ x: canvas.width - 190, y: canvas.height - 165 }) },
-  { key: "p",     label: "II",   r: 22, pos: () => ({ x: canvas.width / 2 - 32, y: 30 }) },
-  { key: "m",     label: "",     r: 22, pos: () => ({ x: canvas.width / 2 + 32, y: 30 }) },
+  { key: " ",     label: "USE",  r: 50, pos: () => ({ x: view.width - 85,  y: view.height - 100 }) },
+  { key: "shift", label: "DIVE", r: 38, pos: () => ({ x: view.width - 205, y: view.height - 60 }) },
+  { key: "q",     label: "SWAP", r: 28, pos: () => ({ x: view.width - 190, y: view.height - 165 }) },
+  { key: "p",     label: "II",   r: 22, pos: () => ({ x: view.width / 2 - 32, y: 30 }) },
+  { key: "m",     label: "",     r: 22, pos: () => ({ x: view.width / 2 + 32, y: 30 }) },
 ];
 
 // The joystick: which finger is on it, where it started, and where the knob is.
@@ -38,38 +38,17 @@ const joystick = { touchId: null, baseX: 0, baseY: 0, knobX: 0, knobY: 0 };
 const buttonTouches = new Map();
 
 
-// ---------------------------------------------------------------------
-// SCREEN SIZE: fill the phone screen
-// ---------------------------------------------------------------------
-
-// On touch screens, make the canvas fill the screen. The height stays at
-// 576 game pixels (so menus fit) and the width stretches to match the
-// screen's shape, so wide phones see more of the map.
-function fitCanvas() {
-  if (!isTouch || typeof document === "undefined" || !document.body) return;
-  document.body.classList.add("touch"); // index.html hides the text above the game
-  const screenW = window.innerWidth;
-  const screenH = window.innerHeight;
-  canvas.height = 576;
-  // ...but never wider than the map itself, or you'd see past its edge.
-  const mapWidth = MAP_COLS * TILE;
-  canvas.width = Math.round(Math.min(mapWidth, Math.max(800, 576 * (screenW / screenH))));
-  const scale = Math.min(screenW / canvas.width, screenH / canvas.height);
-  canvas.style.width = Math.floor(canvas.width * scale) + "px";
-  canvas.style.height = Math.floor(canvas.height * scale) + "px";
-}
-
 // Is a phone being held upright? (Then we ask you to turn it.)
 function isPortraitPhone() {
   return isTouch && typeof window !== "undefined" && window.innerHeight > window.innerWidth;
 }
 
-// Turn a finger's position on the screen into canvas (game) pixels.
+// Turn a finger's position on the screen into game pixels.
 function touchToCanvas(touch) {
   const box = canvas.getBoundingClientRect();
   return {
-    x: ((touch.clientX - box.left) / box.width) * canvas.width,
-    y: ((touch.clientY - box.top) / box.height) * canvas.height,
+    x: ((touch.clientX - box.left) / box.width) * view.width,
+    y: ((touch.clientY - box.top) / box.height) * view.height,
   };
 }
 
@@ -93,9 +72,9 @@ function handleTouchStart(e) {
   e.preventDefault(); // stop the browser from scrolling or zooming
   if (!isTouch) {
     isTouch = true;
-    fitCanvas();
+    fitScreen(); // screen-fit.js: switch to the full-screen phone layout
   }
-  unlockAudio(); // sound.js
+  unlockAudio(); // shared/sound.js
 
   for (const touch of e.changedTouches) {
     const p = touchToCanvas(touch);
@@ -133,7 +112,7 @@ function handleTouchStart(e) {
     }
 
     // Left half of the screen: start the joystick right where the thumb is.
-    if (p.x < canvas.width / 2 && joystick.touchId === null) {
+    if (p.x < view.width / 2 && joystick.touchId === null) {
       joystick.touchId = touch.identifier;
       joystick.baseX = p.x;
       joystick.baseY = p.y;
@@ -214,13 +193,11 @@ if (typeof window !== "undefined" && window.addEventListener) {
   window.addEventListener("touchmove", handleTouchMove, { passive: false });
   window.addEventListener("touchend", handleTouchEnd, { passive: false });
   window.addEventListener("touchcancel", handleTouchEnd, { passive: false });
-  window.addEventListener("resize", fitCanvas);
 }
-fitCanvas();
 
 
 // ---------------------------------------------------------------------
-// DRAW: the joystick and buttons (called from draw.js)
+// DRAW: the joystick and buttons (called from draw/draw.js)
 // ---------------------------------------------------------------------
 function drawTouchControls() {
   if (!isTouch) return;
@@ -229,14 +206,11 @@ function drawTouchControls() {
     // Joystick: where your thumb is, or a faint hint where to put it.
     const active = joystick.touchId !== null;
     const baseX = active ? joystick.baseX : 110;
-    const baseY = active ? joystick.baseY : canvas.height - 110;
+    const baseY = active ? joystick.baseY : view.height - 110;
     ctx.fillStyle = active ? "rgba(255, 255, 255, 0.15)" : "rgba(255, 255, 255, 0.07)";
-    drawEllipse(baseX, baseY, JOYSTICK_RADIUS, JOYSTICK_RADIUS);
     ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(baseX, baseY, JOYSTICK_RADIUS, 0, Math.PI * 2);
-    ctx.stroke();
+    outlinedEllipse(baseX, baseY, JOYSTICK_RADIUS, JOYSTICK_RADIUS);
     ctx.fillStyle = active ? "rgba(255, 255, 255, 0.5)" : "rgba(255, 255, 255, 0.2)";
     drawEllipse(active ? joystick.knobX : baseX, active ? joystick.knobY : baseY, 24, 24);
   }
@@ -259,12 +233,9 @@ function drawTouchButton(button) {
   if (button.key === "q") ready = (player.iceCubes > 0) && (player.spicyTime > 0);
 
   ctx.fillStyle = held ? "rgba(255, 255, 255, 0.45)" : ready ? "rgba(0, 0, 0, 0.45)" : "rgba(0, 0, 0, 0.25)";
-  drawEllipse(c.x, c.y, button.r, button.r);
   ctx.strokeStyle = ready ? "rgba(255, 255, 255, 0.75)" : "rgba(255, 255, 255, 0.25)";
   ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(c.x, c.y, button.r, 0, Math.PI * 2);
-  ctx.stroke();
+  outlinedEllipse(c.x, c.y, button.r, button.r);
 
   // The dive button fills up like a clock while it recharges.
   if (button.key === "shift" && player.diveCooldown > 0) {
@@ -295,12 +266,12 @@ function drawTouchButton(button) {
 // Shown when a phone is held upright.
 function drawRotateHint() {
   ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, view.width, view.height);
   ctx.fillStyle = "#ffd700";
   ctx.font = "bold 44px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("Please turn your phone sideways", canvas.width / 2, canvas.height / 2);
+  ctx.fillText("Please turn your phone sideways", view.width / 2, view.height / 2);
   ctx.fillStyle = "#cccccc";
   ctx.font = "28px sans-serif";
-  ctx.fillText("This game is played in landscape", canvas.width / 2, canvas.height / 2 + 50);
+  ctx.fillText("This game is played in landscape", view.width / 2, view.height / 2 + 50);
 }

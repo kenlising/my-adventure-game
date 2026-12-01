@@ -1,5 +1,5 @@
 // =====================================================================
-//  COLLISION: helpers for checking tiles, walls, and touching
+//  SHARED: COLLISION - helpers for checking tiles, walls, and touching
 //  Any "thing" here (player, shrimp, ice cube...) is an object with
 //  x, y (its top-left corner) and size (it's a square).
 // =====================================================================
@@ -82,7 +82,9 @@ function tileOf(thing) {
 //   { row, col, steps, parent }
 //   steps  = how many tiles away from the start it is
 //   parent = the spot we came from (follow parents back to the start)
-function floodFill(startCol, startRow) {
+// It uses the game map, unless you give it another grid (map.js does,
+// while it's still building a new level).
+function floodFill(startCol, startRow, grid = map) {
   const start = { row: startRow, col: startCol, steps: 0, parent: null };
   const spots = new Map([[startRow + "," + startCol, start]]);
   const queue = [start];
@@ -95,7 +97,7 @@ function floodFill(startCol, startRow) {
       const row = here.row + dr;
       const col = here.col + dc;
       const id = row + "," + col;
-      const tile = (map[row] && map[row][col]) || "#";
+      const tile = (grid[row] && grid[row][col]) || "#";
       if (!spots.has(id) && !isSolid(tile)) {
         const spot = { row: row, col: col, steps: here.steps + 1, parent: here };
         spots.set(id, spot);
@@ -121,4 +123,19 @@ function pathTo(spot) {
 function findPath(fromCol, fromRow, toCol, toRow) {
   const spot = floodFill(fromCol, fromRow).get(toRow + "," + toCol);
   return spot ? pathTo(spot) : null;
+}
+
+// Is there a clear straight line (no walls or doors) between two things?
+// We check points every 8 pixels along the line.
+function canSee(from, to) {
+  const a = centerOf(from);
+  const b = centerOf(to);
+  const distance = Math.hypot(b.x - a.x, b.y - a.y);
+  const steps = Math.ceil(distance / 8);
+  for (let i = 1; i < steps; i++) {
+    const x = a.x + ((b.x - a.x) * i) / steps;
+    const y = a.y + ((b.y - a.y) * i) / steps;
+    if (isSolid(tileAt(x, y))) return false;
+  }
+  return true;
 }

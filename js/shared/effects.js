@@ -1,9 +1,11 @@
 // =====================================================================
-//  EFFECTS: "game feel" - little things that make actions feel good
+//  SHARED: EFFECTS - "game feel": little things that make actions feel good
 //    shake(strength, frames)      - wobble the screen
+//    freezeFrame(frames)          - "hit-stop": pause the game for a moment
 //    burst(x, y, color, count)    - a puff of particles flying outward
 //    floatText(x, y, text, color) - a number that floats up and fades,
 //                                   like "-1" or "+2"
+//    celebrate(x, y, { ... })     - several of these at once (see below)
 // =====================================================================
 
 const particles = [];
@@ -44,6 +46,23 @@ function burst(x, y, color, count = 10, speed = 2.5) {
 
 function floatText(x, y, text, color) {
   floatingTexts.push({ x: x, y: y, text: text, color: color, life: 50 });
+}
+
+// A big moment, all in one call. Pick any of these:
+//   color, particles, speed - a burst of particles
+//   text, textColor         - floating text just above (x, y)
+//   shake: [strength, frames], freeze: frames
+//   beep: "name", sound: ["name", volume], score: points
+// Example:
+//   celebrate(x, y, { color: "#ff9800", particles: 16, text: "+50", score: 50, beep: "defeat" });
+function celebrate(x, y, fx) {
+  if (fx.color) burst(x, y, fx.color, fx.particles ?? 10, fx.speed ?? 2.5);
+  if (fx.text) floatText(x, y - (fx.textRise ?? 14), fx.text, fx.textColor || fx.color);
+  if (fx.shake) shake(fx.shake[0], fx.shake[1]);
+  if (fx.freeze) freezeFrame(fx.freeze);
+  if (fx.beep) beep(fx.beep);
+  if (fx.sound) playSound(fx.sound[0], fx.sound[1]);
+  if (fx.score) addScore(fx.score);
 }
 
 // Called every frame while playing.

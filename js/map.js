@@ -58,17 +58,10 @@ function isBossStage(stageNumber) {
 
 // The boss arena: one big room with four 2x2 pillars to hide behind.
 // The player starts near the bottom; the boss appears near the top
-// (boss.js puts it there).
+// (boss/boss.js puts it there).
 function generateBossArena() {
-  const grid = [];
-  for (let row = 0; row < ARENA_ROWS; row++) {
-    const line = [];
-    for (let col = 0; col < ARENA_COLS; col++) {
-      const edge = row === 0 || col === 0 || row === ARENA_ROWS - 1 || col === ARENA_COLS - 1;
-      line.push(edge ? "#" : ".");
-    }
-    grid.push(line);
-  }
+  const isEdge = (col, row) => row === 0 || col === 0 || row === ARENA_ROWS - 1 || col === ARENA_COLS - 1;
+  const grid = makeGrid(ARENA_COLS, ARENA_ROWS, (col, row) => isEdge(col, row) ? "#" : ".");
   // Pillars, a quarter of the way in from each side
   const pillarCols = [Math.floor(ARENA_COLS * 0.25), Math.floor(ARENA_COLS * 0.75) - 1];
   const pillarRows = [Math.floor(ARENA_ROWS * 0.3), Math.floor(ARENA_ROWS * 0.7) - 1];
@@ -84,11 +77,6 @@ function generateBossArena() {
 // How many shrimp a stage has.
 function shrimpCountFor(stageNumber) {
   return Math.min(MAX_SHRIMP, SHRIMP_COUNT + (stageNumber - 1) * SHRIMP_PER_STAGE);
-}
-
-// A random whole number from min to max (including both).
-function randInt(min, max) {
-  return min + Math.floor(Math.random() * (max - min + 1));
 }
 
 // How long is the open line (no wall or door) through tile (x, y),
@@ -111,123 +99,124 @@ function generateMap(shrimpCount) {
   throw new Error("Couldn't build a map! Try making ROOM_MAX_SIZE smaller.");
 }
 
+// One attempt at building a level, following the steps at the top of
+// this file. Returns null if it came out wrong (then we try again).
 function tryToGenerateMap(shrimpCount) {
-  // 1. Start with solid wall everywhere.
-  const grid = [];
-  for (let row = 0; row < MAP_ROWS; row++) {
-    grid.push(new Array(MAP_COLS).fill("#"));
-  }
+  const grid = makeGrid(MAP_COLS, MAP_ROWS, () => "#");  // 1. solid wall everywhere
+  const rooms = carveRooms(grid);                        // 2. rooms
+  if (!rooms) return null;
+  connectRooms(grid, rooms);                             // 3. corridors
+  addPillars(grid, rooms);                               // 4. pillars
+  const vault = addVault(grid, rooms);                   // 5. treasure vault
+  if (!vault) return null;
+  const reach = placeStartKeyAndTreasure(grid, rooms, vault); // 6. start, key, treasure
+  if (!reach) return null;
+  placeShrimp(grid, reach, shrimpCount);                 // 7. shrimp
+  return grid.map(row => row.join("")); // each row as a string, like a hand-drawn map
+}
 
-  // 2. Rooms. Each room is { x, y, w, h } (its floor area), plus its center.
+// 2. Rooms of random sizes in random places, with at least 2 tiles of
+// wall between them. Each room is { x, y, w, h } (its floor) and its center.
+function carveRooms(grid) {
   const rooms = [];
   for (let i = 0; i < ROOM_ATTEMPTS; i++) {
     const w = randInt(ROOM_MIN_SIZE, ROOM_MAX_SIZE);
     const h = randInt(ROOM_MIN_SIZE, ROOM_MAX_SIZE - 2);
     const x = randInt(1, MAP_COLS - w - 1);
     const y = randInt(1, MAP_ROWS - h - 1);
-    // Keep at least 2 tiles of wall between rooms.
     const tooClose = rooms.some(other =>
       x < other.x + other.w + 2 && x + w + 2 > other.x &&
       y < other.y + other.h + 2 && y + h + 2 > other.y
     );
-    if (!tooClose) {
-      rooms.push({ x, y, w, h, cx: x + Math.floor(w / 2), cy: y + Math.floor(h / 2) });
-    }
+    if (!tooClose) rooms.push({ x, y, w, h, cx: x + Math.floor(w / 2), cy: y + Math.floor(h / 2) });
   }
-  if (rooms.length < 8) return null; // not enough rooms, try again
+  if (rooms.length < 8) return null; // not enough rooms
   for (const room of rooms) carveRoom(grid, room);
+  return rooms;
+}
 
-  // 3. Corridors: sort rooms left to right and connect each to the next,
-  //    then add a few random extra connections.
+// 3. Connect the rooms left to right, plus a few random extra corridors
+// (so there are loops to run around).
+function connectRooms(grid, rooms) {
   rooms.sort((a, b) => a.cx - b.cx);
-  for (let i = 1; i < rooms.length; i++) {
-    carveCorridor(grid, rooms[i - 1], rooms[i]);
-  }
+  for (let i = 1; i < rooms.length; i++) carveCorridor(grid, rooms[i - 1], rooms[i]);
   for (let i = 0; i < EXTRA_CORRIDORS; i++) {
-    const a = rooms[randInt(0, rooms.length - 1)];
-    const b = rooms[randInt(0, rooms.length - 1)];
+    const a = randomItem(rooms);
+    const b = randomItem(rooms);
     if (a !== b) carveCorridor(grid, a, b);
   }
+}
 
-  // 4. Pillars in big rooms (never on the room's center tile).
+// 4. A few pillars in each big room (never on the room's center tile).
+function addPillars(grid, rooms) {
   for (const room of rooms) {
-    if (room.w >= 7 && room.h >= 6) {
-      const pillars = randInt(1, 3);
-      for (let i = 0; i < pillars; i++) {
-        const px = randInt(room.x + 2, room.x + room.w - 3);
-        const py = randInt(room.y + 2, room.y + room.h - 3);
-        if (px !== room.cx || py !== room.cy) grid[py][px] = "#";
-      }
+    if (room.w < 7 || room.h < 6) continue;
+    const pillars = randInt(1, 3);
+    for (let i = 0; i < pillars; i++) {
+      const px = randInt(room.x + 2, room.x + room.w - 3);
+      const py = randInt(room.y + 2, room.y + room.h - 3);
+      if (px !== room.cx || py !== room.cy) grid[py][px] = "#";
     }
   }
+}
 
-  // 5. The treasure vault: a 3x3 room in a spot that's still solid wall,
-  //    connected by one corridor with a locked door.
+// 5. The treasure vault: a 3x3 room in a spot that's still solid wall,
+// joined to the nearest room by one corridor with a locked door.
+function addVault(grid, rooms) {
   let vault = null;
   for (let i = 0; i < 300 && !vault; i++) {
     const vx = randInt(2, MAP_COLS - 5);
     const vy = randInt(2, MAP_ROWS - 5);
-    if (allWall(grid, vx - 1, vy - 1, 5, 5)) {
-      vault = { x: vx, y: vy, w: 3, h: 3, cx: vx + 1, cy: vy + 1 };
-    }
+    if (allWall(grid, vx - 1, vy - 1, 5, 5)) vault = { x: vx, y: vy, w: 3, h: 3, cx: vx + 1, cy: vy + 1 };
   }
   if (!vault) return null;
   carveRoom(grid, vault);
 
-  // Connect the vault to the nearest room.
-  let nearest = rooms[0];
-  for (const room of rooms) {
-    const d = Math.abs(room.cx - vault.cx) + Math.abs(room.cy - vault.cy);
-    const best = Math.abs(nearest.cx - vault.cx) + Math.abs(nearest.cy - vault.cy);
-    if (d < best) nearest = room;
-  }
-  const vaultPath = carveCorridor(grid, vault, nearest);
-  // The door goes on the first corridor tile outside the vault.
-  const doorCell = vaultPath.find(([cx, cy]) => !insideRoom(vault, cx, cy));
-  grid[doorCell[1]][doorCell[0]] = "D";
+  const distance = room => manhattan(room.cx, room.cy, vault.cx, vault.cy);
+  const nearest = rooms.reduce((best, room) => distance(room) < distance(best) ? room : best);
+  const path = carveCorridor(grid, vault, nearest);
+  const [doorX, doorY] = path.find(([x, y]) => !insideRoom(vault, x, y)); // first tile outside the vault
+  grid[doorY][doorX] = "D";
+  return vault;
+}
 
-  // 6. Player start, key, and treasure.
-  const start = rooms[0]; // the leftmost room
-  const steps = stepsFrom(grid, start.cx, start.cy);
+// 6. The player starts in the leftmost room; the key goes in the room
+// that takes the most steps to reach; the treasure goes in the vault.
+// Returns how far every tile is from the start (or null if the level is
+// broken: a room you can't reach, or a vault you can get into without the door).
+function placeStartKeyAndTreasure(grid, rooms, vault) {
+  const start = rooms[0];
+  const reach = floodFill(start.cx, start.cy, grid); // shared/collision.js
+  const stepsTo = room => reach.get(room.cy + "," + room.cx); // undefined = can't get there
+  if (rooms.some(room => !stepsTo(room)) || stepsTo(vault)) return null;
 
-  // Check: every room must be reachable, and the treasure must NOT be
-  // reachable without going through the door. Otherwise, try again.
-  if (rooms.some(room => !steps.has(room.cx + "," + room.cy))) return null;
-  if (steps.has(vault.cx + "," + vault.cy)) return null;
-
-  // Key goes in the room that takes the most steps to reach.
   let keyRoom = rooms[1];
   for (const room of rooms) {
-    if (room !== start && steps.get(room.cx + "," + room.cy) > steps.get(keyRoom.cx + "," + keyRoom.cy)) {
-      keyRoom = room;
-    }
+    if (room !== start && stepsTo(room).steps > stepsTo(keyRoom).steps) keyRoom = room;
   }
   grid[start.cy][start.cx] = "P";
   grid[keyRoom.cy][keyRoom.cx] = "K";
   grid[vault.cy][vault.cx] = "T";
+  return reach;
+}
 
-  // 7. Shrimp: random floor tiles far enough from the start,
-  //    and not right next to each other. Each one patrols whichever
-  //    way (H or V) has the most open space, so none start out stuck.
-  const spots = [];
-  for (const [id, n] of steps) {
-    const [cx, cy] = id.split(",").map(Number);
-    if (n >= SHRIMP_SAFE_DISTANCE && grid[cy][cx] === ".") spots.push([cx, cy]);
-  }
+// 7. Shrimp on random floor tiles far enough from the start, and not right
+// next to each other. Each patrols whichever way (H or V) has the most
+// open space, so none start out stuck.
+function placeShrimp(grid, reach, shrimpCount) {
+  const spots = [...reach.values()].filter(spot =>
+    spot.steps >= SHRIMP_SAFE_DISTANCE && grid[spot.row][spot.col] === "."
+  );
   shuffle(spots);
   const placed = [];
-  for (const [cx, cy] of spots) {
+  for (const { col, row } of spots) {
     if (placed.length >= shrimpCount) break;
-    if (placed.every(([px, py]) => Math.abs(px - cx) + Math.abs(py - cy) >= 4)) {
-      const across = openRun(grid, cx, cy, 1, 0);
-      const down = openRun(grid, cx, cy, 0, 1);
-      grid[cy][cx] = across >= down ? "H" : "V";
-      placed.push([cx, cy]);
-    }
+    if (placed.some(p => manhattan(p.col, p.row, col, row) < 4)) continue;
+    const across = openRun(grid, col, row, 1, 0);
+    const down = openRun(grid, col, row, 0, 1);
+    grid[row][col] = across >= down ? "H" : "V";
+    placed.push({ col, row });
   }
-
-  // Turn each row of the grid into a string, like a hand-drawn map.
-  return grid.map(row => row.join(""));
 }
 
 // Turn a room's area into floor.
@@ -268,36 +257,6 @@ function allWall(grid, x, y, w, h) {
     }
   }
   return true;
-}
-
-// How many steps to reach each tile from (x, y), walking around walls and
-// doors. Returns a Map of "x,y" -> steps. (Same idea as floodFill in
-// collision.js, but that file isn't loaded yet when the map is built.)
-function stepsFrom(grid, x, y) {
-  const steps = new Map([[x + "," + y, 0]]);
-  const queue = [[x, y]];
-  for (let i = 0; i < queue.length; i++) {
-    const [cx, cy] = queue[i];
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const nx = cx + dx;
-      const ny = cy + dy;
-      const id = nx + "," + ny;
-      const tile = grid[ny] && grid[ny][nx];
-      if (!steps.has(id) && tile && tile !== "#" && tile !== "D") {
-        steps.set(id, steps.get(cx + "," + cy) + 1);
-        queue.push([nx, ny]);
-      }
-    }
-  }
-  return steps;
-}
-
-// Mix up a list into random order (the "Fisher-Yates shuffle").
-function shuffle(list) {
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
-  }
 }
 
 // The map grid everyone uses. map[row][col] is one tile's character.

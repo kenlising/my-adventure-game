@@ -1,5 +1,5 @@
 // =====================================================================
-//  SOUND: sound effects
+//  SHARED: SOUND - sound effects
 //    playSound("ice")  plays one of the sound files in the sounds folder
 //    beep("pickup")    plays a little sound made by code (no file needed!)
 //    M = mute / unmute

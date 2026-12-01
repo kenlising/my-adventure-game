@@ -1,0 +1,65 @@
+// =====================================================================
+//  MINIMAP: a tiny version of the map in the top-right corner. Only
+//  shows places you've explored (see fog.js).
+// =====================================================================
+
+const MINI = 3; // each tile becomes a 3x3 pixel square
+
+function drawMinimap() {
+  const w = map[0].length * MINI;
+  const h = map.length * MINI;
+  const left = view.width - w - 8;
+  const top = 8;
+
+  // Background
+  ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+  ctx.fillRect(left - 3, top - 3, w + 6, h + 6);
+
+  // Floor, door, key, treasure (only places you've explored: see fog.js)
+  forEachTile((tile, col, row) => {
+    if (tile === "#" || !isExplored(col, row)) return;
+    if (tile === "D") ctx.fillStyle = "#8b5a2b";
+    else if (tile === "K") ctx.fillStyle = "#ffd700";
+    else if (tile === "T" || tile === "O") ctx.fillStyle = "#ff4d4d";
+    else if (tile === "S") ctx.fillStyle = frameCount % 30 < 15 ? "#ffffff" : "#ffd700";
+    else ctx.fillStyle = "#4f7a4f";
+    ctx.fillRect(left + col * MINI, top + row * MINI, MINI, MINI);
+  });
+
+  // A dot for a thing at its tile (if that spot has been explored).
+  const dot = (thing, color, size = 3) => {
+    const t = tileOf(thing);
+    if (!isExplored(t.col, t.row)) return;
+    ctx.fillStyle = color;
+    ctx.fillRect(left + t.col * MINI + (MINI - size) / 2, top + t.row * MINI + (MINI - size) / 2, size, size);
+  };
+
+  // Pickups
+  for (const item of pickups) {
+    if (item.onMap) dot(item, ITEM_TYPES[item.type].color); // pickups.js
+  }
+
+  // Shrimp
+  for (const shrimp of enemies) {
+    if (shrimp.state === "buttered") dot(shrimp, "#f4d03f");
+    else if (shrimp.state === "cooked") dot(shrimp, "#d35400");
+    else if (shrimp.state === "frozen") dot(shrimp, "#aee6ff");
+    else dot(shrimp, kindOf(shrimp).minimapColor); // enemies/kinds.js
+  }
+
+  // The boss: a big red dot
+  if (bossAlive()) dot(boss, "#ff3b3b", 7);
+
+  // The penguin: a blinking white dot, a bit bigger
+  if (frameCount % 30 < 20) dot(player, "#ffffff", 5);
+
+  // A box showing what part of the map is on screen
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(
+    left + (camera.x / TILE) * MINI + 0.5,
+    top + (camera.y / TILE) * MINI + 0.5,
+    (camera.w / TILE) * MINI,
+    (camera.h / TILE) * MINI
+  );
+}

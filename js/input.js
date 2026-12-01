@@ -24,7 +24,7 @@ function releaseKey(k) {
 
 window.addEventListener("keydown", e => {
   pressKey(e.key.toLowerCase());
-  unlockAudio(); // sound.js: browsers only allow sound after you press something
+  unlockAudio(); // shared/sound.js: browsers only allow sound after you press something
   // stop arrow keys and space from scrolling the web page
   if (e.key.startsWith("Arrow") || e.key === " ") e.preventDefault();
 });

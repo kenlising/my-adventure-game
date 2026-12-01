@@ -1,0 +1,220 @@
+// =====================================================================
+//  SHRIMP: making shrimp, and the main update that runs every shrimp.
+//  Put them on the map with:  H = swims left/right,  V = swims up/down
+//
+//  Every shrimp has a "state" that decides how it behaves:
+//    "normal"   - patrols, pokes the penguin, attacks buttered shrimp nearby.
+//                 Scatters and hides if the penguin is buttery!
+//    "frozen"   - hit by an ice cube. Can't move or poke. Thaws later.
+//    "cooked"   - burned by fire breath: CHILI SHRIMP. Eat it to heal.
+//    "buttered" - on YOUR side: hunts other shrimp, never hurts you,
+//                 and keeps its kind's special skill.
+//  ...and a "kind" (see kinds.js): "normal", "mantis", "pistol", "hermit".
+//
+//  This file is loaded AFTER the other enemy files, because it fills the
+//  first stage with shrimp straight away (at the bottom).
+// =====================================================================
+
+const ENEMY_SIZE = 24;
+const ENEMY_SPEED = 1.5;    // normal patrol speed
+const HUNT_SPEED = 2.2;     // speed of a buttered shrimp chasing other shrimp
+const AGGRO_RANGE = 96;     // normal shrimp attack buttered shrimp this close (pixels, 3 tiles)
+
+// The list of all shrimp.
+const enemies = [];
+
+// Give a shrimp its kind, and the health that kind starts with.
+function setKind(shrimp, kind) {
+  shrimp.kind = kind;
+  shrimp.maxHp = ENEMY_KINDS[kind].hp;
+  shrimp.hp = shrimp.maxHp;
+}
+
+// Make a new shrimp standing on tile (col, row).
+// axis "H" = patrols left/right, "V" = patrols up/down.
+function makeShrimp(col, row, axis, kind = "normal") {
+  const shrimp = {
+    x: 0, y: 0,
+    size: ENEMY_SIZE,
+    // Patrol direction: dx is left/right, dy is up/down.
+    dx: axis === "H" ? ENEMY_SPEED : 0,
+    dy: axis === "V" ? ENEMY_SPEED : 0,
+    facing: 1,         // 1 = right, -1 = left (for drawing)
+    walkTime: 0,
+    state: "normal",
+    mode: "patrol",    // "patrol" or "roam" (see movement.js)
+    patrolTime: randInt(PATROL_TIME_MIN, PATROL_TIME_MAX), // frames until it roams
+    lastBounce: -999,  // the frame it last bumped a wall (to notice when it's stuck)
+    frozenTime: 0,     // frames until it thaws
+    attackCooldown: 0, // frames until it can hit again
+    hitFlash: 0,       // frames to flash white after being hit
+    gone: false,       // set to true to remove the shrimp (defeated or eaten)
+    // Special skills (only some kinds use these)
+    charge: "none",    // (mantis) "none", "windup", "charging" or "dazed"
+    chargeTimer: 0, chargeRest: 0, chargeDX: 0, chargeDY: 0,
+    shoot: "none",     // (pistol) "none" or "aim" (claw glowing, about to fire)
+    shootTimer: 0, shootRest: 0,
+    // Pathfinding
+    path: null,        // list of tiles to walk through
+    scatterTarget: null, // the hiding spot it's heading to
+    repickTime: 0,     // frames before it may pick a new hiding spot
+    repathTime: 0,     // frames before a chasing shrimp re-plans its route
+  };
+  placeOnTile(shrimp, col, row);
+  setKind(shrimp, kind); // sets its health
+  return shrimp;
+}
+
+// Stop whatever special skill a shrimp was in the middle of.
+function resetSkills(shrimp) {
+  shrimp.charge = "none";
+  shrimp.shoot = "none";
+}
+
+// Find every H and V on the map, create a shrimp there, and turn the
+// tile back into floor. (Called again by stage.js on every new stage.)
+function spawnShrimpFromMap() {
+  enemies.length = 0;
+  respawnTimers.length = 0;
+  forEachTile((tile, col, row) => {
+    if (tile === "H" || tile === "V") {
+      enemies.push(makeShrimp(col, row, tile));
+      map[row][col] = ".";
+    }
+  });
+  // Turn some random shrimp into special kinds, depending on the stage.
+  const shuffled = enemies.slice();
+  shuffle(shuffled);
+  let next = 0;
+  for (const kind of specialKinds()) {
+    const count = stageCount(stage, kind.firstStage, kind.maxCount);
+    for (const shrimp of shuffled.slice(next, next + count)) setKind(shrimp, kind.name);
+    next += count;
+  }
+}
+
+// Which way (H or V) has the most open room at this tile, and how much?
+function bestPatrolAxis(col, row) {
+  const across = openRun(map, col, row, 1, 0);
+  const down = openRun(map, col, row, 0, 1);
+  return across >= down ? { axis: "H", run: across } : { axis: "V", run: down };
+}
+
+// Can this shrimp still be frozen, burned, or attacked?
+function isBadShrimp(shrimp) {
+  return shrimp.state === "normal" || shrimp.state === "frozen";
+}
+
+// Is any shrimp standing on this tile?
+function shrimpOnTile(col, row) {
+  return enemies.some(e => {
+    const t = tileOf(e);
+    return t.col === col && t.row === row;
+  });
+}
+
+
+// ---------------------------------------------------------------------
+// UPDATE: called every frame from update.js
+// ---------------------------------------------------------------------
+function updateEnemies() {
+  updateRespawns();
+
+  for (const shrimp of enemies) {
+    tick(shrimp, "hitFlash");
+    tick(shrimp, "attackCooldown");
+
+    if (shrimp.state === "normal") updateEnemyShrimp(shrimp);
+    else if (shrimp.state === "frozen") updateFrozenShrimp(shrimp);
+    else if (shrimp.state === "buttered") updateButteredShrimp(shrimp);
+    // "cooked" chili shrimp just sits there smelling delicious.
+
+    if (touching(player, shrimp)) penguinTouches(shrimp);
+  }
+
+  // Remove shrimp that are gone (backwards, so removing one doesn't skip the next).
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    if (enemies[i].gone) enemies.splice(i, 1);
+  }
+}
+
+function updateEnemyShrimp(shrimp) {
+  const kind = kindOf(shrimp);
+  if (player.butterTime > 0) {
+    resetSkills(shrimp); // even a mantis is scared of butter
+    scatter(shrimp);
+    return;
+  }
+  if (kind.act && kind.act(shrimp, player, false)) return; // busy with its special skill
+
+  // Is a buttered shrimp close by? Get it!
+  const traitor = nearestShrimp(shrimp, other => other.state === "buttered", AGGRO_RANGE);
+  if (traitor) {
+    chase(shrimp, traitor, ENEMY_SPEED * 1.3, 0);
+    tryAttack(shrimp, traitor);
+    shrimp.mode = "patrol"; // afterwards, just patrol from wherever we end up
+  } else if (shrimp.minion) {
+    chase(shrimp, player, ENEMY_SPEED * 1.15, 0); // the boss's minions hunt you down
+  } else {
+    wander(shrimp);
+  }
+}
+
+function updateFrozenShrimp(shrimp) {
+  shrimp.frozenTime -= 1;
+  if (shrimp.frozenTime <= 0) shrimp.state = "normal"; // thawed out!
+}
+
+// A buttered shrimp keeps its special skill, used on enemy shrimp (or the
+// boss, once no enemy shrimp are left) instead of on you.
+function updateButteredShrimp(shrimp) {
+  const kind = kindOf(shrimp);
+  const target = nearestShrimp(shrimp, isBadShrimp, Infinity) || (bossAlive() ? boss : null);
+  if (target && kind.act && kind.act(shrimp, target, true)) return;
+  huntOtherShrimp(shrimp);
+}
+
+// The penguin bumped into a shrimp: what happens depends on the situation.
+function penguinTouches(shrimp) {
+  if (player.butterTime > 0 && isBadShrimp(shrimp)) {
+    butterShrimp(shrimp);
+  } else if (shrimp.state === "frozen" && player.diveTime > 0) {
+    shatterShrimp(shrimp); // COMBO: dive into a frozen shrimp!
+  } else if (shrimp.state === "normal" && player.invincibleTime === 0 &&
+             player.diveTime === 0 && shrimp.charge !== "dazed") {
+    if (shrimp.charge === "charging") {
+      hurtPlayer(shrimp, MANTIS_DAMAGE);
+      endMantisCharge(shrimp);
+    } else {
+      hurtPlayer(shrimp, 1);
+    }
+  } else if (shrimp.state === "cooked") {
+    eatChiliShrimp(shrimp);
+  }
+}
+
+function butterShrimp(shrimp) {
+  shrimp.state = "buttered";
+  shrimp.hp = shrimp.maxHp; // fresh and ready to fight for you
+  shrimp.path = null;
+  resetSkills(shrimp);
+  const c = centerOf(shrimp);
+  celebrate(c.x, c.y, { color: "#f7dc6f", particles: 14, text: "+30", score: 30, beep: "buttered" });
+  stats.buttered += 1;
+  message = "You buttered a shrimp! It's on your side now.";
+}
+
+function eatChiliShrimp(shrimp) {
+  if (player.hp >= player.maxHp) {
+    notice("full", "You're full! Save the chili shrimp for later.");
+    return;
+  }
+  healPlayer(CHILI_SHRIMP_HEAL);
+  shrimp.gone = true;
+  stats.eaten += 1;
+  playSound("eat", 0.7);
+  message = "Yum! Chili shrimp! +" + CHILI_SHRIMP_HEAL + " health.";
+}
+
+// Fill the first stage with shrimp.
+spawnShrimpFromMap();

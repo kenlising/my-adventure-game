@@ -5,36 +5,45 @@
 //    Ice cubes - throw them to freeze shrimp
 //    Chili     - breathe fire for a while, cooks shrimp into chili shrimp
 //    Butter    - shrimp scatter and hide; touch one to butter it
-//  Needs collision.js, enemies.js and weapons.js to be loaded first.
+//  Needs the shared/ files, the enemies/ files and weapons.js to be loaded first.
 // =====================================================================
 
-// (How long butter lasts is player.butterDuration, in player.js.)
 const ITEM_MIN_DISTANCE = 6;   // items appear at least this many tiles from the penguin
 
-// Each kind of pickup:
-//   count        = how many of them can be on the map at once
-//   firstDelay   = frames before the first one appears
-//   respawnDelay = frames before it comes back after being picked up
-const PICKUP_KINDS = [
-  { type: "ice",    count: 3, firstDelay: 60,  respawnDelay: 600 },  // 1s, then 10s after pickup
-  { type: "chili",  count: 2, firstDelay: 240, respawnDelay: 720 },  // 4s, then 12s after pickup
-  { type: "butter", count: 1, firstDelay: 300, respawnDelay: 900 },  // 5s, then 15s after it wears off
-];
+// Every kind of item, described in one place:
+//   count        how many of them can be on the map at once
+//   firstDelay   frames before the first one appears
+//   respawnDelay frames before it comes back after being picked up
+//   color        for its sparkles and its minimap dot
+//   appear       the message when one shows up
+//   collect()    what happens when you pick one up
+//   draw(x, y)   how it looks (centered at x, y)
+//   waitWhile()  (optional) don't count down while this is true
+const ITEM_TYPES = {
+  ice: {
+    count: 3, firstDelay: 60, respawnDelay: 600,          // 1s, then 10s after pickup
+    color: "#aee6ff", appear: "Some ice cubes appeared!",
+    collect: collectIce, draw: drawIcePickup,
+  },
+  chili: {
+    count: 2, firstDelay: 240, respawnDelay: 720,         // 4s, then 12s after pickup
+    color: "#ff5a36", appear: "A chili pepper appeared!",
+    collect: collectChili, draw: drawChiliPickup,
+  },
+  butter: {
+    count: 1, firstDelay: 300, respawnDelay: 900,         // 5s, then 15s after it wears off
+    color: "#f7dc6f", appear: "Some butter appeared!",
+    collect: collectButter, draw: drawButterPickup,
+    waitWhile: () => player.butterTime > 0,               // new butter only once the old wore off
+  },
+};
 
-// Make the actual list of pickups: "count" copies of each kind.
+// Make the actual list of pickups: "count" copies of each type.
 const pickups = [];
-for (const kind of PICKUP_KINDS) {
-  for (let i = 0; i < kind.count; i++) {
-    pickups.push({
-      type: kind.type,
-      firstDelay: kind.firstDelay + i * 30, // copies appear a bit apart
-      respawnDelay: kind.respawnDelay,
-      x: 0,
-      y: 0,
-      size: 24,
-      onMap: false,                       // is it lying on the map right now?
-      timer: kind.firstDelay + i * 30,    // countdown until it appears
-    });
+for (const [type, info] of Object.entries(ITEM_TYPES)) {
+  for (let i = 0; i < info.count; i++) {
+    const firstDelay = info.firstDelay + i * 30; // copies appear a bit apart
+    pickups.push({ type, firstDelay, timer: firstDelay, x: 0, y: 0, size: 24, onMap: false });
   }
 }
 
@@ -52,68 +61,60 @@ function resetPickups() {
 // ---------------------------------------------------------------------
 function updatePickups() {
   // Butteriness wears off over time.
-  if (player.butterTime > 0) {
-    player.butterTime -= 1;
-    if (player.butterTime === 0) message = "The butter wore off.";
-  }
+  if (tick(player, "butterTime")) message = "The butter wore off.";
 
   for (const item of pickups) {
+    const info = ITEM_TYPES[item.type];
     if (!item.onMap) {
-      // New butter only starts counting down once the old butter wore off.
-      if (item.type === "butter" && player.butterTime > 0) continue;
+      if (info.waitWhile && info.waitWhile()) continue;
       item.timer -= 1;
       if (item.timer <= 0) spawnItem(item);
     } else if (touching(player, item)) {
       item.onMap = false;
-      item.timer = item.respawnDelay;
+      item.timer = info.respawnDelay;
       const c = centerOf(item);
-      burst(c.x, c.y, ITEM_COLORS[item.type], 12);
-      collectItem(item.type);
+      burst(c.x, c.y, info.color, 12);
+      info.collect();
     }
   }
 }
 
-// Each item's color, for particles and the minimap.
-const ITEM_COLORS = { ice: "#aee6ff", chili: "#ff5a36", butter: "#f7dc6f" };
+function collectIce() {
+  player.iceCubes += ICE_PER_PICKUP;
+  if (player.weapon === "none") player.weapon = "ice";
+  beep("pickup");
+  message = isTouch
+    ? "Ice cubes! Tap USE to throw. They freeze shrimp. SWAP switches weapons."
+    : "Ice cubes! Press SPACE to throw. They freeze shrimp. Q switches weapons.";
+}
 
-function collectItem(type) {
-  if (type === "ice") {
-    player.iceCubes += ICE_PER_PICKUP;
-    if (player.weapon === "none") player.weapon = "ice";
-    beep("pickup");
-    message = isTouch
-      ? "Ice cubes! Tap USE to throw. They freeze shrimp. SWAP switches weapons."
-      : "Ice cubes! Press SPACE to throw. They freeze shrimp. Q switches weapons.";
-  } else if (type === "chili") {
-    eatChili(); // weapons.js (plays the nom nom sound)
-    message = "SPICY! Hold " + (isTouch ? "USE" : "SPACE") + " to breathe fire and make chili shrimp!";
-  } else if (type === "butter") {
-    beep("pickup");
-    player.butterTime = player.butterDuration;
-    scatterShrimp(); // enemies.js
-    message = "You're all buttery! Shrimp scatter. Catch one to butter it!";
-  }
+function collectChili() {
+  eatChili(); // weapons.js (plays the nom nom sound)
+  message = "SPICY! Hold " + (isTouch ? "USE" : "SPACE") + " to breathe fire and make chili shrimp!";
+}
+
+function collectButter() {
+  beep("pickup");
+  player.butterTime = player.butterDuration;
+  scatterShrimp(); // enemies/movement.js
+  message = "You're all buttery! Shrimp scatter. Catch one to butter it!";
 }
 
 // Put an item on a random empty floor tile the penguin can walk to.
 function spawnItem(item) {
-  const p = tileOf(player);
-  const spots = [...floodFill(p.col, p.row).values()].filter(spot =>
-    map[spot.row][spot.col] === "." && !itemOnTile(spot.col, spot.row)
-  );
+  const spots = findFloorSpots(player, { test: spot => !itemOnTile(spot.col, spot.row) });
   // Prefer spots far from the penguin, so you have to go looking.
   let farSpots = spots.filter(spot => spot.steps >= ITEM_MIN_DISTANCE);
   if (farSpots.length === 0) farSpots = spots;
-  if (farSpots.length === 0) return;
+  if (farSpots.length === 0) {
+    item.timer = 60; // nowhere to put it right now: try again in a second
+    return;
+  }
 
-  const spot = farSpots[Math.floor(Math.random() * farSpots.length)];
-  item.x = spot.col * TILE + (TILE - item.size) / 2;
-  item.y = spot.row * TILE + (TILE - item.size) / 2;
+  const spot = randomItem(farSpots);
+  placeOnTile(item, spot.col, spot.row);
   item.onMap = true;
-
-  if (item.type === "ice") message = "Some ice cubes appeared!";
-  if (item.type === "chili") message = "A chili pepper appeared!";
-  if (item.type === "butter") message = "Some butter appeared!";
+  message = ITEM_TYPES[item.type].appear;
 }
 
 // Is another pickup already lying on this tile?
@@ -127,7 +128,7 @@ function itemOnTile(col, row) {
 
 
 // ---------------------------------------------------------------------
-// DRAW: called from draw() in draw.js
+// DRAW: called from draw() in draw/draw.js
 // ---------------------------------------------------------------------
 function drawPickups() {
   for (const item of pickups) {
@@ -138,10 +139,7 @@ function drawPickups() {
     const pulse = 12 + Math.sin(frameCount * 0.1) * 3;
     ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
     drawEllipse(c.x, c.y, pulse, pulse);
-
-    if (item.type === "ice") drawIcePickup(c.x, c.y);
-    if (item.type === "chili") drawChiliPickup(c.x, c.y);
-    if (item.type === "butter") drawButterPickup(c.x, c.y);
+    ITEM_TYPES[item.type].draw(c.x, c.y);
   }
 }
 

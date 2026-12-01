@@ -4,7 +4,7 @@
 //      Then a staircase (S) appears in the vault.
 //    - Walk onto the stairs: a brand-new map, with more shrimp!
 //  You keep your health, upgrades and ice cubes between stages.
-//  Needs map.js, player.js, enemies.js, weapons.js and pickups.js.
+//  Needs map.js, player.js, the enemies/ files, weapons.js and pickups.js.
 // =====================================================================
 
 const STAGE_BANNER_TIME = 150; // frames the big "STAGE 2" title shows (2.5 seconds)
@@ -73,18 +73,14 @@ function openChest(col, row) {
   map[row][col] = "O"; // the chest is open now
   chestSpot = { col: col, row: row };
 
-  addScore(200);
-  const x = col * TILE + TILE / 2;
-  const y = row * TILE + TILE / 2;
-  burst(x, y, "#ffd700", 24, 3.5);
-  floatText(x, y - 16, "+200", "#ffd700");
-  shake(4, 12);
-  freezeFrame(5);
-  beep("chest");
+  const c = tileCenter(col, row);
+  celebrate(c.x, c.y, { color: "#ffd700", particles: 24, speed: 3.5, text: "+200", textRise: 16,
+                        shake: [4, 12], beep: "chest", score: 200 });
+  // (No freeze-frame here: the upgrade menu below already pauses the game.)
 
   // Pick 3 different upgrades we're allowed to offer.
   const allowed = UPGRADES.filter(up => !up.canOffer || up.canOffer());
-  shuffle(allowed); // map.js
+  shuffle(allowed);
   chestChoices = allowed.slice(0, 3);
   chestSelected = 0;
 
@@ -132,7 +128,7 @@ function placeStairs() {
     }
   }
   if (options.length > 0) {
-    const [r, c] = options[Math.floor(Math.random() * options.length)];
+    const [r, c] = randomItem(options);
     map[r][c] = "S";
   } else {
     map[row][col] = "S"; // no room? the stairs replace the chest
@@ -147,13 +143,12 @@ function goToNextStage() {
   beep("stairs");
 
   buildMap();            // map.js: brand-new level (a little bigger each stage)
-  fitCanvas();           // touch.js: phones can show a bit more of a bigger map
   placePlayerAtStart();  // player.js
-  spawnShrimpFromMap();  // enemies.js: more shrimp this time!
+  spawnShrimpFromMap();  // enemies/shrimp.js: more shrimp this time!
   resetPickups();        // pickups.js
   iceShots.length = 0;   // weapons.js: clear anything still flying
   flames.length = 0;
-  clearEffects();        // effects.js
+  clearEffects();        // shared/effects.js
   resetFog();            // fog.js: a new map to explore
 
   // Keep health, upgrades and ice cubes, but start the stage fresh otherwise.
@@ -167,15 +162,15 @@ function goToNextStage() {
 
   stageBannerTime = STAGE_BANNER_TIME;
   if (isBossStage(stage)) {
-    spawnBoss(); // boss.js
+    spawnBoss(); // boss/boss.js
     message = "BOSS STAGE! The Prawn King appears! Watch for his warnings...";
   } else {
     clearBoss();
     // List the special kinds on this stage, like "(2 mantis, 1 pistol)".
     const special = [];
-    for (const kind of ["mantis", "pistol", "hermit"]) {
-      const n = enemies.filter(s => s.kind === kind).length;
-      if (n > 0) special.push(n + " " + kind);
+    for (const kind of specialKinds()) { // enemies/kinds.js
+      const n = enemies.filter(s => s.kind === kind.name).length;
+      if (n > 0) special.push(n + " " + kind.name);
     }
     message = "Stage " + stage + "! " + enemies.length + " shrimp lurk here" +
       (special.length > 0 ? " (" + special.join(", ") + ")" : "") + "... find the key!";
@@ -198,24 +193,24 @@ function drawStageBanner() {
   if (stageBannerTime <= 0 || gameState !== "playing") return;
   ctx.globalAlpha = Math.min(1, stageBannerTime / 30);
   ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
-  ctx.fillRect(0, canvas.height / 2 - 45, canvas.width, 80);
+  ctx.fillRect(0, view.height / 2 - 45, view.width, 80);
   const bossStage = isBossStage(stage);
   ctx.fillStyle = bossStage ? "#ff5555" : "#ffd700";
   ctx.font = "bold 48px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("STAGE " + stage + (bossStage ? ": BOSS!" : ""), canvas.width / 2, canvas.height / 2 + 12);
+  ctx.fillText("STAGE " + stage + (bossStage ? ": BOSS!" : ""), view.width / 2, view.height / 2 + 12);
   ctx.globalAlpha = 1;
 }
 
 // The 3 upgrade cards to choose from.
 function drawChestChoice() {
   ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, view.width, view.height);
 
   ctx.fillStyle = "#ffd700";
   ctx.font = "bold 32px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("Treasure! Choose an upgrade", canvas.width / 2, 150);
+  ctx.fillText("Treasure! Choose an upgrade", view.width / 2, 150);
 
   const cards = chestCardRects();
   const cardW = cards[0].w;
@@ -248,7 +243,7 @@ function drawChestChoice() {
   ctx.font = "16px sans-serif";
   const help = isTouch ? "Tap a card to take it"
                        : "LEFT / RIGHT to choose, ENTER to take it (or press 1, 2, 3)";
-  ctx.fillText(help, canvas.width / 2, top + cardH + 60);
+  ctx.fillText(help, view.width / 2, top + cardH + 60);
 }
 
 // Where each upgrade card is on the screen: a list of { x, y, w, h }.
@@ -258,7 +253,7 @@ function chestCardRects() {
   const h = 150;
   const gap = 30;
   const totalW = chestChoices.length * w + (chestChoices.length - 1) * gap;
-  const left = (canvas.width - totalW) / 2;
+  const left = (view.width - totalW) / 2;
   return chestChoices.map((_, i) => ({ x: left + i * (w + gap), y: 200, w: w, h: h }));
 }
 

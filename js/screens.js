@@ -84,7 +84,7 @@ function formatTime(frames) {
 // A dark see-through layer over the whole screen.
 function darkenScreen(alpha) {
   ctx.fillStyle = "rgba(0, 0, 0, " + alpha + ")";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, view.width, view.height);
 }
 
 // Write centered text.
@@ -92,12 +92,12 @@ function centerText(text, y, size, color, bold = false) {
   ctx.fillStyle = color;
   ctx.font = (bold ? "bold " : "") + size + "px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(text, canvas.width / 2, y);
+  ctx.fillText(text, view.width / 2, y);
 }
 
 function drawTitleScreen() {
   darkenScreen(0.75);
-  const mid = canvas.width / 2;
+  const mid = view.width / 2;
 
   centerText(GAME_TITLE, 120, 52, "#ffd700", true);
   centerText("A penguin's quest through the shrimp caves", 160, 18, "#cccccc");
@@ -137,10 +137,10 @@ function drawTitleScreen() {
 
 function drawPauseScreen() {
   darkenScreen(0.6);
-  centerText("PAUSED", canvas.height / 2 - 20, 48, "#ffffff", true);
+  centerText("PAUSED", view.height / 2 - 20, 48, "#ffffff", true);
   const help = isTouch ? "Tap anywhere to keep playing"
                        : "P to keep playing   ·   R to start over   ·   M sound on/off";
-  centerText(help, canvas.height / 2 + 25, 18, "#cccccc");
+  centerText(help, view.height / 2 + 25, 18, "#cccccc");
 }
 
 function drawGameOverScreen() {

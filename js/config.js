@@ -9,6 +9,11 @@ const ctx = canvas.getContext("2d"); // "ctx" is our paintbrush
 
 const TILE = 32; // each square on the map is 32 x 32 pixels
 
+// The game screen, in "game pixels": what all the drawing code uses.
+// screen-fit.js sets it to fit the real screen; pixelScale = how many
+// real canvas pixels one game pixel takes up.
+const view = { width: 800, height: 576, pixelScale: 1 };
+
 // Game state: things that change while you play.
 let message = "";   // text shown at the bottom of the screen
 let stage = 1;      // which stage (level) we're on; the stairs take you to the next one
@@ -26,5 +31,22 @@ const GAME_TITLE = "My Adventure Game"; // shown on the title screen
 let frameCount = 0; // goes up by 1 every frame (about 60 per second); handy for animations
 
 // The camera: which part of the (big) map is on screen.
-// x, y = the map position (in pixels) shown at the top-left of the screen.
-const camera = { x: 0, y: 0 };
+//   x, y  = the map position (in pixels) shown at the top-left of the screen
+//   zoom  = how big the world is drawn (phones zoom in a bit: see touch.js)
+//   w, h  = how much of the map fits on screen (in map pixels)
+const camera = { x: 0, y: 0, zoom: 1, w: view.width, h: view.height };
+
+// Messages about something that KEEPS happening (standing at a locked
+// door, touching a chili shrimp while full) should show once when it
+// starts, not every single frame. notice() remembers what was said
+// last frame; update.js calls startNoticeFrame() once per frame.
+let noticesBefore = new Set();
+let noticesNow = new Set();
+function notice(id, text) {
+  if (!noticesBefore.has(id)) message = text;
+  noticesNow.add(id);
+}
+function startNoticeFrame() {
+  noticesBefore = noticesNow;
+  noticesNow = new Set();
+}

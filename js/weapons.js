@@ -3,7 +3,7 @@
 //    They appear randomly on the map (see pickups.js)
 //    SPACE = use weapon    Q = switch weapon
 //  Weapons fire in the direction you last walked.
-//  Needs collision.js and enemies.js to be loaded first.
+//  Needs the shared/ files and the enemies/ files to be loaded first.
 // =====================================================================
 
 // Ice cube settings
@@ -20,7 +20,6 @@ const FLAME_LIFE = 20;     // frames each flame puff lasts (sets the range)
 
 const iceShots = [];  // ice cubes flying through the air
 const flames = [];    // little puffs of fire
-let fireCooldown = 0;
 
 
 // ---------------------------------------------------------------------
@@ -29,22 +28,19 @@ let fireCooldown = 0;
 function updateWeapons() {
   if (justPressed("q")) switchWeapon();
 
-  if (fireCooldown > 0) fireCooldown -= 1;
+  tick(player, "fireCooldown");
 
   // The chili's spiciness wears off over time.
-  if (player.spicyTime > 0) {
-    player.spicyTime -= 1;
-    if (player.spicyTime === 0) {
-      message = "The spiciness wore off.";
-      switchWeapon();
-    }
+  if (tick(player, "spicyTime")) {
+    message = "The spiciness wore off.";
+    switchWeapon();
   }
 
   const breathingFire = keys[" "] && player.weapon === "fire";
   if (keys[" "]) {
     useWeapon();
   }
-  setFireSound(breathingFire); // sound.js: the fire sound plays only while breathing fire
+  setFireSound(breathingFire); // shared/sound.js: the fire sound plays only while breathing fire
 
   updateIceShots();
   updateFlames();
@@ -83,7 +79,7 @@ function useWeapon() {
     return;
   }
 
-  if (player.weapon === "ice" && fireCooldown === 0) {
+  if (player.weapon === "ice" && player.fireCooldown === 0) {
     iceShots.push({
       x: c.x - ICE_SIZE / 2,
       y: c.y - ICE_SIZE / 2,
@@ -93,7 +89,7 @@ function useWeapon() {
       spin: 0,
     });
     player.iceCubes -= 1;
-    fireCooldown = ICE_COOLDOWN;
+    player.fireCooldown = ICE_COOLDOWN;
     beep("throw");
     if (player.iceCubes === 0) switchWeapon();
   }
@@ -110,85 +106,60 @@ function useWeapon() {
         dx: ax * FLAME_SPEED - ay * spread,
         dy: ay * FLAME_SPEED + ax * spread,
         life: FLAME_LIFE,
+        drag: 0.95, // slows down as it goes
       });
     }
   }
 }
 
+// Ice cubes fly until they hit a wall, the boss, or a shrimp.
+// (Moving them is shared/projectiles.js.)
 function updateIceShots() {
-  // Backwards loop, because we remove shots as we go.
-  for (let i = iceShots.length - 1; i >= 0; i--) {
-    const shot = iceShots[i];
-    shot.x += shot.dx;
-    shot.y += shot.dy;
-    shot.spin += 0.3;
-
-    if (hitsWall(shot.x, shot.y, shot.size)) {
+  updateProjectiles(iceShots,
+    shot => {
       const c = centerOf(shot);
-      burst(c.x, c.y, "#aee6ff", 6, 1.5); // little ice shards
-      iceShots.splice(i, 1); // smashed on a wall
-      continue;              // skip to the next shot
-    }
-
-    // Hit the boss? (Too big to freeze, but it hurts!)
-    if (bossAlive() && touching(shot, boss, 0)) {
+      burst(c.x, c.y, "#aee6ff", 6, 1.5); // smashed on a wall: little ice shards
+    },
+    shot => {
+      shot.spin += 0.3;
       const c = centerOf(shot);
-      burst(c.x, c.y, "#aee6ff", 8, 2);
-      playSound("ice", 0.4);
-      damageBoss(1);
-      iceShots.splice(i, 1);
-      continue;
-    }
-
-    for (const shrimp of enemies) {
-      if (isBadShrimp(shrimp) && touching(shot, shrimp, 0)) {
-        if (shrimp.kind === "hermit") {
-          // CLINK! Ice bounces off a hermit crab's shell.
-          const c = centerOf(shot);
-          burst(c.x, c.y, "#ffffff", 6, 2);
-          beep("clink");
-          message = "Ice bounces off the hermit crab's shell! Try fire breath.";
-        } else {
-          freezeShrimp(shrimp);
-        }
-        iceShots.splice(i, 1);
-        break; // this shot is used up; stop checking shrimp
+      if (bossAlive() && touching(shot, boss, 0)) {
+        // The boss is too big to freeze, but it hurts!
+        celebrate(c.x, c.y, { color: "#aee6ff", particles: 8, speed: 2, sound: ["ice", 0.4] });
+        damageBoss(1);
+        return true;
       }
-    }
-  }
+      const shrimp = touchingBadShrimp(shot, 0)[0];
+      if (!shrimp) return false;
+      const kind = kindOf(shrimp);
+      if (kind.iceProof) {
+        // CLINK! Ice bounces off.
+        celebrate(c.x, c.y, { color: "#ffffff", particles: 6, speed: 2, beep: "clink" });
+        message = kind.iceBounceMessage;
+      } else {
+        freezeShrimp(shrimp);
+      }
+      return true;
+    });
 }
 
+// Flame puffs burn every enemy they touch. Each shrimp burns once per
+// frame, no matter how many puffs hit it.
 function updateFlames() {
   const hotShrimp = new Set(); // a Set is a list with no duplicates
   let bossIsHot = false;
-
-  for (let i = flames.length - 1; i >= 0; i--) {
-    const f = flames[i];
-    f.x += f.dx;
-    f.y += f.dy;
-    f.dx *= 0.95; // slow down a little each frame
-    f.dy *= 0.95;
-    f.life -= 1;
-
-    if (f.life <= 0 || hitsWall(f.x, f.y, f.size)) {
-      flames.splice(i, 1);
-      continue;
-    }
-
-    for (const shrimp of enemies) {
-      if (isBadShrimp(shrimp) && touching(f, shrimp, 0)) hotShrimp.add(shrimp);
-    }
+  updateProjectiles(flames, null, f => {
+    for (const shrimp of touchingBadShrimp(f, 0)) hotShrimp.add(shrimp);
     if (bossAlive() && touching(f, boss, 0)) bossIsHot = true;
-  }
-
-  // Each shrimp burns once per frame, no matter how many puffs hit it.
+    return false; // flames keep going through things
+  });
   for (const shrimp of hotShrimp) burnShrimp(shrimp);
-  if (bossIsHot) damageBoss(BOSS_FIRE_DAMAGE); // boss.js
+  if (bossIsHot) damageBoss(BOSS_FIRE_DAMAGE);
 }
 
 
 // ---------------------------------------------------------------------
-// DRAW: called from draw() in draw.js
+// DRAW: called from draw() in draw/draw.js
 // ---------------------------------------------------------------------
 function drawWeapons() {
   // Ice cubes: spinning light-blue squares
