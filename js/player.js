@@ -118,7 +118,8 @@ function placePlayerAtStart() {
 placePlayerAtStart();
 
 // Called when something hits us. damage = how much health we lose.
-function hurtPlayer(attacker, damage = 1) {
+// "ouch" (optional) is the message to show, like "Ouch! Sea urchins are spiky!"
+function hurtPlayer(attacker, damage = 1, ouch = null) {
   player.hp -= damage;
   player.invincibleTime = INVINCIBLE_TIME;
 
@@ -134,6 +135,8 @@ function hurtPlayer(attacker, damage = 1) {
   if (player.hp <= 0) {
     player.hp = 0;
     endGame(); // screens.js
+  } else if (ouch) {
+    message = ouch;
   } else if (damage > 1) {
     message = "WHAM! A mantis shrimp hit you for " + damage + "!";
   } else {

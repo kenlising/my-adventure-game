@@ -20,6 +20,7 @@ function update() {
   updateEffects();  // shared/effects.js
   updateStage();    // stage.js (the "STAGE 2" title countdown)
   updatePlayer();   // player.js
+  updateUrchins();  // urchins.js: did we bump into a spiky urchin?
   updateWeapons();  // weapons.js
   updatePickups();  // pickups.js
   updateEnemies();  // enemies/shrimp.js

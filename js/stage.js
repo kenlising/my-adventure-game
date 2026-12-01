@@ -172,6 +172,8 @@ function goToNextStage() {
       const n = enemies.filter(s => s.kind === kind.name).length;
       if (n > 0) special.push(n + " " + kind.name);
     }
+    const urchins = map.flat().filter(tile => tile === "U").length; // urchins.js
+    if (urchins > 0) special.push(urchins + " sea urchins");
     message = "Stage " + stage + "! " + enemies.length + " shrimp lurk here" +
       (special.length > 0 ? " (" + special.join(", ") + ")" : "") + "... find the key!";
   }

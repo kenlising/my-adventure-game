@@ -22,6 +22,7 @@ function drawMinimap() {
     else if (tile === "K") ctx.fillStyle = "#ffd700";
     else if (tile === "T" || tile === "O") ctx.fillStyle = "#ff4d4d";
     else if (tile === "S") ctx.fillStyle = frameCount % 30 < 15 ? "#ffffff" : "#ffd700";
+    else if (tile === "U") ctx.fillStyle = "#a569bd"; // sea urchin
     else ctx.fillStyle = "#4f7a4f";
     ctx.fillRect(left + col * MINI, top + row * MINI, MINI, MINI);
   });

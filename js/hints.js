@@ -12,6 +12,8 @@ const HINTS = [
     text: "Find the key somewhere far away! The minimap fills in as you explore." },
   { id: "mantis", when: () => shrimpVisible({ kind: "mantis", state: "normal" }),
     text: "Teal MANTIS shrimp charge when they see you! Step sideways or DIVE through." },
+  { id: "urchin", when: () => urchinOnScreen(),
+    text: "Purple SEA URCHINS are spiky! Lure a charging mantis shrimp into one." },
   { id: "pistol", when: () => shrimpVisible({ kind: "pistol", state: "normal" }),
     text: "Blue PISTOL shrimp shoot bubbles! When its claw glows, step aside." },
   { id: "hermit", when: () => shrimpVisible({ kind: "hermit", state: "normal" }),

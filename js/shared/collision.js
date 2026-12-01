@@ -14,9 +14,10 @@ function tileAt(px, py) {
   return map[row][col];
 }
 
-// Can things NOT walk through this tile?
+// Can things NOT walk through this tile? (Walls, locked doors, and sea
+// urchins: see urchins.js.)
 function isSolid(tile) {
-  return tile === "#" || tile === "D";
+  return tile === "#" || tile === "D" || tile === "U";
 }
 
 // Would a box of this size hit a wall if it were at (x, y)?
@@ -126,6 +127,7 @@ function findPath(fromCol, fromRow, toCol, toRow) {
 }
 
 // Is there a clear straight line (no walls or doors) between two things?
+// Sea urchins are low and spiky, so you can see over them.
 // We check points every 8 pixels along the line.
 function canSee(from, to) {
   const a = centerOf(from);
@@ -135,7 +137,8 @@ function canSee(from, to) {
   for (let i = 1; i < steps; i++) {
     const x = a.x + ((b.x - a.x) * i) / steps;
     const y = a.y + ((b.y - a.y) * i) / steps;
-    if (isSolid(tileAt(x, y))) return false;
+    const tile = tileAt(x, y);
+    if (isSolid(tile) && tile !== "U") return false;
   }
   return true;
 }

@@ -1,6 +1,6 @@
 // =====================================================================
 //  TILES: drawing the map itself: floor, walls, the door, the key, the
-//  treasure chest and the stairs. Only the tiles on screen are drawn.
+//  treasure chest, the stairs and sea urchins. Only the tiles on screen are drawn.
 // =====================================================================
 
 // Is any of the 8 tiles around this one something other than wall?
@@ -61,6 +61,8 @@ function drawMap() {
         drawOpenChest(x, y);             // stage.js
       } else if (tile === "S") {
         drawStairs(x, y);                // stage.js
+      } else if (tile === "U") {
+        drawUrchin(x, y);                // urchins.js
       }
     }
   }

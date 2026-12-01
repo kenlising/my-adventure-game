@@ -1,7 +1,8 @@
 // =====================================================================
 //  MANTIS SHRIMP (teal, from stage 2): spots you, winds up, then CHARGES
 //  in a straight line for 2 damage. Dazed (and harmless) if it crashes
-//  into a wall. A buttered mantis charges at enemy shrimp and the boss.
+//  into a wall (and hurt if it's a sea urchin!). A buttered mantis
+//  charges at enemy shrimp and the boss.
 // =====================================================================
 
 const MANTIS_SIGHT = 6 * TILE;   // how far it can see you (pixels)
@@ -36,6 +37,8 @@ function updateMantis(m, target) {
   if (m.charge === "charging") {
     m.chargeTimer -= 1;
     if (stepCharge(m)) {
+      // COMBO: charged into a sea urchin! (urchins.js)
+      if (urchinTouching(m.x + m.chargeDX, m.y + m.chargeDY, m.size)) spikeShrimp(m);
       // CRASH! Dazed.
       m.charge = "dazed";
       m.chargeTimer = MANTIS_DAZE;
@@ -96,6 +99,7 @@ function smashWithCharge(m) {
   if (!victim) return false;
   const len = Math.hypot(m.chargeDX, m.chargeDY) || 1;
   pushAway(victim, m.chargeDX / len, m.chargeDY / len, 40); // COMBO: knocked flying!
+  if (urchinTouching(victim.x, victim.y, victim.size, 1)) spikeShrimp(victim); // ...into an urchin!
   freezeFrame(4);
   damageShrimp(victim, MANTIS_DAMAGE);
   shake(3, 8);

@@ -7,6 +7,7 @@
 //    O  = opened chest   S = staircase to the next stage (appear later)
 //    H  = shrimp that swims left/right
 //    V  = shrimp that swims up/down
+//    U  = sea urchin (spiky! see urchins.js)
 //  (Ice cubes, chilis and butter appear randomly: see pickups.js)
 //
 //  How the level is built:
@@ -16,7 +17,8 @@
 //    4. Drop some pillars into the big rooms.
 //    5. Hide the treasure in a small vault with ONE locked door.
 //    6. Put the player in one room, and the key in the room farthest away.
-//    7. Scatter shrimp around, not too close to the player.
+//    7. Add sea urchins in open floor (from stage 2).
+//    8. Scatter shrimp around, not too close to the player.
 //  If anything comes out wrong (like a room you can't reach), we just
 //  throw it away and try again. Computers are fast!
 // =====================================================================
@@ -83,7 +85,7 @@ function shrimpCountFor(stageNumber) {
 // going in direction (dx, dy) and the opposite way? Counts the tile itself.
 // Shrimp use this to pick the direction with the most room to patrol.
 function openRun(grid, x, y, dx, dy) {
-  const open = (cx, cy) => grid[cy] && grid[cy][cx] && grid[cy][cx] !== "#" && grid[cy][cx] !== "D";
+  const open = (cx, cy) => grid[cy] && grid[cy][cx] && !isSolid(grid[cy][cx]); // shared/collision.js
   let run = 1;
   for (let i = 1; open(x + dx * i, y + dy * i); i++) run++;
   for (let i = 1; open(x - dx * i, y - dy * i); i++) run++;
@@ -91,9 +93,9 @@ function openRun(grid, x, y, dx, dy) {
 }
 
 // Keep trying until we get a good map.
-function generateMap(shrimpCount) {
+function generateMap(shrimpCount, urchinCount) {
   for (let tries = 0; tries < 1000; tries++) {
-    const result = tryToGenerateMap(shrimpCount);
+    const result = tryToGenerateMap(shrimpCount, urchinCount);
     if (result) return result;
   }
   throw new Error("Couldn't build a map! Try making ROOM_MAX_SIZE smaller.");
@@ -101,7 +103,7 @@ function generateMap(shrimpCount) {
 
 // One attempt at building a level, following the steps at the top of
 // this file. Returns null if it came out wrong (then we try again).
-function tryToGenerateMap(shrimpCount) {
+function tryToGenerateMap(shrimpCount, urchinCount) {
   const grid = makeGrid(MAP_COLS, MAP_ROWS, () => "#");  // 1. solid wall everywhere
   const rooms = carveRooms(grid);                        // 2. rooms
   if (!rooms) return null;
@@ -111,7 +113,8 @@ function tryToGenerateMap(shrimpCount) {
   if (!vault) return null;
   const reach = placeStartKeyAndTreasure(grid, rooms, vault); // 6. start, key, treasure
   if (!reach) return null;
-  placeShrimp(grid, reach, shrimpCount);                 // 7. shrimp
+  placeUrchins(grid, reach, urchinCount);                // 7. sea urchins (urchins.js)
+  placeShrimp(grid, reach, shrimpCount);                 // 8. shrimp
   return grid.map(row => row.join("")); // each row as a string, like a hand-drawn map
 }
 
@@ -200,7 +203,7 @@ function placeStartKeyAndTreasure(grid, rooms, vault) {
   return reach;
 }
 
-// 7. Shrimp on random floor tiles far enough from the start, and not right
+// 8. Shrimp on random floor tiles far enough from the start, and not right
 // next to each other. Each patrols whichever way (H or V) has the most
 // open space, so none start out stuck.
 function placeShrimp(grid, reach, shrimpCount) {
@@ -275,7 +278,7 @@ function buildMap() {
     const size = mapSizeFor(stage);
     MAP_COLS = size.cols;
     MAP_ROWS = size.rows;
-    rows = generateMap(shrimpCountFor(stage));
+    rows = generateMap(shrimpCountFor(stage), urchinCountFor(stage));
   }
   map.length = 0;
   for (const row of rows) map.push(row.split(""));
