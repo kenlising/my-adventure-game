@@ -10,8 +10,8 @@ function drawTouchControls() {
   if (gameState === "playing") {
     // Joystick: where your thumb is, or a faint hint where to put it.
     const active = joystick.touchId !== null;
-    const baseX = active ? joystick.baseX : 130;
-    const baseY = active ? joystick.baseY : view.height - 130;
+    const baseX = active ? joystick.baseX : 150;
+    const baseY = active ? joystick.baseY : view.height - 150;
     ctx.fillStyle = active ? "rgba(255, 255, 255, 0.15)" : "rgba(255, 255, 255, 0.07)";
     ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
     ctx.lineWidth = 2;
@@ -55,8 +55,8 @@ function drawTouchButton(button) {
   // The USE button shows what weapon you'll use (drawn a bit bigger).
   if (button.key === " " && player.weapon !== "none") {
     ctx.save();
-    ctx.translate(c.x, c.y - 8);
-    ctx.scale(1.5, 1.5);
+    ctx.translate(c.x, c.y - 12);
+    ctx.scale(1.9, 1.9);
     if (player.weapon === "ice") drawIcePickup(1, 2);   // world/pickups.js
     else drawChiliPickup(0, 0);                         // world/pickups.js
     ctx.restore();
@@ -64,12 +64,12 @@ function drawTouchButton(button) {
 
   // Label (bigger buttons get bigger letters)
   ctx.fillStyle = ready ? "#ffffff" : "rgba(255, 255, 255, 0.4)";
-  ctx.font = "bold " + (button.r >= 60 ? 19 : button.r >= 45 ? 16 : 14) + "px sans-serif";
+  ctx.font = "bold " + (button.r >= 80 ? 22 : button.r >= 60 ? 19 : button.r >= 45 ? 17 : 15) + "px sans-serif";
   ctx.textAlign = "center";
   let label = button.label;
   if (button.key === "m") label = muted ? "OFF" : "SND";
   if (button.key === "shift") label = animal().skillButton; // player/animals.js
-  const labelY = button.key === " " && player.weapon !== "none" ? c.y + 36 : c.y + 6;
+  const labelY = button.key === " " && player.weapon !== "none" ? c.y + 46 : c.y + 7;
   ctx.fillText(label, c.x, labelY);
 }
 

@@ -10,21 +10,31 @@ const HUD_PHONE_SCALE = 1.25;
 function drawHUD() {
   // Message bar along the bottom. On touch screens it only uses the
   // middle, between the joystick and the buttons, so it wraps onto
-  // more lines if it's too long.
+  // more lines if it's too long. (Narrow touch screens: near the top.)
   if (message) {
     const size = isTouch ? 22 : 18;
     const lineHeight = size + 4;
     ctx.font = size + "px sans-serif";
     ctx.textAlign = "center";
-    const left = isTouch ? 210 : 0;
-    const right = isTouch ? view.width - 310 : view.width;
+    let left = isTouch ? 250 : 0;
+    let right = isTouch ? view.width - 375 : view.width;
+    let atTop = false;
+    if (right - left < 320) {
+      // Not enough room between them (a narrow screen, like a 4:3 tablet):
+      // near the top instead, under the pause buttons and right of the
+      // stats panel, so it never covers you in the middle.
+      left = 270;
+      right = view.width - 10;
+      atTop = true;
+    }
     const lines = wrapText(message, right - left - 20);
     const height = lines.length * lineHeight + 14;
+    const top = atTop ? 112 : view.height - height;
     ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
-    ctx.fillRect(left, view.height - height, right - left, height);
+    ctx.fillRect(left, top, right - left, height);
     ctx.fillStyle = "#fff";
     lines.forEach((line, i) => {
-      ctx.fillText(line, (left + right) / 2, view.height - height + size + 8 + i * lineHeight);
+      ctx.fillText(line, (left + right) / 2, top + size + 8 + i * lineHeight);
     });
   }
 

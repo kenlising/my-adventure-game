@@ -19,7 +19,7 @@ const GAME_HEIGHT = 576;         // game pixels tall, on every screen
 const MIN_GAME_WIDTH = 800;      // narrower screens get black bars instead
 const MIN_TILE_ON_SCREEN = 28;   // small screens zoom in until a tile is at least this many screen pixels
 const MAX_ZOOM = 1.6;
-const EXTRA_ZOOM = 1.2;          // then 20% closer still, so you get a good look at the player
+const EXTRA_ZOOM = 1.32;         // then 32% closer still, so you get a good look at the player
 const MAX_CANVAS_PIXELS = 4000000; // don't make huge monitors draw more than this (it'd get slow)
 const PAGE_EDGE = 12;            // computers: the page margin (8) + the canvas border (4), see index.html
 
