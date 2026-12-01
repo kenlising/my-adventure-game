@@ -10,10 +10,10 @@
 // =====================================================================
 
 // Move left/right and up/down separately, so a thing slides along a wall
-// instead of getting stuck on it.
-function moveWithWalls(thing, dx, dy) {
-  if (!hitsWall(thing.x + dx, thing.y, thing.size)) thing.x += dx;
-  if (!hitsWall(thing.x, thing.y + dy, thing.size)) thing.y += dy;
+// instead of getting stuck on it. ("solid": which tiles block it, see hitsWall.)
+function moveWithWalls(thing, dx, dy, solid = isSolid) {
+  if (!hitsWall(thing.x + dx, thing.y, thing.size, solid)) thing.x += dx;
+  if (!hitsWall(thing.x, thing.y + dy, thing.size, solid)) thing.y += dy;
 }
 
 // Turn to face left or right (ignoring tiny sideways wiggles).

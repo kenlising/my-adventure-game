@@ -34,7 +34,7 @@ function drawTouchButton(button) {
   // Is the button useful right now? (Greyed out if not.)
   let ready = true;
   if (button.key === " ") ready = player.weapon !== "none";
-  if (button.key === "shift") ready = player.diveCooldown === 0;
+  if (button.key === "shift") ready = player.skillCooldown === 0;
   if (button.key === "q") ready = (player.iceCubes > 0) && (player.spicyTime > 0);
 
   ctx.fillStyle = held ? "rgba(255, 255, 255, 0.45)" : ready ? "rgba(0, 0, 0, 0.45)" : "rgba(0, 0, 0, 0.25)";
@@ -42,9 +42,9 @@ function drawTouchButton(button) {
   ctx.lineWidth = 2;
   outlinedEllipse(c.x, c.y, button.r, button.r);
 
-  // The dive button fills up like a clock while it recharges.
-  if (button.key === "shift" && player.diveCooldown > 0) {
-    const done = 1 - player.diveCooldown / player.diveCooldownMax;
+  // The skill button fills up like a clock while it recharges.
+  if (button.key === "shift" && player.skillCooldown > 0) {
+    const done = 1 - player.skillCooldown / player.skillCooldownMax;
     ctx.strokeStyle = "#aee6ff";
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -63,7 +63,9 @@ function drawTouchButton(button) {
   ctx.fillStyle = ready ? "#ffffff" : "rgba(255, 255, 255, 0.4)";
   ctx.font = "bold " + (button.r > 30 ? 15 : 12) + "px sans-serif";
   ctx.textAlign = "center";
-  const label = button.key === "m" ? (muted ? "OFF" : "SND") : button.label;
+  let label = button.label;
+  if (button.key === "m") label = muted ? "OFF" : "SND";
+  if (button.key === "shift") label = animal().skillButton; // player/animals.js
   const labelY = button.key === " " && player.weapon !== "none" ? c.y + 26 : c.y + 5;
   ctx.fillText(label, c.x, labelY);
 }

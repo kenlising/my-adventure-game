@@ -1,36 +1,39 @@
 // =====================================================================
-//  PLAYER: position, size, speed, health, and what they're carrying
+//  PLAYER: you! Position, health, what you're carrying, walking, using
+//  your animal's special skill, and getting hurt.
+//  Which animal you are (penguin, seal, puffin...) is in player/animals.js;
+//  each animal's skill is in its own file.
 //  Needs world/map.js to be loaded first (to find the "P" start tile).
 // =====================================================================
 
-const PLAYER_MAX_HP = 5;
 const INVINCIBLE_TIME = 60; // frames of safety after getting hurt (1 second)
 const KNOCKBACK = 20;       // pixels you get pushed back when poked
-
-// PENGUIN SKILL: Belly Dive! Only penguins can do this.
-// Flop onto your belly and slide super fast. Nothing can hurt you mid-slide.
-const DIVE_SPEED = 8;       // pixels per frame while sliding (walking is 3)
-const DIVE_TIME = 16;       // frames the slide lasts (16 x 8 = 128 pixels = 4 tiles)
-const DIVE_COOLDOWN = 300;  // frames until you can dive again (5 seconds)
 
 const player = {
   x: 0,          // position in pixels (filled in below)
   y: 0,
   size: 24,      // a bit smaller than a tile so it fits through gaps
-  speed: 3,      // pixels moved per frame
   hasKey: false,
   facing: 1,     // 1 = facing right, -1 = facing left
   walkTime: 0,   // counts up while walking; used for the waddle animation
 
-  // Health
-  hp: PLAYER_MAX_HP,
-  maxHp: PLAYER_MAX_HP, // can go up with a treasure chest upgrade
+  // Which animal we are (player/animals.js). becomeAnimal() sets these to
+  // that animal's own numbers; these are the penguin's.
+  animal: "penguin",
+  speed: 3,      // pixels moved per frame
+  hp: 5,
+  maxHp: 5,      // can go up with a treasure chest upgrade
   invincibleTime: 0, // while above 0, shrimp can't hurt us (we blink)
 
+  // The animal's special skill (SHIFT)
+  skillTime: 0,         // frames left of the skill (0 = not using it)
+  skillCooldown: 0,     // frames until it's ready again (0 = ready)
+  skillCooldownMax: 300, // how long it takes to recharge (an upgrade can shorten it)
+  skillHitBoss: false,  // so one dive only hits the boss once (boss/boss.js)
+
   // Stats that treasure chest upgrades can improve (see world/chest.js)
-  diveCooldownMax: DIVE_COOLDOWN, // frames for the dive to recharge
-  chiliDuration: 480,             // frames of fire breath from one chili (8 seconds)
-  butterDuration: 600,            // frames of butteriness from one butter (10 seconds)
+  chiliDuration: 480,   // frames of fire breath from one chili (8 seconds)
+  butterDuration: 600,  // frames of butteriness from one butter (10 seconds)
 
   // Aim: the last direction we walked. Weapons fire this way.
   // (aimX: -1 left, 1 right, 0 neither. aimY: -1 up, 1 down, 0 neither.)
@@ -46,26 +49,22 @@ const player = {
   // Butter (see world/pickups.js): frames of butteriness left. 0 = not buttery.
   butterTime: 0,
 
-  // Belly dive
-  diveTime: 0,      // frames of sliding left (0 = not diving)
-  diveCooldown: 0,  // frames until the dive is ready again (0 = ready)
-  diveHitBoss: false, // so one dive only hits the boss once (boss/boss.js)
-
   // Sliding on ice (world/ground.js): how fast we're sliding, in pixels per frame
   slideX: 0,
   slideY: 0,
 };
 
-// Called every frame from core/update.js: timers, the belly dive, and walking.
+// Called every frame from core/update.js: timers, the special skill, and walking.
 function updatePlayer() {
   tick(player, "invincibleTime"); // safety time after getting hurt
-  tick(player, "diveCooldown");
-  if (justPressed("shift")) startDive();
+  tick(player, "skillCooldown");
+  if (justPressed("shift")) startSkill();
 
-  // Walking (sliding on ice: world/ground.js), or mid-dive.
-  const move = player.diveTime > 0 ? diveStep() : slideOnIce(walkingKeys());
+  // Walking (sliding on ice: world/ground.js), or using the special skill.
+  const move = player.skillTime > 0 ? skillStep() : slideOnIce(walkingKeys());
   const before = { x: player.x, y: player.y };
-  moveWithWalls(player, move.dx, move.dy); // shared/motion.js: slides along walls
+  // shared/motion.js: slides along walls. Flying goes over sea urchins.
+  moveWithWalls(player, move.dx, move.dy, move.flying ? isWallOrDoor : isSolid);
   if (player.x === before.x) player.slideX = 0; // bumped into a wall: stop sliding that way
   if (player.y === before.y) player.slideY = 0;
 
@@ -91,27 +90,45 @@ function walkingKeys() {
   return { dx, dy };
 }
 
-// Mid-dive: slide fast in the direction we're aiming. No steering!
-function diveStep() {
-  player.diveTime -= 1;
-  if (frameCount % 2 === 0) {
-    const c = centerOf(player);
-    burst(c.x, c.y + 6, "#e8e8e8", 2, 0.8); // a trail of little snow puffs
-  }
-  const len = Math.hypot(player.aimX, player.aimY);
-  return { dx: (player.aimX / len) * DIVE_SPEED, dy: (player.aimY / len) * DIVE_SPEED };
+
+// ---------------------------------------------------------------------
+// THE SPECIAL SKILL: each animal's own (see player/animals.js)
+// ---------------------------------------------------------------------
+
+// Use the skill, if it's recharged.
+function startSkill() {
+  if (player.skillCooldown > 0 || player.skillTime > 0) return;
+  const a = animal();
+  player.skillTime = a.skillTime;
+  player.skillCooldown = player.skillCooldownMax;
+  player.skillHitBoss = false;
+  if (a.startSkill) a.startSkill();
 }
 
-// Start a belly dive, if it's recharged.
-function startDive() {
-  if (player.diveCooldown > 0 || player.diveTime > 0) return;
-  player.diveTime = DIVE_TIME;
-  player.diveCooldown = player.diveCooldownMax;
-  player.diveHitBoss = false;
-  playSound("dive", 0.6);
-  const c = centerOf(player);
-  burst(c.x, c.y + 8, "#dddddd", 8, 2); // a puff of dust as we flop down
+// One frame of the skill: the animal says where to move.
+function skillStep() {
+  const a = animal();
+  const move = a.skillStep();
+  player.skillTime -= 1;
+  if (player.skillTime === 0 && a.endSkill) a.endSkill();
+  return move;
 }
+
+// Can anything hurt us right now? Not just after being hurt (we blink),
+// and not while using a skill (diving, mid-bounce, flying).
+function playerIsSafe() {
+  return player.invincibleTime > 0 || player.skillTime > 0;
+}
+
+// Is our skill hitting whatever we bump into? (The penguin's belly dive.)
+function skillHitsOnContact() {
+  return player.skillTime > 0 && animal().contactHits;
+}
+
+
+// ---------------------------------------------------------------------
+// STARTING, GETTING HURT, HEALING
+// ---------------------------------------------------------------------
 
 // Find the "P" on the map, put the player there, then turn it into floor.
 // (Called again by world/stage.js on every new stage.)

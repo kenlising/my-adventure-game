@@ -19,16 +19,16 @@ const UPGRADES = [
     apply() { player.hp = player.maxHp; },
   },
   {
-    name: "Tough Penguin",
+    name: "Tough Hide",
     text: "+1 max health, and heal 1",
     canOffer: () => player.maxHp < 10,
     apply() { player.maxHp += 1; player.hp += 1; },
   },
   {
-    name: "Quick Dive",
-    text: "Dive recharges 1 second faster",
-    canOffer: () => player.diveCooldownMax > 120,
-    apply() { player.diveCooldownMax -= 60; },
+    name: "Quick Skill",
+    text: "Special skill recharges 1s faster",
+    canOffer: () => player.skillCooldownMax > 120,
+    apply() { player.skillCooldownMax -= 60; },
   },
   {
     name: "Ice Bag",

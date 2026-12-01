@@ -30,7 +30,7 @@ function bubbleHits(b) {
     burst(c.x, c.y, "#f7dc6f", 6, 1.5);
     return true;
   }
-  if (touching(player, b, 2) && player.diveTime === 0 && player.invincibleTime === 0) {
+  if (touching(player, b, 2) && !playerIsSafe()) { // player/player.js
     hurtPlayer(b, 1);
     burst(c.x, c.y, "#bde8ff", 6, 1.5);
     return true;

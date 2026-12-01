@@ -71,7 +71,7 @@ function urchinTouching(x, y, size, reach = 0) {
 
 // The penguin bumped into an urchin? (Called every frame from core/update.js.)
 function updateUrchins() {
-  if (player.invincibleTime > 0 || player.diveTime > 0) return; // diving is safe
+  if (playerIsSafe()) return; // player/player.js: diving, flying... is safe
   // Walking stops up to one step short of a wall, so "touching" means
   // within one step (player.speed pixels) of the urchin.
   const urchin = urchinTouching(player.x, player.y, player.size, player.speed);

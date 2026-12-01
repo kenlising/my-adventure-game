@@ -178,10 +178,9 @@ function updateButteredShrimp(shrimp) {
 function penguinTouches(shrimp) {
   if (player.butterTime > 0 && isBadShrimp(shrimp)) {
     butterShrimp(shrimp);
-  } else if (shrimp.state === "frozen" && player.diveTime > 0) {
+  } else if (shrimp.state === "frozen" && skillHitsOnContact()) {
     shatterShrimp(shrimp); // COMBO: dive into a frozen shrimp!
-  } else if (shrimp.state === "normal" && player.invincibleTime === 0 &&
-             player.diveTime === 0 && shrimp.charge !== "dazed") {
+  } else if (shrimp.state === "normal" && !playerIsSafe() && shrimp.charge !== "dazed") {
     if (shrimp.charge === "charging") {
       hurtPlayer(shrimp, MANTIS_DAMAGE);
       endMantisCharge(shrimp);

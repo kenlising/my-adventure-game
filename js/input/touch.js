@@ -2,7 +2,7 @@
 //  TOUCH: play on a phone or tablet!
 //    Left thumb  - drag anywhere on the left half to move (a joystick
 //                  appears where your thumb lands)
-//    Right thumb - buttons: USE (weapon), DIVE, SWAP (switch weapon)
+//    Right thumb - buttons: USE (weapon), your special skill, SWAP (switch weapon)
 //    Top middle  - II (pause) and the sound button
 //    Menus       - just tap
 //
@@ -25,7 +25,7 @@ const JOYSTICK_DEADZONE = 0.35; // ignore tiny thumb wiggles (0 to 1)
 // stay in the corners whatever the screen size.
 const TOUCH_BUTTONS = [
   { key: " ",     label: "USE",  r: 50, pos: () => ({ x: view.width - 85,  y: view.height - 100 }) },
-  { key: "shift", label: "DIVE", r: 38, pos: () => ({ x: view.width - 205, y: view.height - 60 }) },
+  { key: "shift", label: "SKILL", r: 38, pos: () => ({ x: view.width - 205, y: view.height - 60 }) },
   { key: "q",     label: "SWAP", r: 28, pos: () => ({ x: view.width - 190, y: view.height - 165 }) },
   { key: "p",     label: "II",   r: 22, pos: () => ({ x: view.width / 2 - 32, y: 30 }) },
   { key: "m",     label: "",     r: 22, pos: () => ({ x: view.width / 2 + 32, y: 30 }) },
@@ -79,21 +79,33 @@ function handleTouchStart(e) {
   for (const touch of e.changedTouches) {
     const p = touchToCanvas(touch);
 
-    // Menus: a tap does the "ENTER" thing.
-    if (gameState === "title" || gameState === "gameover") {
+    // Menus: tap a card or a button.
+    if (gameState === "title") {
       tryFullscreen();
-      pressKey("enter");
+      tapTitle(p);
+      continue;
+    }
+    if (gameState === "gameover") {
+      pressKey("enter"); // play again
       continue;
     }
     if (gameState === "choosing") {
-      const cards = chestCardRects(); // world/chest.js
-      cards.forEach((card, i) => {
-        if (p.x >= card.x && p.x <= card.x + card.w && p.y >= card.y - 10 && p.y <= card.y + card.h) {
+      chestCardRects().forEach((card, i) => { // world/chest.js
+        if (pointInRect(p, { ...card, y: card.y - 10, h: card.h + 10 })) {
           chestSelected = i;
           pressKey("enter");
         }
       });
       continue;
+    }
+    if (gameState === "paused") {
+      pauseButtonRects().forEach((rect, i) => { // ui/pause.js
+        if (pointInRect(p, rect)) {
+          pauseChoice = i;
+          pressKey("enter");
+        }
+      });
+      // (the II and sound buttons still work, below)
     }
 
     // Did we hit a button?
@@ -104,12 +116,7 @@ function handleTouchStart(e) {
       continue;
     }
 
-    // Paused: tapping anywhere else keeps playing.
-    if (gameState === "paused") {
-      pressKey("p");
-      releaseKey("p");
-      continue;
-    }
+    if (gameState === "paused") continue;
 
     // Left half of the screen: start the joystick right where the thumb is.
     if (p.x < view.width / 2 && joystick.touchId === null) {
@@ -145,8 +152,19 @@ function handleTouchEnd(e) {
       buttonTouches.delete(touch.identifier);
     }
   }
-  // Menus pressed "enter" on touch start; let go of it now.
+  // Menus pressed "enter" (or "c") on touch start; let go of it now.
   releaseKey("enter");
+  releaseKey("c");
+}
+
+// The title screen: tap an animal to pick it, then NEW GAME or CONTINUE.
+function tapTitle(p) {
+  titleCardRects().forEach((rect, i) => { // ui/title.js
+    if (pointInRect(p, rect) && titleChoice !== i) moveTitleChoice(i - titleChoice);
+  });
+  const buttons = titleButtonRects();
+  if (pointInRect(p, buttons.newGame)) pressKey("enter");
+  if (buttons.continue && pointInRect(p, buttons.continue)) pressKey("c");
 }
 
 // Which button (if any) is at this point? Buttons are a bit bigger than

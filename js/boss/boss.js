@@ -96,7 +96,7 @@ function updateBoss() {
       boss.timer = BOSS_DAZE_TIME;
       const c = centerOf(boss);
       celebrate(c.x, c.y, { color: "#bbbbbb", particles: 20, speed: 3, shake: [8, 15], freeze: 5, beep: "bonk" });
-      message = "The Prawn King is DAZED! Hit him now, or DIVE into him!";
+      message = "The Prawn King is DAZED! Hit him now for double damage!";
     } else if (boss.timer <= 0) {
       endBossAttack(30);
     }
@@ -112,14 +112,14 @@ function updateBoss() {
 }
 
 function penguinTouchesBoss() {
-  if (player.diveTime > 0) {
-    if (boss.state === "dazed" && !player.diveHitBoss) {
-      player.diveHitBoss = true; // one hit per dive
+  if (skillHitsOnContact()) { // player/player.js: the penguin's belly dive
+    if (boss.state === "dazed" && !player.skillHitBoss) {
+      player.skillHitBoss = true; // one hit per dive
       const c = centerOf(boss);
       celebrate(c.x, c.y, { color: "#ffffff", particles: 20, speed: 4, shake: [6, 12], freeze: 6 });
       damageBoss(BOSS_DIVE_DAMAGE);
     }
-  } else if (player.invincibleTime === 0 && boss.state !== "dazed") {
+  } else if (!playerIsSafe() && boss.state !== "dazed") {
     hurtPlayer(boss, boss.state === "charging" ? 2 : 1);
   }
 }
@@ -153,7 +153,7 @@ function doBossAttack() {
     celebrate(c.x, c.y + 20, { color: "#c8b08a", particles: 24, speed: 4, shake: [10, 18], freeze: 4, beep: "bonk" }); // dust
     const p = centerOf(player);
     const inRange = Math.hypot(p.x - c.x, p.y - c.y) < BOSS_SLAM_RADIUS;
-    if (inRange && player.diveTime === 0 && player.invincibleTime === 0) hurtPlayer(boss, 2);
+    if (inRange && !playerIsSafe()) hurtPlayer(boss, 2);
     endBossAttack(40);
   } else if (boss.attack === "spray") {
     const count = boss.angry ? 16 : 10;

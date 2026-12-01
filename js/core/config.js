@@ -18,9 +18,9 @@ const view = { width: 800, height: 576, pixelScale: 1 };
 let message = "";   // text shown at the bottom of the screen
 let stage = 1;      // which stage (level) we're on; the stairs take you to the next one
 // What the game is doing right now:
-//   "title"    - the title screen
+//   "title"    - the title screen (ui/title.js)
 //   "playing"  - the actual game
-//   "paused"   - paused with P or Escape
+//   "paused"   - the pause menu, with P or Escape (ui/pause.js)
 //   "choosing" - picking a reward from the treasure chest
 //   "gameover" - out of health
 // (When you restart with R, the address ends in "?play" so we skip the title.)

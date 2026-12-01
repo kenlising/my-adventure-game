@@ -3,7 +3,7 @@
 //  (world/themes.js):
 //    ice   - the penguin slides: faster, but slow to turn and to stop
 //    kelp  - hide in it: mantis and pistol shrimp can't see you
-//    lava  - burns the penguin (diving over it is safe). Shrimp don't mind it.
+//    lava  - burns you (diving, bouncing or flying over it is safe). Shrimp don't mind it.
 //
 //  Patches only go where a tile AND all 8 tiles around it are open, so
 //  they never cover a corridor or a doorway: there's always a way around.
@@ -119,7 +119,7 @@ function hiddenInKelp(thing) {
 
 // LAVA: called every frame from core/update.js.
 function updateGround() {
-  if (groundUnder(player) !== "lava" || player.diveTime > 0 || player.invincibleTime > 0) return;
+  if (groundUnder(player) !== "lava" || playerIsSafe()) return; // diving, flying... over it is fine
   const t = tileOf(player);
   const hot = tileCenter(t.col, t.row);
   const c = centerOf(player);

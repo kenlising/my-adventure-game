@@ -33,13 +33,13 @@ function drawHUD() {
   const lines = [];
   lines.push({ text: "Stage " + stage + "   Score " + score, color: "#ffd700" });
   lines.push({ text: "Health: " + player.hp + " / " + player.maxHp, color: "#2ecc71", bar: player.hp / player.maxHp });
-  const diveName = isTouch ? "Dive" : "Dive [Shift]";
-  if (player.diveCooldown === 0) {
-    lines.push({ text: diveName + ": ready!", color: "#ffffff" });
+  const skill = animal().skillName + (isTouch ? "" : " [Shift]"); // player/animals.js
+  if (player.skillCooldown === 0) {
+    lines.push({ text: skill + ": ready!", color: "#ffffff" });
   } else {
     // Recharge bar fills up as the cooldown runs out.
-    lines.push({ text: diveName, color: "#999999",
-                 bar: 1 - player.diveCooldown / player.diveCooldownMax, barColor: "#aee6ff" });
+    lines.push({ text: skill, color: "#999999",
+                 bar: 1 - player.skillCooldown / player.skillCooldownMax, barColor: "#aee6ff" });
   }
   if (player.hasKey) {
     lines.push({ text: "Key", color: "#ffd700" });

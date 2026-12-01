@@ -5,11 +5,15 @@
 //    burst(x, y, color, count)    - a puff of particles flying outward
 //    floatText(x, y, text, color) - a number that floats up and fades,
 //                                   like "-1" or "+2"
+//    ring(x, y, radius, color)    - a circle that grows out to "radius" and
+//                                   fades (a shockwave)
 //    celebrate(x, y, { ... })     - several of these at once (see below)
 // =====================================================================
 
 const particles = [];
 const floatingTexts = [];
+const rings = [];
+const RING_TIME = 18; // frames a ring takes to grow and fade
 let shakeTime = 0;
 let shakeStrength = 0;
 
@@ -26,6 +30,10 @@ function shake(strength, frames) {
     shakeStrength = strength;
     shakeTime = frames;
   }
+}
+
+function ring(x, y, radius, color) {
+  rings.push({ x, y, radius, color, life: RING_TIME });
 }
 
 function burst(x, y, color, count = 10, speed = 2.5) {
@@ -76,6 +84,10 @@ function updateEffects() {
     p.life -= 1;
     if (p.life <= 0) particles.splice(i, 1);
   }
+  for (let i = rings.length - 1; i >= 0; i--) {
+    rings[i].life -= 1;
+    if (rings[i].life <= 0) rings.splice(i, 1);
+  }
   for (let i = floatingTexts.length - 1; i >= 0; i--) {
     const t = floatingTexts[i];
     t.y -= 0.6;   // drift upward
@@ -101,6 +113,17 @@ function drawEffects() {
   }
   ctx.globalAlpha = 1;
 
+  ctx.lineWidth = 4;
+  for (const r of rings) {
+    const grown = 1 - r.life / RING_TIME; // 0 -> 1 as it grows
+    ctx.globalAlpha = r.life / RING_TIME;
+    ctx.strokeStyle = r.color;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, r.radius * grown, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
   ctx.font = "bold 16px sans-serif";
   ctx.textAlign = "center";
   ctx.lineWidth = 3;
@@ -118,6 +141,7 @@ function drawEffects() {
 function clearEffects() {
   particles.length = 0;
   floatingTexts.length = 0;
+  rings.length = 0;
   shakeTime = 0;
   hitStop = 0;
 }

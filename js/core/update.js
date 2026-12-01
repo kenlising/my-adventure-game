@@ -36,7 +36,7 @@ function update() {
 // Returns true when the game itself should run this frame.
 function updateScreens() {
   if (gameState === "title") {
-    if (justPressed("enter") || justPressed(" ")) startGame();
+    updateTitle(); // ui/title.js
     return false;
   }
   if (gameState === "gameover") {
@@ -47,14 +47,12 @@ function updateScreens() {
     updateChestChoice(); // world/chest.js
     return false;
   }
-  if (justPressed("p") || justPressed("escape")) {
-    gameState = gameState === "paused" ? "playing" : "paused";
-    setFireSound(false);
-    beep("select");
+  if (gameState === "paused") {
+    updatePause(); // ui/pause.js
     return false;
   }
-  if (gameState === "paused") {
-    if (justPressed("r")) restartGame();
+  if (justPressed("p") || justPressed("escape")) {
+    pauseGame(); // ui/pause.js
     return false;
   }
   return true;

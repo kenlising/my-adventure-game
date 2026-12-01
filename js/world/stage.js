@@ -4,6 +4,8 @@
 //      (S) appears next to it.
 //    - Walk onto the stairs: a brand-new map, with more shrimp!
 //  You keep your health, upgrades and ice cubes between stages.
+//  Every new stage also saves your game (core/save.js), and reaching a
+//  new best stage can unlock a new animal (player/animals.js).
 //  Needs world/map.js, player/, enemies/, boss/ and world/pickups.js.
 // =====================================================================
 
@@ -31,8 +33,16 @@ function placeStairs() {
 // Called from core/update.js when the penguin steps on the stairs.
 function goToNextStage() {
   addScore(500);
-  stage += 1;
   beep("stairs");
+  startStage(stage + 1);
+}
+
+// Start a stage on a brand-new map, keeping health, upgrades and ice
+// cubes. (The stairs, and "Continue" on the title screen: core/save.js.)
+function startStage(stageNumber) {
+  stage = stageNumber;
+  const bestBefore = bestStage;
+  recordStage(stage);    // core/save.js: your best stage (unlocks animals)
 
   buildMap();            // world/map.js: brand-new level (a little bigger each stage)
   placePlayerAtStart();  // player/player.js
@@ -47,10 +57,11 @@ function goToNextStage() {
   player.hasKey = false;
   player.butterTime = 0;
   player.spicyTime = 0;
-  player.diveTime = 0;
+  player.skillTime = 0;
   player.invincibleTime = 0;
   setFireSound(false);
   switchWeapon(); // pick a weapon we still have (or none)
+  saveCheckpoint(); // core/save.js: you can continue from here later
 
   stageBannerTime = STAGE_BANNER_TIME;
   if (isBossStage(stage)) {
@@ -68,6 +79,13 @@ function goToNextStage() {
     if (urchins > 0) special.push(urchins + " sea urchins");
     message = "Stage " + stage + ": " + theme.name + "! " + (theme.intro ? theme.intro + " " : "") + // world/themes.js
       enemies.length + " shrimp lurk here" + (special.length > 0 ? " (" + special.join(", ") + ")" : "") + "...";
+  }
+
+  // A new animal to play as? (player/animals.js)
+  for (const id of animalsUnlockedBetween(bestBefore, bestStage)) {
+    message = "NEW ANIMAL UNLOCKED: the " + ANIMALS[id].name + "! Pick it on the title screen next game.";
+    const c = centerOf(player);
+    celebrate(c.x, c.y, { color: "#ffd700", particles: 30, speed: 4, text: "NEW ANIMAL!", textColor: "#ffd700", beep: "upgrade" });
   }
 }
 

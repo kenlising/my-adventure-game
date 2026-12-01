@@ -17,25 +17,37 @@ function tileAt(px, py) {
 // Can things NOT walk through this tile? (Walls, locked doors, and sea
 // urchins: see world/urchins.js.)
 function isSolid(tile) {
-  return tile === "#" || tile === "D" || tile === "U";
+  return isWallOrDoor(tile) || tile === "U";
+}
+
+// Walls and locked doors: nothing gets through these, not even flying.
+function isWallOrDoor(tile) {
+  return tile === "#" || tile === "D";
 }
 
 // Would a box of this size hit a wall if it were at (x, y)?
 // For small things we check the four corners of the square. For BIG
 // things (like the boss, which is wider than a tile) we also check points
 // in between, less than a tile apart, so a wall can't slip between them.
-// If no size is given, we use the player's size.
-function hitsWall(x, y, size = player.size) {
+// If no size is given, we use the player's size. "solid" (optional) says
+// which tiles count: normally isSolid, but a flying puffin uses
+// isWallOrDoor, so it can fly over sea urchins.
+function hitsWall(x, y, size = player.size, solid = isSolid) {
   const s = size - 1;
   const step = TILE - 1;
   for (let dx = 0; ; dx = Math.min(dx + step, s)) {
     for (let dy = 0; ; dy = Math.min(dy + step, s)) {
-      if (isSolid(tileAt(x + dx, y + dy))) return true;
+      if (solid(tileAt(x + dx, y + dy))) return true;
       if (dy === s) break;
     }
     if (dx === s) break;
   }
   return false;
+}
+
+// Is point p ({ x, y }) inside the box r ({ x, y, w, h })? (For taps on buttons.)
+function pointInRect(p, r) {
+  return p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
 }
 
 // Do two things overlap?

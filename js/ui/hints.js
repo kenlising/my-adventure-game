@@ -4,14 +4,14 @@
 //  Each hint has:
 //    id    - a name, so we remember it's been shown
 //    when  - a check that says "now's the time to show this"
-//    text  - the tip
+//    text  - the tip (or a function that returns it, if it depends on your animal)
 // =====================================================================
 
 const HINTS = [
   { id: "start", when: () => true,
     text: "Find the key somewhere far away! The minimap fills in as you explore." },
   { id: "mantis", when: () => shrimpVisible({ kind: "mantis", state: "normal" }),
-    text: "Teal MANTIS shrimp charge when they see you! Step sideways or DIVE through." },
+    text: "Teal MANTIS shrimp charge when they see you! Step sideways, or use your special skill (SHIFT) to be safe." },
   { id: "urchin", when: () => urchinOnScreen(),
     text: "Purple SEA URCHINS are spiky! Lure a charging mantis shrimp into one." },
   { id: "kelp", when: () => hiddenInKelp(player),
@@ -20,12 +20,14 @@ const HINTS = [
     text: "Blue PISTOL shrimp shoot bubbles! When its claw glows, step aside." },
   { id: "hermit", when: () => shrimpVisible({ kind: "hermit", state: "normal" }),
     text: "HERMIT crabs hide in shells: ice bounces off, but fire breath cooks them!" },
-  { id: "frozen", when: () => shrimpVisible({ state: "frozen" }),
-    text: "Combo: DIVE into a frozen shrimp to SHATTER it!" },
+  { id: "frozen", when: () => shrimpVisible({ state: "frozen" }) && player.animal !== "puffin",
+    text: () => player.animal === "seal"
+      ? "Combo: land a BOUNCE next to a frozen shrimp to SHATTER it!"
+      : "Combo: DIVE into a frozen shrimp to SHATTER it!" },
   { id: "steam", when: () => player.spicyTime > 0 && player.iceCubes > 0,
     text: "Combo: freeze a shrimp with ice, then breathe fire on it to STEAM it!" },
   { id: "boss", when: () => bossAlive(),
-    text: "Hit the Prawn King with ice and fire. Make him crash into a wall, then DIVE into him!" },
+    text: "Hit the Prawn King with ice and fire. Make him crash into a wall: dazed, he takes double damage!" },
   { id: "butteredMantis", when: () => shrimpVisible({ kind: "mantis", state: "buttered", anywhere: true }),
     text: "Your buttered mantis charges at enemy shrimp for you!" },
 ];
@@ -49,7 +51,7 @@ function checkHints() {
   for (const h of HINTS) {
     if (!hintsShown[h.id] && h.when()) {
       hintsShown[h.id] = true;
-      message = "TIP: " + h.text;
+      message = "TIP: " + (typeof h.text === "function" ? h.text() : h.text);
       hintCooldown = 240; // 4 seconds before another tip
       return;
     }
