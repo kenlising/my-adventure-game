@@ -3,7 +3,8 @@
 //  your saved game (core/save.js).
 //    LEFT / RIGHT  pick an animal       ENTER / SPACE  new game
 //    C             continue your saved game
-//  On phones: tap an animal, then tap NEW GAME or CONTINUE.
+//    H             how to play (ui/tutorial.js)
+//  On phones: tap an animal, then tap NEW GAME, CONTINUE or HOW TO PLAY.
 //  Locked animals show how to unlock them (player/animals.js).
 // =====================================================================
 
@@ -18,6 +19,10 @@ titleChoice = ANIMAL_ORDER.indexOf(player.animal);
 function updateTitle() {
   if (justPressed("arrowleft") || justPressed("a")) moveTitleChoice(-1);
   if (justPressed("arrowright") || justPressed("d")) moveTitleChoice(1);
+  if (justPressed("h")) {
+    openTutorial(); // ui/tutorial.js
+    return;
+  }
   if (justPressed("c") && savedGame()) {
     continueSavedGame(); // core/save.js
     return;
@@ -46,14 +51,15 @@ function titleCardRects() {
   return ANIMAL_ORDER.map((id, i) => ({ x: left + i * (w + gap), y: 145, w, h }));
 }
 function titleButtonRects() {
-  const w = 280;
+  const names = savedGame() ? ["newGame", "continue", "howTo"] : ["newGame", "howTo"];
+  const gap = 16;
   const h = 48;
   const y = 462;
-  if (!savedGame()) return { newGame: { x: (view.width - w) / 2, y, w, h } };
-  return {
-    newGame: { x: view.width / 2 - w - 10, y, w, h },
-    continue: { x: view.width / 2 + 10, y, w, h },
-  };
+  const w = Math.min(280, (view.width - 40 - gap * (names.length - 1)) / names.length);
+  const left = (view.width - (names.length * w + (names.length - 1) * gap)) / 2;
+  const rects = {};
+  names.forEach((name, i) => { rects[name] = { x: left + i * (w + gap), y, w, h }; });
+  return rects;
 }
 
 
@@ -74,12 +80,15 @@ function drawTitleScreen() {
     "Tap an animal, then NEW GAME" + (save ? " or CONTINUE" : ""),
   ] : [
     "Arrows/WASD: move  ·  SPACE: weapon  ·  Q: switch  ·  SHIFT: special skill  ·  P: pause  ·  M: sound",
-    "LEFT / RIGHT: choose an animal   ·   ENTER: new game" + (save ? "   ·   C: continue" : ""),
+    "LEFT / RIGHT: choose an animal  ·  ENTER: new game" + (save ? "  ·  C: continue" : "") + "  ·  H: how to play",
   ];
   controls.forEach((line, i) => centerText(line, 368 + i * 24, 15, "#ffffff"));
 
   if (highScore > 0) {
     centerText("High score: " + highScore + "   (best stage: " + bestStage + ")", 432, 17, "#f7dc6f");
+  } else if (frameCount % 90 < 70) {
+    // A brand-new player: point them to the guide.
+    centerText("New here? " + (isTouch ? "Tap HOW TO PLAY" : "Press H") + " to learn the game!", 432, 18, "#aee6ff", true);
   }
 
   const buttons = titleButtonRects();
@@ -88,6 +97,7 @@ function drawTitleScreen() {
   if (buttons.continue) {
     drawMenuButton(buttons.continue, "CONTINUE: Stage " + save.stage + " · " + ANIMALS[save.animal].name, false);
   }
+  drawMenuButton(buttons.howTo, "HOW TO PLAY", false);
 }
 
 // One animal's card: the animal, its name, its skill and its numbers.

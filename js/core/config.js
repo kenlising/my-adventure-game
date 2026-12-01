@@ -21,6 +21,7 @@ let stage = 1;      // which stage (level) we're on; the stairs take you to the 
 //   "title"    - the title screen (ui/title.js)
 //   "playing"  - the actual game
 //   "paused"   - the pause menu, with P or Escape (ui/pause.js)
+//   "tutorial" - the "how to play" guide (ui/tutorial.js)
 //   "choosing" - picking a reward from the treasure chest
 //   "gameover" - out of health
 // (When you restart with R, the address ends in "?play" so we skip the title.)

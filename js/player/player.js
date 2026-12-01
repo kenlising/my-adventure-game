@@ -64,7 +64,7 @@ function updatePlayer() {
   const move = player.skillTime > 0 ? skillStep() : slideOnIce(walkingKeys());
   const before = { x: player.x, y: player.y };
   // shared/motion.js: slides along walls. Flying goes over sea urchins.
-  moveWithWalls(player, move.dx, move.dy, move.flying ? isWallOrDoor : isSolid);
+  moveWithWalls(player, move.dx, move.dy, move.flying ? blocksFlying : isSolid);
   if (player.x === before.x) player.slideX = 0; // bumped into a wall: stop sliding that way
   if (player.y === before.y) player.slideY = 0;
 
@@ -145,6 +145,7 @@ placePlayerAtStart();
 // Called when something hits us. damage = how much health we lose.
 // "ouch" (optional) is the message to show, like "Ouch! Sea urchins are spiky!"
 function hurtPlayer(attacker, damage = 1, ouch = null) {
+  if (gameState !== "playing") return; // already knocked out this frame: one game over is enough
   player.hp -= damage;
   player.invincibleTime = INVINCIBLE_TIME;
 

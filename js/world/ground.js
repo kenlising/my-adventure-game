@@ -47,7 +47,7 @@ function buildGround() {
         if (!tile || isSolid(tile)) return false; // shared/collision.js
       }
     }
-    if ("PKT".includes(map[row][col])) return false;
+    if ("PKTG".includes(map[row][col]) || isHidden(col, row)) return false; // (not in a secret room: world/rooms.js)
     return !start || manhattan(col, row, start.col, start.row) > info.keepAway;
   };
 

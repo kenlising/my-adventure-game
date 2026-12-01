@@ -1,6 +1,7 @@
 // =====================================================================
 //  MAP DRAWING: the map itself: floor, special ground, walls, the door,
-//  the key, the treasure chest, the stairs and sea urchins. Only the
+//  the key, the treasure chest, the stairs, sea urchins, and the special
+//  rooms' tiles (nests, cracked walls, bars, gifts). Only the
 //  tiles on screen are drawn. The colors come from the stage's theme
 //  (world/themes.js).
 // =====================================================================
@@ -10,7 +11,7 @@ function touchesFloor(col, row) {
   for (let dr = -1; dr <= 1; dr++) {
     for (let dc = -1; dc <= 1; dc++) {
       const tile = map[row + dr] && map[row + dr][col + dc];
-      if (tile && tile !== "#") return true;
+      if (tile && tile !== "#" && tile !== "C" && !isHidden(col + dc, row + dr)) return true; // world/rooms.js
     }
   }
   return false;
@@ -30,6 +31,13 @@ function drawTile(col, row) {
   const tile = map[row][col];
   const x = col * TILE;
   const y = row * TILE;
+
+  // A secret room nobody has found yet looks like solid rock. (world/rooms.js)
+  if (isHidden(col, row)) {
+    ctx.fillStyle = theme.rock;
+    ctx.fillRect(x, y, TILE, TILE);
+    return;
+  }
 
   // Floor goes under everything. A slight checkerboard makes it
   // easier to see that you're moving.
@@ -68,5 +76,13 @@ function drawTile(col, row) {
     drawStairs(x, y);                    // world/stage.js
   } else if (tile === "U") {
     drawUrchin(x, y);                    // world/urchins.js
+  } else if (tile === "N") {
+    drawNest(x, y, col, row);            // world/rooms-draw.js
+  } else if (tile === "C") {
+    drawCrack(x, y);                     // world/rooms-draw.js
+  } else if (tile === "B") {
+    drawBars(x, y);                      // world/rooms-draw.js
+  } else if (tile === "G") {
+    drawGift(x, y);                      // world/rooms-draw.js
   }
 }

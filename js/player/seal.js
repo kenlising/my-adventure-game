@@ -5,6 +5,7 @@
 //    - knocks them back and hurts them (and can throw them into urchins!)
 //    - SHATTERS frozen shrimp (a combo)
 //    - hurts the Prawn King, if he's close
+//    - breaks cracked walls and hits shrimp nests (world/rooms.js)
 // =====================================================================
 
 const BOUNCE_TIME = 30;        // frames in the air
@@ -73,6 +74,8 @@ function landBounce() {
     damageShrimp(shrimp, SHOCKWAVE_DAMAGE);       // enemies/combat.js
     if (shrimp.gone) message = "Your shockwave knocked out a shrimp!";
   }
+
+  shockwaveRooms(c.x, c.y, SHOCKWAVE_RADIUS); // world/rooms.js: cracked walls and nests
 
   if (bossAlive() && directionTo(player, boss).distance < SHOCKWAVE_RADIUS + boss.size / 2) {
     damageBoss(SHOCKWAVE_BOSS_DAMAGE); // boss/boss.js (double if he's dazed!)

@@ -64,7 +64,7 @@ function damageShrimp(target, amount) {
   if (target.hp > 0) return;
 
   target.gone = true;
-  shrimpDied(target.kind);
+  shrimpDied(target);
   const c = centerOf(target);
   if (target.state === "buttered") {
     celebrate(c.x, c.y, { color: "#f4d03f", particles: 14, beep: "defeat" });
@@ -99,7 +99,7 @@ function burnShrimp(shrimp) {
   shrimp.hp = 0;
   shrimp.state = "cooked";
   resetSkills(shrimp);
-  shrimpDied(shrimp.kind); // a new shrimp will show up somewhere later
+  shrimpDied(shrimp); // a new shrimp will show up somewhere later
   stats.cooked += 1;
   const c = centerOf(shrimp);
   if (steamed) {
@@ -117,7 +117,7 @@ function burnShrimp(shrimp) {
 // COMBO: belly-diving into a frozen shrimp smashes it to pieces!
 function shatterShrimp(shrimp) {
   shrimp.gone = true;
-  shrimpDied(shrimp.kind);
+  shrimpDied(shrimp);
   const c = centerOf(shrimp);
   burst(c.x, c.y, "#ffffff", 10, 2);
   celebrate(c.x, c.y, { color: "#aee6ff", particles: 30, speed: 4.5, text: "+60 SHATTER!",

@@ -17,12 +17,15 @@ function drawMinimap() {
 
   // Floor, door, key, treasure (only places you've explored: see world/fog.js)
   forEachTile((tile, col, row) => {
-    if (tile === "#" || !isExplored(col, row)) return;
+    if (tile === "#" || tile === "C" || isHidden(col, row) || !isExplored(col, row)) return; // world/rooms.js
     if (tile === "D") ctx.fillStyle = "#8b5a2b";
     else if (tile === "K") ctx.fillStyle = "#ffd700";
     else if (tile === "T" || tile === "O") ctx.fillStyle = "#ff4d4d";
     else if (tile === "S") ctx.fillStyle = frameCount % 30 < 15 ? "#ffffff" : "#ffd700";
     else if (tile === "U") ctx.fillStyle = "#a569bd"; // sea urchin
+    else if (tile === "N") ctx.fillStyle = "#ff9fb0"; // shrimp nest
+    else if (tile === "B") ctx.fillStyle = "#9aa3ab"; // trap bars
+    else if (tile === "G") ctx.fillStyle = "#ff6fb5"; // secret gift
     else if (groundAt(col, row)) ctx.fillStyle = GROUND_TYPES[groundAt(col, row)].minimap; // world/ground.js
     else ctx.fillStyle = "#4f7a4f";
     ctx.fillRect(left + col * MINI, top + row * MINI, MINI, MINI);

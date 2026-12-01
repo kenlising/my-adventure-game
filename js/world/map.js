@@ -8,6 +8,8 @@
 //    H  = shrimp that swims left/right
 //    V  = shrimp that swims up/down
 //    U  = sea urchin (spiky! see world/urchins.js)
+//    N  = shrimp nest   C = cracked wall   G = secret gift
+//    B  = trap room bars (appear later)     (see world/rooms.js)
 //  (Ice cubes, chilis and butter appear randomly: see world/pickups.js)
 //
 //  How the level is built:
@@ -17,8 +19,9 @@
 //    4. Drop some pillars into the big rooms.
 //    5. Hide the treasure in a small vault with ONE locked door.
 //    6. Put the player in one room, and the key in the room farthest away.
-//    7. Add sea urchins in open floor (from stage 2).
-//    8. Scatter shrimp around, not too close to the player.
+//    7. Special rooms (from stage 2): nests, traps, dark rooms, a secret room.
+//    8. Add sea urchins in open floor (from stage 2).
+//    9. Scatter shrimp around, not too close to the player.
 //  If anything comes out wrong (like a room you can't reach), we just
 //  throw it away and try again. Computers are fast!
 // =====================================================================
@@ -93,17 +96,18 @@ function openRun(grid, x, y, dx, dy) {
 }
 
 // Keep trying until we get a good map.
-function generateMap(shrimpCount, urchinCount) {
+function generateMap(shrimpCount, urchinCount, roomPlan) {
   for (let tries = 0; tries < 1000; tries++) {
-    const result = tryToGenerateMap(shrimpCount, urchinCount);
+    const result = tryToGenerateMap(shrimpCount, urchinCount, roomPlan);
     if (result) return result;
   }
   throw new Error("Couldn't build a map! Try making ROOM_MAX_SIZE smaller.");
 }
 
 // One attempt at building a level, following the steps at the top of
-// this file. Returns null if it came out wrong (then we try again).
-function tryToGenerateMap(shrimpCount, urchinCount) {
+// this file. Returns { rows, specialRooms }, or null if it came out wrong
+// (then we try again).
+function tryToGenerateMap(shrimpCount, urchinCount, roomPlan) {
   const grid = makeGrid(MAP_COLS, MAP_ROWS, () => "#");  // 1. solid wall everywhere
   const rooms = carveRooms(grid);                        // 2. rooms
   if (!rooms) return null;
@@ -113,9 +117,10 @@ function tryToGenerateMap(shrimpCount, urchinCount) {
   if (!vault) return null;
   const reach = placeStartKeyAndTreasure(grid, rooms, vault); // 6. start, key, treasure
   if (!reach) return null;
-  placeUrchins(grid, reach, urchinCount);                // 7. sea urchins (world/urchins.js)
-  placeShrimp(grid, reach, shrimpCount);                 // 8. shrimp
-  return grid.map(row => row.join("")); // each row as a string, like a hand-drawn map
+  const specialRooms = addSpecialRooms(grid, rooms, reach, roomPlan); // 7. world/rooms.js
+  placeUrchins(grid, reach, urchinCount);                // 8. sea urchins (world/urchins.js)
+  placeShrimp(grid, reach, shrimpCount);                 // 9. shrimp
+  return { rows: grid.map(row => row.join("")), specialRooms }; // each row as a string, like a hand-drawn map
 }
 
 // 2. Rooms of random sizes in random places, with at least 2 tiles of
@@ -203,7 +208,7 @@ function placeStartKeyAndTreasure(grid, rooms, vault) {
   return reach;
 }
 
-// 8. Shrimp on random floor tiles far enough from the start, and not right
+// 9. Shrimp on random floor tiles far enough from the start, and not right
 // next to each other. Each patrols whichever way (H or V) has the most
 // open space, so none start out stuck.
 function placeShrimp(grid, reach, shrimpCount) {
@@ -275,11 +280,14 @@ function buildMap() {
     MAP_COLS = ARENA_COLS;
     MAP_ROWS = ARENA_ROWS;
     rows = generateBossArena();
+    setUpSpecialRooms(null); // world/rooms.js: none in the arena
   } else {
     const size = mapSizeFor(stage);
     MAP_COLS = size.cols;
     MAP_ROWS = size.rows;
-    rows = generateMap(shrimpCountFor(stage), urchinCountFor(stage));
+    const result = generateMap(shrimpCountFor(stage), urchinCountFor(stage), specialRoomPlan(stage));
+    rows = result.rows;
+    setUpSpecialRooms(result.specialRooms); // world/rooms.js
   }
   map.length = 0;
   for (const row of rows) map.push(row.split(""));

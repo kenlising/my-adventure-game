@@ -26,6 +26,7 @@ function draw() {
   drawEnemies();  // enemies/shrimp-draw.js
   drawBoss();     // boss/boss-draw.js
   drawBubbles();  // boss/bubbles.js
+  drawDarkRooms(); // world/rooms-draw.js (before the player, so you can see yourself)
   drawPlayer();   // player/penguin-draw.js
   drawKelpFronds(); // world/ground.js (on top, so things in the kelp look hidden)
   drawWeapons();  // player/weapons.js (on top, so flames cover the shrimp)
@@ -33,8 +34,10 @@ function draw() {
   ctx.restore();
 
   // SCREEN: things stuck to the screen, which don't move with the camera.
-  if (gameState === "title") {
-    drawTitleScreen(); // ui/screens.js (no HUD on the title screen)
+  // (No HUD on the title screen, or the guide opened from it.)
+  const onTitle = gameState === "title" || (gameState === "tutorial" && tutorialReturnTo === "title");
+  if (onTitle) {
+    if (gameState === "title") drawTitleScreen(); // ui/title.js
   } else {
     drawMinimap();     // ui/minimap.js
     drawHUD();         // ui/hud.js
@@ -43,7 +46,8 @@ function draw() {
     if (gameState === "paused") drawPauseScreen();      // ui/screens.js
     if (gameState === "choosing") drawChestChoice();    // world/chest.js
     if (gameState === "gameover") drawGameOverScreen(); // ui/screens.js
-    drawTouchControls(); // input/touch.js (only shows on phones and tablets)
+    drawTouchControls(); // ui/touch-draw.js (only shows on phones and tablets)
   }
+  if (gameState === "tutorial") drawTutorial(); // ui/tutorial-draw.js
   if (isPortraitPhone()) drawRotateHint(); // input/touch.js
 }

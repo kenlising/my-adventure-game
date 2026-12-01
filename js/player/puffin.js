@@ -19,6 +19,7 @@ defineAnimal("puffin", {
   skillText: "Fly over shrimp, urchins, lava!",
   skillTime: FLUTTER_TIME,
   skillCooldown: 240,    // 4 seconds
+  breaksWalls: true,     // flying into a cracked wall breaks it (world/rooms.js)
   waddle: 0.12,
   mouth: [15, -5],
   startSkill: startFlutter,

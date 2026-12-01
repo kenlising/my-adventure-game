@@ -33,6 +33,21 @@ window.addEventListener("keyup", e => {
   releaseKey(e.key.toLowerCase());
 });
 
+// Let go of every key. If the window loses focus (you switch to another
+// app or tab), we never hear the keys being let go, so without this the
+// penguin would keep walking by itself.
+function releaseAllKeys() {
+  for (const k in keys) keys[k] = false;
+}
+window.addEventListener("blur", releaseAllKeys);
+
+// A quick press, for tapping menu buttons on phones: pressed for this one
+// frame (justPressed), but not held down.
+function tapKey(k) {
+  pressKey(k);
+  releaseKey(k);
+}
+
 function justPressed(k) {
   return pressed[k] === true;
 }

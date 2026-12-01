@@ -25,12 +25,13 @@ const ANIMAL_ORDER = [];  // their ids, in the order they unlock (for the title 
 //                 (add "flying: true" to fly over sea urchins)
 //   endSkill()    (optional) when it ends (the seal lands!)
 //   contactHits   true = bumping into things mid-skill hits them (the penguin's dive)
+//   breaksWalls   true = bumping into a cracked wall mid-skill breaks it (world/rooms.js)
 //   waddle        how much it rocks side to side when walking
 //   mouth         [x, y] of its mouth (for the spicy smoke puffs)
 //   drawShape(usingSkill)  draw it facing right, centered on (0, 0)
 //   skillPose()   (optional) move/tilt the drawing while the skill is on
 function defineAnimal(id, settings) {
-  ANIMALS[id] = { id, waddle: 0.15, mouth: [13, -6], contactHits: false, ...settings };
+  ANIMALS[id] = { id, waddle: 0.15, mouth: [13, -6], contactHits: false, breaksWalls: false, ...settings };
   ANIMAL_ORDER.push(id);
   ANIMAL_ORDER.sort((a, b) => ANIMALS[a].unlockStage - ANIMALS[b].unlockStage);
 }

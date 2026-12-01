@@ -7,20 +7,33 @@
 // =====================================================================
 
 // The buttons, top to bottom. label() so it can change (like "Sound: ON").
+// pick() is "() => ..." so it only looks up what to do when it's picked:
+// some of these live in files loaded AFTER this one (like ui/tutorial.js).
 const PAUSE_OPTIONS = [
-  { label: () => "Keep playing", pick: resumeGame },
-  { label: () => (stage >= 2 ? "Save & quit" : "Quit to title"), pick: saveAndQuit }, // core/save.js
-  { label: () => "Start over", pick: restartGame },                                  // ui/screens.js
-  { label: () => "Sound: " + (muted ? "OFF" : "ON"), pick: toggleMute },              // shared/sound.js
+  { label: () => "Keep playing", pick: () => resumeGame() },
+  { label: () => "How to play", pick: () => openTutorial() },                                // ui/tutorial.js
+  { label: () => (stage >= 2 ? "Save & quit" : "Quit to title"), pick: () => saveAndQuit() }, // core/save.js
+  { label: () => "Start over", pick: () => restartGame() },                                  // ui/screens.js
+  { label: () => "Sound: " + (muted ? "OFF" : "ON"), pick: () => toggleMute() },              // shared/sound.js
 ];
 
 let pauseChoice = 0; // which button is highlighted
 
-function pauseGame() {
+function pauseGame(quietly = false) {
   gameState = "paused";
   pauseChoice = 0;
   setFireSound(false);
-  beep("select");
+  if (!quietly) beep("select");
+}
+
+// Switched to another tab or app (or the phone went to sleep)? Pause, so
+// nothing happens to you while you're away.
+function pauseWhileAway() {
+  if (gameState === "playing") pauseGame(true);
+}
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("blur", pauseWhileAway);
+if (typeof document !== "undefined" && document.addEventListener) {
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseWhileAway(); });
 }
 
 function resumeGame() {
@@ -50,9 +63,9 @@ function updatePause() {
 // which one you tapped).
 function pauseButtonRects() {
   const w = 300;
-  const h = 46;
-  const gap = 14;
-  return PAUSE_OPTIONS.map((_, i) => ({ x: (view.width - w) / 2, y: 185 + i * (h + gap), w, h }));
+  const h = 42;
+  const gap = 10;
+  return PAUSE_OPTIONS.map((_, i) => ({ x: (view.width - w) / 2, y: 175 + i * (h + gap), w, h }));
 }
 
 function drawPauseScreen() {
@@ -63,7 +76,7 @@ function drawPauseScreen() {
   const note = stage >= 2
     ? "Your game is saved at the start of each stage. Continue it from the title screen."
     : "Your game starts saving once you reach stage 2.";
-  centerText(note, 450, 16, "#aee6ff");
+  centerText(note, 465, 16, "#aee6ff");
   const help = isTouch ? "Tap a button" : "UP / DOWN to choose  ·  ENTER to pick  ·  P to keep playing";
-  centerText(help, 478, 16, "#cccccc");
+  centerText(help, 492, 16, "#cccccc");
 }

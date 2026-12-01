@@ -86,14 +86,21 @@ function handleTouchStart(e) {
       continue;
     }
     if (gameState === "gameover") {
-      pressKey("enter"); // play again
+      tapKey("enter"); // play again
+      continue;
+    }
+    if (gameState === "tutorial") {
+      const b = tutorialButtonRects(); // ui/tutorial.js
+      if (pointInRect(p, b.prev)) tapKey("arrowleft");
+      else if (pointInRect(p, b.next)) tapKey("enter"); // next page (or done, on the last page)
+      else if (pointInRect(p, b.close)) tapKey("escape");
       continue;
     }
     if (gameState === "choosing") {
       chestCardRects().forEach((card, i) => { // world/chest.js
         if (pointInRect(p, { ...card, y: card.y - 10, h: card.h + 10 })) {
           chestSelected = i;
-          pressKey("enter");
+          tapKey("enter");
         }
       });
       continue;
@@ -102,7 +109,7 @@ function handleTouchStart(e) {
       pauseButtonRects().forEach((rect, i) => { // ui/pause.js
         if (pointInRect(p, rect)) {
           pauseChoice = i;
-          pressKey("enter");
+          tapKey("enter");
         }
       });
       // (the II and sound buttons still work, below)
@@ -152,9 +159,6 @@ function handleTouchEnd(e) {
       buttonTouches.delete(touch.identifier);
     }
   }
-  // Menus pressed "enter" (or "c") on touch start; let go of it now.
-  releaseKey("enter");
-  releaseKey("c");
 }
 
 // The title screen: tap an animal to pick it, then NEW GAME or CONTINUE.
@@ -163,8 +167,9 @@ function tapTitle(p) {
     if (pointInRect(p, rect) && titleChoice !== i) moveTitleChoice(i - titleChoice);
   });
   const buttons = titleButtonRects();
-  if (pointInRect(p, buttons.newGame)) pressKey("enter");
-  if (buttons.continue && pointInRect(p, buttons.continue)) pressKey("c");
+  if (pointInRect(p, buttons.newGame)) tapKey("enter");
+  if (buttons.continue && pointInRect(p, buttons.continue)) tapKey("c");
+  if (pointInRect(p, buttons.howTo)) tapKey("h");
 }
 
 // Which button (if any) is at this point? Buttons are a bit bigger than
@@ -206,7 +211,14 @@ function setJoystickKeys(nx, ny) {
   set("arrowdown",  ny >  JOYSTICK_DEADZONE);
 }
 
+// The window lost focus: let go of the joystick and the buttons.
+function releaseAllTouches() {
+  joystick.touchId = null;
+  buttonTouches.clear();
+}
+
 if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("blur", releaseAllTouches);
   window.addEventListener("touchstart", handleTouchStart, { passive: false });
   window.addEventListener("touchmove", handleTouchMove, { passive: false });
   window.addEventListener("touchend", handleTouchEnd, { passive: false });

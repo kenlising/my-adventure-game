@@ -119,6 +119,7 @@ function updateIceShots() {
     shot => {
       const c = centerOf(shot);
       burst(c.x, c.y, "#aee6ff", 6, 1.5); // smashed on a wall: little ice shards
+      hitNestWith(shot, NEST_ICE_DAMAGE);  // world/rooms.js: chips a shrimp nest
     },
     shot => {
       shot.spin += 0.3;
@@ -148,13 +149,16 @@ function updateIceShots() {
 function updateFlames() {
   const hotShrimp = new Set(); // a Set is a list with no duplicates
   let bossIsHot = false;
-  updateProjectiles(flames, null, f => {
+  let nestIsHot = null;
+  // Flames that reach a wall stop there: if it's a shrimp nest, it burns. (world/rooms.js)
+  updateProjectiles(flames, f => { nestIsHot = nestIsHot || f; }, f => {
     for (const shrimp of touchingBadShrimp(f, 0)) hotShrimp.add(shrimp);
     if (bossAlive() && touching(f, boss, 0)) bossIsHot = true;
     return false; // flames keep going through things
   });
   for (const shrimp of hotShrimp) burnShrimp(shrimp);
   if (bossIsHot) damageBoss(BOSS_FIRE_DAMAGE);
+  if (nestIsHot) hitNestWith(nestIsHot, NEST_FIRE_DAMAGE);
 }
 
 

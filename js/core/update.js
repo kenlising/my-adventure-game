@@ -22,6 +22,7 @@ function update() {
   updatePlayer();   // player/player.js
   updateUrchins();  // world/urchins.js: did we bump into a spiky urchin?
   updateGround();   // world/ground.js: are we standing in lava?
+  updateRooms();    // world/rooms.js: nests, trap rooms, breaking cracked walls
   updateWeapons();  // player/weapons.js
   updatePickups();  // world/pickups.js
   updateEnemies();  // enemies/shrimp.js
@@ -32,9 +33,14 @@ function update() {
   checkTileUnderPlayer();
 }
 
-// The title screen, game over, the chest choice and pause (see core/config.js).
+// The title screen, the how-to-play guide, game over, the chest choice and
+// pause (see core/config.js).
 // Returns true when the game itself should run this frame.
 function updateScreens() {
+  if (gameState === "tutorial") {
+    updateTutorial(); // ui/tutorial.js: the "how to play" guide
+    return false;
+  }
   if (gameState === "title") {
     updateTitle(); // ui/title.js
     return false;
@@ -75,6 +81,8 @@ function checkTileUnderPlayer() {
   } else if (here === "S") {
     goToNextStage();     // world/stage.js: the whole map changes
     return;
+  } else if (here === "G") {
+    openGift(col, row);  // world/rooms.js: a secret room's gift
   }
   openNearbyDoors(col, row);
 }

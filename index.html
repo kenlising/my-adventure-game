@@ -22,7 +22,7 @@
   <p>Find the key, open the vault, open the chest, and take the stairs to the next stage!
      Ice cubes freeze shrimp, chilis let you breathe fire (eat chili shrimp to heal!), and butter turns shrimp to your side.
      Watch out for teal <b>mantis shrimp</b>: they charge! Get further to unlock the <b>seal</b> and the <b>puffin</b>.</p>
-  <p>Arrows/WASD = move &nbsp;·&nbsp; SPACE = weapon &nbsp;·&nbsp; Q = switch &nbsp;·&nbsp; SHIFT = special skill &nbsp;·&nbsp; P = pause (and save) &nbsp;·&nbsp; M = sound</p>
+  <p>New? Press <b>H</b> on the title screen for a guide. &nbsp; Arrows/WASD = move &nbsp;·&nbsp; SPACE = weapon &nbsp;·&nbsp; Q = switch &nbsp;·&nbsp; SHIFT = special skill &nbsp;·&nbsp; P = pause (and save) &nbsp;·&nbsp; M = sound</p>
 
   <!-- The canvas is the "screen" our game draws on. -->
   <canvas id="game" width="800" height="576"></canvas>
@@ -31,7 +31,7 @@
        ORDER MATTERS: a file can only use things from files above it while
        it's loading. The rules:
          - core/config.js first, core/main.js (starts the game) last
-         - world/themes.js, ground.js and urchins.js before world/map.js
+         - world/themes.js, ground.js, urchins.js and rooms.js before world/map.js
            (map.js builds stage 1)
          - world/map.js before anything that reads the map as it loads
            (fog, player, shrimp)
@@ -56,6 +56,8 @@
   <script src="js/world/themes.js"></script>
   <script src="js/world/ground.js"></script>
   <script src="js/world/urchins.js"></script>
+  <script src="js/world/rooms.js"></script>
+  <script src="js/world/rooms-draw.js"></script>
   <script src="js/world/map.js"></script>
   <script src="js/world/map-draw.js"></script>
   <script src="js/world/fog.js"></script>
@@ -102,6 +104,8 @@
   <script src="js/ui/screens.js"></script>
   <script src="js/ui/title.js"></script>
   <script src="js/ui/pause.js"></script>
+  <script src="js/ui/tutorial.js"></script>
+  <script src="js/ui/tutorial-draw.js"></script>
   <script src="js/ui/hints.js"></script>
   <script src="js/ui/hud.js"></script>
   <script src="js/ui/minimap.js"></script>

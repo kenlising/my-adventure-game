@@ -10,8 +10,10 @@ const RESPAWN_MIN_STEPS = 10; // new shrimp appear at least this many steps from
 // Each one is { time, kind } so a mantis comes back as a mantis.
 const respawnTimers = [];
 
-function shrimpDied(kind) {
-  respawnTimers.push({ time: RESPAWN_DELAY, kind: kind });
+// (Not "extra" shrimp from nests and trap rooms: world/rooms.js.)
+function shrimpDied(shrimp) {
+  if (shrimp.extra) return;
+  respawnTimers.push({ time: RESPAWN_DELAY, kind: shrimp.kind });
 }
 
 function updateRespawns() {

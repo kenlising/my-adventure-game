@@ -14,15 +14,16 @@ function tileAt(px, py) {
   return map[row][col];
 }
 
-// Can things NOT walk through this tile? (Walls, locked doors, and sea
-// urchins: see world/urchins.js.)
+// Can things NOT walk through this tile? Everything that blocks flying,
+// plus sea urchins (world/urchins.js), which you can fly over.
 function isSolid(tile) {
-  return isWallOrDoor(tile) || tile === "U";
+  return blocksFlying(tile) || tile === "U";
 }
 
-// Walls and locked doors: nothing gets through these, not even flying.
-function isWallOrDoor(tile) {
-  return tile === "#" || tile === "D";
+// Nothing gets through these, not even flying: walls, locked doors, and
+// (world/rooms.js) cracked walls, trap bars and shrimp nests.
+function blocksFlying(tile) {
+  return tile === "#" || tile === "D" || tile === "C" || tile === "B" || tile === "N";
 }
 
 // Would a box of this size hit a wall if it were at (x, y)?
@@ -31,7 +32,7 @@ function isWallOrDoor(tile) {
 // in between, less than a tile apart, so a wall can't slip between them.
 // If no size is given, we use the player's size. "solid" (optional) says
 // which tiles count: normally isSolid, but a flying puffin uses
-// isWallOrDoor, so it can fly over sea urchins.
+// blocksFlying, so it can fly over sea urchins.
 function hitsWall(x, y, size = player.size, solid = isSolid) {
   const s = size - 1;
   const step = TILE - 1;
