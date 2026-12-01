@@ -14,7 +14,7 @@ const player = {
   y: 0,
   size: 24,      // a bit smaller than a tile so it fits through gaps
   hasKey: false,
-  hasCageKey: false, // the key to the Prawn King's cage (boss/cage.js)
+  hasCageKey: false, // the key to a caged animal's cage (boss/cage.js)
   facing: 1,     // 1 = facing right, -1 = facing left
   walkTime: 0,   // counts up while walking; used for the waddle animation
 
@@ -32,6 +32,8 @@ const player = {
   skillCooldownMax: 300, // how long it takes to recharge (an upgrade can shorten it)
   skillHitBoss: false,  // so one dive only hits the boss once (boss/boss.js)
   aiming: false,        // holding the skill key to aim it (see updateAiming)
+  aimMoved: false,      // ...and pointed it somewhere (so it was AIMED, not just tapped)
+  skillAimed: false,    // the skill now going was aimed (the octopus grabs that way)
   throwAiming: false,   // a finger on USE with ice cubes: flicking to aim (input/touch.js)
 
   // Stats that treasure chest upgrades can improve (see world/chest.js)
@@ -52,6 +54,14 @@ const player = {
   // Butter (see world/pickups.js): frames of butteriness left. 0 = not buttery.
   butterTime: 0,
 
+  // The octopus's copied power (player/octopus.js)
+  power: null,          // "speed", "charge", "bubble", "shell", "spiky" or null
+  powerTime: 0,         // frames until it wears off
+  powerCooldown: 0,     // frames until the next dash / bubble
+  dashTime: 0,          // frames left of a mantis-power dash
+  dashHits: new Set(),  // shrimp already hit by this dash
+  gobble: null,         // what the tentacle is grabbing
+
   // Sliding on ice (world/ground.js): how fast we're sliding, in pixels per frame
   slideX: 0,
   slideY: 0,
@@ -61,10 +71,13 @@ const player = {
 function updatePlayer() {
   tick(player, "invincibleTime"); // safety time after getting hurt
   tick(player, "skillCooldown");
-  if (updateAiming()) return; // holding the skill key: standing still, aiming
+  updatePower(); // player/octopus.js: a copied power wears off
+  if (player.dashTime === 0 && updateAiming()) return; // holding the skill key: standing still, aiming
 
-  // Walking (sliding on ice: world/ground.js), or using the special skill.
-  const move = player.skillTime > 0 ? skillStep() : slideOnIce(walkingKeys());
+  // Walking (sliding on ice: world/ground.js), the special skill, or a dash.
+  const move = player.dashTime > 0 ? dashStep()
+             : player.skillTime > 0 ? skillStep()
+             : slideOnIce(walkingKeys());
   const before = { x: player.x, y: player.y };
   // shared/motion.js: slides along walls. Flying goes over sea urchins.
   moveWithWalls(player, move.dx, move.dy, move.flying ? blocksFlying : isSolid);
@@ -86,10 +99,11 @@ function updatePlayer() {
 function walkingKeys() {
   let dx = 0;
   let dy = 0;
-  if (keys["arrowleft"]  || keys["a"]) dx -= player.speed;
-  if (keys["arrowright"] || keys["d"]) dx += player.speed;
-  if (keys["arrowup"]    || keys["w"]) dy -= player.speed;
-  if (keys["arrowdown"]  || keys["s"]) dy += player.speed;
+  const speed = player.speed * powerSpeed(); // player/octopus.js: the speed power
+  if (keys["arrowleft"]  || keys["a"]) dx -= speed;
+  if (keys["arrowright"] || keys["d"]) dx += speed;
+  if (keys["arrowup"]    || keys["w"]) dy -= speed;
+  if (keys["arrowdown"]  || keys["s"]) dy += speed;
   return { dx, dy };
 }
 
@@ -108,25 +122,28 @@ function updateAiming() {
     const ready = player.skillCooldown === 0 && player.skillTime === 0;
     if (!justPressed("shift") || !ready) return false;
     player.aiming = true;
+    player.aimMoved = false;
   }
   if (!keys["shift"]) { // let go: launch!
     player.aiming = false;
-    startSkill();
+    startSkill(player.aimMoved);
     return false;
   }
   const point = walkingKeys();
   if (point.dx !== 0 || point.dy !== 0) {
     player.aimX = Math.sign(point.dx);
     player.aimY = Math.sign(point.dy);
+    player.aimMoved = true;
     if (point.dx !== 0) player.facing = Math.sign(point.dx);
   }
   player.walkTime = 0;
   return true;
 }
 
-// Use the skill, if it's recharged.
-function startSkill() {
+// Use the skill, if it's recharged. (aimed = you pointed it somewhere.)
+function startSkill(aimed = false) {
   if (player.skillCooldown > 0 || player.skillTime > 0) return;
+  player.skillAimed = aimed;
   const a = animal();
   player.skillTime = a.skillTime;
   player.skillCooldown = player.skillCooldownMax;
@@ -146,7 +163,7 @@ function skillStep() {
 // Can anything hurt us right now? Not just after being hurt (we blink),
 // and not while using a skill (diving, mid-bounce, flying).
 function playerIsSafe() {
-  return player.invincibleTime > 0 || player.skillTime > 0;
+  return player.invincibleTime > 0 || player.skillTime > 0 || player.dashTime > 0;
 }
 
 // Is our skill hitting whatever we bump into? (The penguin's belly dive.)
@@ -175,6 +192,13 @@ placePlayerAtStart();
 // "ouch" (optional) is the message to show, like "Ouch! Sea urchins are spiky!"
 function hurtPlayer(attacker, damage = 1, ouch = null) {
   if (gameState !== "playing") return; // already knocked out this frame: one game over is enough
+  damage = powerDamage(damage); // player/octopus.js: the shell and spiky powers
+  if (damage <= 0) {
+    player.invincibleTime = 30; // blocked! (a short moment so it doesn't happen every frame)
+    const c = centerOf(player);
+    floatText(c.x, c.y - 20, "BLOCKED", "#d7bde2");
+    return;
+  }
   player.hp -= damage;
   player.invincibleTime = INVINCIBLE_TIME;
 

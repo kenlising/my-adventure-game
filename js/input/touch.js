@@ -92,8 +92,8 @@ function handleTouchStart(e) {
       tapTitle(p);
       continue;
     }
-    if (gameState === "gameover") {
-      tapKey("enter"); // play again
+    if (gameState === "gameover" || gameState === "won") {
+      tapKey("enter"); // play again, or back to the title screen
       continue;
     }
     if (gameState === "tutorial") {
@@ -114,6 +114,12 @@ function handleTouchStart(e) {
       } else if (chest.phase === "won") {
         tapKey("enter"); // the wheel stopped: tap anywhere to carry on
       }
+      continue;
+    }
+    if (gameState === "paused" && pickingAnimal) { // ui/pause.js: "Change animal"
+      const index = titleCardRects().findIndex(rect => pointInRect(p, rect)); // ui/title.js
+      if (index >= 0) pickAnimal(index);
+      else pickingAnimal = false; // tapped somewhere else: back to the pause menu
       continue;
     }
     if (gameState === "paused") {
@@ -137,7 +143,7 @@ function handleTouchStart(e) {
     const button = buttonAt(p);
     if (button) {
       buttonTouches.set(touch.identifier, { button, startX: p.x, startY: p.y });
-      if (button.key === " " && player.weapon === "ice") {
+      if (button.key === " " && player.weapon === "ice" && !powerUsesWeaponButton()) {
         player.throwAiming = true; // ice: thrown when you let go, the way you flicked
       } else {
         pressKey(button.key);
@@ -214,6 +220,7 @@ function aimByFlick(dx, dy) {
   const ny = dy / dist;
   player.aimX = Math.abs(nx) > FLICK_DEADZONE ? Math.sign(nx) : 0;
   player.aimY = Math.abs(ny) > FLICK_DEADZONE ? Math.sign(ny) : 0;
+  player.aimMoved = true; // it was aimed (the octopus grabs that way)
   if (player.aimX !== 0) player.facing = player.aimX;
 }
 

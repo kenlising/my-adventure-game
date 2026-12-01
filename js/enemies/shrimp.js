@@ -145,6 +145,10 @@ function updateEnemies() {
 
 function updateEnemyShrimp(shrimp) {
   const kind = kindOf(shrimp);
+  if (shrimp.stunTime > 0) { // player/orca.js: hit by a wave, seeing stars
+    shrimp.stunTime -= 1;
+    return;
+  }
   if (player.butterTime > 0) {
     resetSkills(shrimp); // even a mantis is scared of butter
     scatter(shrimp);
@@ -181,11 +185,14 @@ function updateButteredShrimp(shrimp) {
 
 // The penguin bumped into a shrimp: what happens depends on the situation.
 function penguinTouches(shrimp) {
+  if (player.skillTime > 0 && animal().touchEnemy && animal().touchEnemy(shrimp)) return; // player/turtle.js: the spin
+  if (isBadShrimp(shrimp) && powerTouchesShrimp(shrimp)) return; // player/octopus.js: dashing or spiky
+  if (isMiniBoss(shrimp)) return penguinTouchesGiant(shrimp);
   if (player.butterTime > 0 && isBadShrimp(shrimp)) {
     butterShrimp(shrimp);
   } else if (shrimp.state === "frozen" && skillHitsOnContact()) {
     shatterShrimp(shrimp); // COMBO: dive into a frozen shrimp!
-  } else if (shrimp.state === "normal" && !playerIsSafe() && shrimp.charge !== "dazed") {
+  } else if (shrimp.state === "normal" && !playerIsSafe() && shrimp.charge !== "dazed" && !(shrimp.stunTime > 0)) {
     if (shrimp.charge === "charging") {
       hurtPlayer(shrimp, MANTIS_DAMAGE);
       endMantisCharge(shrimp);
@@ -194,6 +201,24 @@ function penguinTouches(shrimp) {
     }
   } else if (shrimp.state === "cooked") {
     eatChiliShrimp(shrimp);
+  }
+}
+
+// Bumping into a mini boss (enemies/giants.js): it can't be buttered,
+// but a belly dive hits it hard (once per dive).
+function penguinTouchesGiant(giant) {
+  if (skillHitsOnContact()) {
+    if (!player.skillHitBoss) {
+      player.skillHitBoss = true;
+      hurtMiniBoss(giant, MINI_BOSS_SKILL_DAMAGE);
+    }
+  } else if (!playerIsSafe() && giant.charge !== "dazed") {
+    if (giant.charge === "charging") {
+      hurtPlayer(giant, kindOf(giant).chargeDamage || MANTIS_DAMAGE);
+      endMantisCharge(giant);
+    } else {
+      hurtPlayer(giant, 1);
+    }
   }
 }
 

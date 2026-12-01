@@ -7,7 +7,7 @@
 //           buttered shrimp defeats one +40
 //           COMBOS: shatter (dive into frozen) +60, steamed (fire on frozen) +80
 //           open a chest +200     take the stairs +500
-//           defeat the Prawn King +1000
+//           defeat a boss +1000     a mini boss +500
 // =====================================================================
 
 let score = 0;
@@ -35,6 +35,21 @@ function endGame() {
   setFireSound(false);
   shake(10, 25);
   beep("gameover");
+  message = "";
+}
+
+// You beat the final boss! (boss/boss.js)
+let wonAnimal = null; // the animal you just unlocked by winning (player/orca.js), or null
+
+function winGame() {
+  gameState = "won";
+  // Beating the final boss unlocks the champion: the orca.
+  wonAnimal = ANIMAL_ORDER.find(id => ANIMALS[id].winReward && !isUnlocked(id)) || null; // player/animals.js
+  if (wonAnimal) freeAnimal(wonAnimal); // core/save.js
+  saveHighScore(); // core/save.js
+  deleteSave();    // this run is complete
+  setFireSound(false);
+  beep("upgrade");
   message = "";
 }
 
@@ -98,6 +113,35 @@ function drawMenuButton(rect, label, selected) {
 
 
 // ---------------------------------------------------------------------
+// YOU WIN!
+// ---------------------------------------------------------------------
+
+function drawVictoryScreen() {
+  darkenScreen(0.8);
+  centerText("YOU WIN!", 110, 60, "#ffd700", true);
+  centerText("The Lobster Emperor is beaten, and the shrimp caves are safe!", 155, 20, "#ffffff");
+  ctx.save();
+  ctx.translate(view.width / 2, 215);
+  ctx.scale(2.4, 2.4);
+  ctx.rotate(Math.sin(frameCount * 0.15) * 0.15); // a happy little dance
+  animal().drawShape(false); // player/animals.js
+  ctx.restore();
+  centerText("Score: " + score + (newRecord ? "   NEW HIGH SCORE!" : ""), 290, 30, "#ffffff", true);
+  const lines = [
+    "All 15 stages, as the " + animal().name + "      Bosses defeated: " + stats.bosses,
+    "Shrimp cooked: " + stats.cooked + "      Shrimp buttered: " + stats.buttered,
+    "Chili shrimp eaten: " + stats.eaten + "      Combos: " + stats.combos,
+    "Time: " + formatTime(stats.frames),
+  ];
+  lines.forEach((line, i) => centerText(line, 335 + i * 28, 19, "#dddddd"));
+  if (wonAnimal) {
+    centerText("You unlocked the " + ANIMALS[wonAnimal].name.toUpperCase() + "! Pick it on the title screen.", 455, 20, "#aee6ff", true);
+  }
+  if (frameCount % 60 < 40) centerText(isTouch ? "Tap to go back to the title screen" : "Press ENTER to go back to the title screen", 495, 22, "#ffd700", true);
+}
+
+
+// ---------------------------------------------------------------------
 // GAME OVER
 // ---------------------------------------------------------------------
 
@@ -114,7 +158,7 @@ function drawGameOverScreen() {
 
   const lines = [
     "Reached stage " + stage + " as the " + animal().name +
-      (stats.bosses > 0 ? "      Prawn Kings defeated: " + stats.bosses : ""),
+      (stats.bosses > 0 ? "      Bosses defeated: " + stats.bosses : ""),
     "Shrimp cooked: " + stats.cooked,
     "Shrimp buttered: " + stats.buttered,
     "Chili shrimp eaten: " + stats.eaten + "      Combos: " + stats.combos,

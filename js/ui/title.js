@@ -43,14 +43,16 @@ function moveTitleChoice(step) {
 
 // Where things are on the title screen (used to draw them, and by
 // input/touch.js to know what you tapped).
+// (The pause menu's "Change animal" uses the same cards: ui/pause.js.)
 function titleCardRects() {
-  const w = 190;
-  const h = 192;
-  const gap = 22;
   const count = ANIMAL_ORDER.length;
+  const gap = 12;
+  const w = Math.min(124, (view.width - 30 - gap * (count - 1)) / count); // narrower if the screen is
+  const h = 116;
   const left = (view.width - (count * w + (count - 1) * gap)) / 2;
-  return ANIMAL_ORDER.map((id, i) => ({ x: left + i * (w + gap), y: 145, w, h }));
+  return ANIMAL_ORDER.map((id, i) => ({ x: left + i * (w + gap), y: 142, w, h }));
 }
+const ANIMAL_DETAILS_Y = 302; // where the chosen animal's details go, under the cards
 function titleButtonRects() {
   const names = savedGame() ? ["newGame", "continue", "howTo"] : ["newGame", "howTo"];
   const gap = 16;
@@ -74,6 +76,7 @@ function drawTitleScreen() {
   centerText("Choose your animal", 122, 18, "#cccccc");
 
   titleCardRects().forEach((rect, i) => drawAnimalCard(ANIMAL_ORDER[i], rect, i === titleChoice));
+  drawAnimalDetails(ANIMAL_ORDER[titleChoice], ANIMAL_DETAILS_Y);
 
   const save = savedGame();
   const controls = isTouch ? [
@@ -101,8 +104,8 @@ function drawTitleScreen() {
   drawMenuButton(buttons.howTo, "HOW TO PLAY", false);
 }
 
-// One animal's card: the animal, its name, its skill and its numbers.
-// Locked animals are just a faint outline, with how to unlock them.
+// One animal's card: the animal and its name. Locked animals are just a
+// faint outline. (The chosen one's details go underneath: drawAnimalDetails.)
 function drawAnimalCard(id, rect, selected) {
   const a = ANIMALS[id];
   const unlocked = isUnlocked(id);
@@ -118,33 +121,29 @@ function drawAnimalCard(id, rect, selected) {
   // The animal, big, rocking gently (faint if it's locked)
   ctx.save();
   ctx.globalAlpha = unlocked ? 1 : 0.18;
-  ctx.translate(cx, y + 58);
-  ctx.scale(2.4, 2.4);
+  ctx.translate(cx, y + 50);
+  const size = 2 * Math.min(1, rect.w / 110);
+  ctx.scale(size, size);
   ctx.rotate(Math.sin(frameCount * 0.08) * a.waddle);
   a.drawShape(false);
   ctx.restore();
 
   ctx.textAlign = "center";
-  if (!unlocked) {
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 20px sans-serif";
-    ctx.fillText("LOCKED", cx, y + 122);
-    ctx.fillStyle = "#f7dc6f";
-    ctx.font = "15px sans-serif";
-    ctx.fillText("Free it from the Prawn", cx, y + 150);
-    ctx.fillText("King's cage on stage " + a.cageStage, cx, y + 170);
+  ctx.fillStyle = !unlocked ? "#888888" : selected ? "#ffd700" : "#ffffff";
+  ctx.font = "bold " + Math.round(Math.min(17, rect.w / 6.5)) + "px sans-serif";
+  ctx.fillText(unlocked ? a.name : "LOCKED", cx, y + 100);
+}
+
+// The chosen animal's skill and numbers, or how to unlock it.
+function drawAnimalDetails(id, y) {
+  const a = ANIMALS[id];
+  if (!isUnlocked(id)) {
+    centerText(a.name + ": LOCKED", y, 19, "#ffffff", true);
+    centerText(a.winReward ? "Beat the final boss on stage 15 to unlock it!"
+                           : "Free it from its cage on stage " + a.cageStage + "!", y + 26, 16, "#f7dc6f");
     return;
   }
-
-  ctx.fillStyle = selected ? "#ffd700" : "#ffffff";
-  ctx.font = "bold 22px sans-serif";
-  ctx.fillText(a.name, cx, y + 122);
-  ctx.fillStyle = "#aee6ff";
-  ctx.font = "bold 15px sans-serif";
-  ctx.fillText("Skill: " + a.skillName, cx, y + 145);
-  ctx.fillStyle = "#cccccc";
-  ctx.font = "13px sans-serif";
-  ctx.fillText(a.skillText, cx, y + 164);
   const pace = a.speed < 2.9 ? "slow" : a.speed > 3.2 ? "fast" : "normal speed";
-  ctx.fillText("Health " + a.maxHp + "  ·  " + pace, cx, y + 182);
+  centerText(a.name + "  ·  Skill: " + a.skillName + "  ·  Health " + a.maxHp + "  ·  " + pace, y, 19, "#aee6ff", true);
+  centerText(a.skillText, y + 26, 16, "#cccccc");
 }

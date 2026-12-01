@@ -36,9 +36,11 @@ function updateWeapons() {
     switchWeapon();
   }
 
-  const breathingFire = keys[" "] && player.weapon === "fire";
+  const usingPower = powerUsesWeaponButton(); // player/octopus.js: a mantis or pistol power
+  const breathingFire = keys[" "] && player.weapon === "fire" && !usingPower;
   if (keys[" "] || justPressed(" ")) { // held, or a quick tap (a flick on phones: input/touch.js)
-    useWeapon();
+    if (usingPower) usePower();
+    else useWeapon();
   }
   setFireSound(breathingFire); // shared/sound.js: the fire sound plays only while breathing fire
 

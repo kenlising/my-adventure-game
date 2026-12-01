@@ -8,6 +8,8 @@ function drawEnemies() {
   for (const shrimp of enemies) {
     ctx.save();
     ctx.translate(shrimp.x + shrimp.size / 2, shrimp.y + shrimp.size / 2);
+    const scale = kindOf(shrimp).drawScale || 1; // mini bosses are drawn bigger
+    ctx.scale(scale, scale);
     if (shrimp.state === "cooked") {
       drawChiliShrimp();
       if (kindOf(shrimp).drawCooked) kindOf(shrimp).drawCooked(shrimp);
@@ -91,7 +93,7 @@ function drawLiveShrimp(shrimp) {
   ctx.restore();
 
   if (shrimp.charge === "windup") drawWarningMark(0, -22, 18);
-  if (shrimp.charge === "dazed") drawDizzyStars(0, -16, 3, 10, 3, 3, 0.12);
+  if (shrimp.charge === "dazed" || shrimp.stunTime > 0) drawDizzyStars(0, -16, 3, 10, 3, 3, 0.12);
   if (shrimp.state === "frozen") drawIceBlock(shrimp);
   if (shrimp.state === "normal" && player.butterTime > 0) {
     drawWarningMark(-shrimp.facing * 11, -8, 14, "#ffffff"); // scared!

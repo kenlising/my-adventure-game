@@ -1,11 +1,15 @@
 // =====================================================================
 //  THEMES: every stage has its own look, and its own special ground
 //  (see world/ground.js):
-//    Shrimp Caves - stages 1, 9, ...   (no special ground)
-//    Ice Cave     - stages 2, 6, ...   ice: you slide around
-//    Kelp Forest  - stages 3, 7, ...   kelp: hide from shrimp
-//    Volcano      - stages 4, 8, ...   lava: hot! but chili lasts longer
-//  Boss stages are always the Shrimp Caves.
+//    Shrimp Caves   (no special ground)
+//    Ice Cave       ice: you slide around
+//    Kelp Forest    kelp: hide from shrimp
+//    Volcano        lava: hot! but chili lasts longer
+//  Every game mixes up the order, so no two games are the same:
+//    - stage 1 is always the Shrimp Caves (a gentle start)
+//    - the themes come in shuffled rounds of 4, so you see them all
+//    - never the same theme twice in a row
+//    - boss arenas get a random look, but no special ground (a fair fight)
 //  Loaded before world/map.js, because building a map picks the theme.
 // =====================================================================
 
@@ -38,12 +42,39 @@ const THEMES = {
     ground: "lava", chiliTimes: 2,
   },
 };
-const THEME_ORDER = ["caves", "ice", "kelp", "volcano"]; // repeats: stage 5 would be caves, 6 ice...
+const THEME_NAMES = Object.keys(THEMES);
+
+// A boss arena's look: a theme's colors, but plain floor.
+const ARENA_THEMES = {};
+for (const id of THEME_NAMES) ARENA_THEMES[id] = { ...THEMES[id], intro: "", ground: null, chiliTimes: 1 };
 
 let theme = THEMES.caves; // the current stage's theme (set by buildMap in world/map.js)
+const themePlan = [];     // this game's themes, stage by stage (themePlan[0] is stage 1)
+let themeBag = [];        // the rest of this round of themes (shuffled)
+let lastThemeId = null;   // the theme of the last normal stage
 
-// Which theme a stage has.
+// Which theme a stage has. (Picked the first time it's asked for, then
+// remembered, so it stays the same for the whole game.)
 function themeFor(stageNumber) {
-  if (isBossStage(stageNumber)) return THEMES.caves; // world/map.js
-  return THEMES[THEME_ORDER[(stageNumber - 1) % THEME_ORDER.length]];
+  while (themePlan.length < stageNumber) themePlan.push(pickTheme(themePlan.length + 1));
+  return themePlan[stageNumber - 1];
+}
+
+function pickTheme(stageNumber) {
+  if (isBossStage(stageNumber)) { // world/map.js
+    lastThemeId = randomItem(THEME_NAMES.filter(id => id !== lastThemeId));
+    return ARENA_THEMES[lastThemeId];
+  }
+  let id = "caves";
+  if (stageNumber > 1) {
+    // Only the last one left in this round is a repeat? Start the next round too.
+    if (themeBag.every(t => t === lastThemeId)) {
+      const round = THEME_NAMES.slice();
+      shuffle(round); // shared/math.js
+      themeBag.push(...round);
+    }
+    id = themeBag.splice(themeBag.findIndex(t => t !== lastThemeId), 1)[0]; // never the same twice in a row
+  }
+  lastThemeId = id;
+  return THEMES[id];
 }

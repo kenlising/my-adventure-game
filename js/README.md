@@ -8,11 +8,11 @@ Each file starts with a comment saying what it does.
 | `core/`    | The basics: settings and game state (`config.js`), how hard each stage is (`difficulty.js`), what's saved in the browser (`save.js`: high score, freed animals, your saved game), the camera, what happens each frame (`update.js`, `draw.js`), and the game loop (`main.js`). |
 | `shared/`  | Small tools that every part of the game uses: math, sound, effects, shapes, the grid, collision, movement, flying things. |
 | `world/`   | The map and everything in it: building the map, stage themes and their special ground (ice, kelp, lava), special rooms (nests, secret rooms, traps, dark rooms), fog, sea urchins, pickups (ice, chili, butter), the treasure chest, and the stairs to the next stage. |
-| `player/`  | You: moving, getting hurt, weapons, and the animals you can be (`animals.js`, then one file per animal: `penguin.js`, `seal.js`, `puffin.js`, each with its special skill). |
+| `player/`  | You: moving, getting hurt, weapons, and the animals you can be (`animals.js`, then one file per animal: `penguin.js`, `seal.js`, `puffin.js`, `octopus.js`, `turtle.js`, `orca.js`, each with its special skill; switching animals mid-game is `switchAnimal`, from the pause menu). |
 | `input/`   | Controls: the keyboard and the touch screen. |
 | `enemies/` | Shrimp: each kind (mantis, pistol, hermit) has its own file. `kinds.js` lists them all. |
-| `boss/`    | The Prawn King, his bubbles, and the cage he keeps an animal in. |
-| `ui/`      | Things drawn on top of the game: the title screen (pick your animal), the "how to play" guide and first-time lessons, pause menu, game-over screen, HUD, minimap, tips, touch buttons, and fitting the game to the screen. |
+| `boss/`    | The bosses (Prawn King, Jellyfish Queen, Lobster Emperor), their bubbles, and the cages they keep animals in. The mini bosses are giant shrimp in `enemies/giants.js`. |
+| `ui/`      | Things drawn on top of the game: the title screen (pick your animal), the victory screen, the "how to play" guide and first-time lessons, pause menu, game-over screen, HUD, minimap, tips, touch buttons, and fitting the game to the screen. |
 
 Files that only draw something end in `-draw.js` (like `penguin-draw.js`).
 

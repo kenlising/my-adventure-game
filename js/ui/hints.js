@@ -21,7 +21,7 @@ const HINTS = [
               : player.animal === "puffin" ? "That wall looks cracked... FLY into it!"
               : "That wall looks cracked... DIVE into it!" },
   { id: "cage", when: () => cagedAnimal && anyVisibleTile((col, row) => map[row][col] === "Z"),
-    text: () => "The Prawn King has the " + ANIMALS[cagedAnimal].name.toUpperCase() + " in a cage! Beat him to get the key and free it." },
+    text: () => "There's a " + ANIMALS[cagedAnimal].name.toUpperCase() + " in a cage! Beat the boss to get the key and free it." },
   { id: "pistol", when: () => shrimpVisible({ kind: "pistol", state: "normal" }),
     text: "Blue PISTOL shrimp shoot bubbles! When its claw glows, step aside." },
   { id: "hermit", when: () => shrimpVisible({ kind: "hermit", state: "normal" }),
@@ -33,7 +33,7 @@ const HINTS = [
   { id: "steam", when: () => player.spicyTime > 0 && player.iceCubes > 0,
     text: "Combo: freeze a shrimp with ice, then breathe fire on it to STEAM it!" },
   { id: "boss", when: () => bossAlive(),
-    text: "Hit the Prawn King with ice and fire. Make him crash into a wall: dazed, he takes double damage!" },
+    text: "Watch the boss's warnings! A dazed (or tired) boss takes double damage." },
   { id: "butteredMantis", when: () => shrimpVisible({ kind: "mantis", state: "buttered", anywhere: true }),
     text: "Your buttered mantis charges at enemy shrimp for you!" },
 ];

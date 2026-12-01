@@ -1,5 +1,5 @@
 // =====================================================================
-//  PUFFIN (free it from the Prawn King's cage on stage 10): fast, but not much health.
+//  PUFFIN (free it from the Giant Mantis Shrimp's cage, stage 8): fast, but not much health.
 //  SKILL - FLUTTER: fly for a moment, steering wherever you like (or
 //  gliding the way you aimed). Nothing
 //  can hurt you up there, and you fly right over shrimp, sea urchins and
@@ -13,7 +13,7 @@ const FLUTTER_HEIGHT = 14;   // how high it flies (pixels, just for drawing)
 
 defineAnimal("puffin", {
   name: "Puffin",
-  cageStage: 10,        // the second Prawn King keeps it in a cage (boss/cage.js)
+  cageStage: 8,         // the Giant Mantis Shrimp guards its cage (boss/cage.js)
   maxHp: 4,
   speed: 3.4,
   skillName: "Flutter",

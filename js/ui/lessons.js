@@ -99,6 +99,56 @@ const BOSS_PAGE = { title: "The PRAWN KING!", items: [
                       : "Beat him to win his treasure chest."),
 ] };
 
+// Pictures of the other bosses, for their pages (boss/boss-draw.js).
+function drawBossIcon(type) {
+  const saved = boss.type;
+  boss.type = type;
+  ctx.scale(1.3, 1.3);
+  if (type === "jelly") drawJellyQueen(false, frameCount);
+  else drawLobsterEmperor(false, frameCount);
+  boss.type = saved;
+}
+
+const JELLY_PAGE = { title: "The JELLYFISH QUEEN!", items: [
+  lessonItem(() => drawBossIcon("jelly"), "She floats",
+    "Right over the walls, so she can follow you anywhere. Keep moving!"),
+  lessonItem(() => drawWarningMark(0, 4, 26, "#f78fe0"), "Zap and sweep",
+    "A pink ring: a zap (get out!). Faint tentacles: they're about to sweep around her. Step over them!"),
+  lessonItem(() => drawDizzyStars(0, 0, 3, 12, 4, 4, 0.12), "She gets tired",
+    "After a sweep she's TIRED: hit her then for double damage!"),
+  lessonItem(() => drawCageIcon(), "Babies (and a cage?)",
+    () => "Her baby jellyfish drift after you." + (cagedAnimal // boss/cage.js
+      ? " She keeps the " + ANIMALS[cagedAnimal].name.toUpperCase() + " in a cage: beat her for the key!" : "")),
+] };
+
+const LOBSTER_PAGE = { title: "The FINAL BOSS!", items: [
+  lessonItem(() => drawBossIcon("lobster"), "The Lobster Emperor",
+    "Beat him and you WIN the game! His armor halves your damage..."),
+  lessonItem(() => drawDizzyStars(0, 0, 3, 12, 4, 4, 0.12), "...so make him crash",
+    "If his charge hits a wall he's DAZED: no armor, and double damage!"),
+  lessonItem(() => drawWarningMark(0, 4, 26), "Claw crush",
+    "A red target appears where you stand: his claws slam down there next. MOVE!"),
+] };
+
+const MINIBOSS_PAGE = { title: "A MINI BOSS!", items: [
+  lessonItem(() => drawShrimpIcon("normal"), "A giant shrimp",
+    "It guards a big room. It's too big for the corridors, so you can always back away."),
+  lessonItem(() => drawIcePickup(0, 2), "Too big to freeze or cook",
+    "Ice chips it and fire burns it slowly. A belly dive or the seal's shockwave hit hard."),
+  lessonItem(() => drawHeartIcon(), "Reward",
+    () => cagedAnimal ? "+500 points, and the key to the " + ANIMALS[cagedAnimal].name.toUpperCase() + "'s cage!"
+                      : "+500 points, and all your health back."),
+] };
+
+const OCTOPUS_PAGE = { title: "You're the OCTOPUS!", items: [
+  lessonItem(() => drawAnimalIcon("octopus"), "Gobble",
+    () => "Tap " + skillKey() + " to grab and EAT the nearest shrimp (or urchin, or baby jellyfish). Hold it to aim. +1 health!"),
+  lessonItem(() => drawShrimpIcon("mantis"), "Copy its power",
+    "Shrimp: speed. Mantis: a dash. Pistol: bubbles. Hermit: a shell. Urchin: spikes. Jellyfish: a sting!"),
+  lessonItem(() => drawSkillIcon(), "One at a time",
+    () => "Gobbling again clears your power. Dashes, bubbles and stings use " + weaponKey() + "."),
+] };
+
 
 // ---------------------------------------------------------------------
 // SPECIAL ROOMS
@@ -148,6 +198,24 @@ const SEAL_PAGE = { title: "You're the SEAL!", items: [
     () => "Hold " + skillKey() + " to aim, let go to hop. Landing makes a SHOCKWAVE that knocks shrimp back and shatters frozen ones."),
 ] };
 
+const TURTLE_PAGE = { title: "You're the SEA TURTLE!", items: [
+  lessonItem(() => drawAnimalIcon("turtle"), "Tough but slow",
+    "8 health: the toughest animal. But it's the slowest, too."),
+  lessonItem(() => drawSkillIcon(), "Shell Spin",
+    () => "Hold " + skillKey() + " to aim, let go to spin. You bounce off walls, nothing can hurt you, and shrimp you hit go flying!"),
+  lessonItem(() => drawShrimpIcon("pistol"), "Send bubbles back",
+    "Spin into a bubble and it flies back at whoever shot it!"),
+] };
+
+const ORCA_PAGE = { title: "You're the ORCA!", items: [
+  lessonItem(() => drawAnimalIcon("orca"), "The champion",
+    "Your reward for winning: fast, with 7 health."),
+  lessonItem(() => drawSkillIcon(), "Tidal Wave",
+    () => "Hold " + skillKey() + " to aim, let go to send a wave. Shrimp it hits are hurt and STUNNED (they can't move or attack)."),
+  lessonItem(() => drawDizzyStars(0, 0, 3, 12, 4, 4, 0.12), "Big hits",
+    "Waves hit bosses hard, pop bubbles, and smash cracked walls."),
+] };
+
 const PUFFIN_PAGE = { title: "You're the PUFFIN!", items: [
   lessonItem(() => drawAnimalIcon("puffin"), "Fast but fragile",
     "Quick on its feet, but only 4 health."),
@@ -163,12 +231,12 @@ const SAVING_PAGE = { title: "Your game is SAVED", items: [
 ] };
 
 const HARDER_PAGE = { title: "It's getting HARDER!", items: [
-  lessonItem(() => drawDifficultyIcon(), "Medium (from stage 5)",
+  lessonItem(() => drawDifficultyIcon(), "Medium (from stage 6)",
     "More shrimp, and faster. Mantis and pistol shrimp give you less warning."),
   lessonItem(() => drawBars(-16, -16), "Trap rooms (from stage 6)",
     "Watch out for rooms that lock you in!"),
-  lessonItem(() => drawDifficultyIcon(), "Hard (from stage 10)",
-    "The toughest it gets. Good luck!"),
+  lessonItem(() => drawDifficultyIcon(), "Hard (from stage 11)",
+    "After the second boss: the toughest it gets. Reach stage 15 and beat the final boss to win!"),
 ] };
 
 
@@ -193,9 +261,15 @@ const LESSONS = [
   { id: "start",    onStage: () => true,                               pages: () => [guidePage("Your goal"), guidePage("Moving and staying alive")] },
   { id: "saving",   onStage: () => stage >= 2,                         pages: () => [SAVING_PAGE] },
   { id: "harder",   onStage: () => stage >= MEDIUM_STAGE,              pages: () => [HARDER_PAGE] },   // core/difficulty.js
-  { id: "boss",     onStage: () => isBossStage(stage),                 pages: () => [BOSS_PAGE] },     // world/map.js
+  { id: "boss",     onStage: () => isBossStage(stage) && bossTypeFor(stage) === "prawn", pages: () => [BOSS_PAGE] }, // boss/boss.js
+  { id: "jellyboss", onStage: () => isBossStage(stage) && bossTypeFor(stage) === "jelly", pages: () => [JELLY_PAGE] },
+  { id: "finalboss", onStage: () => isBossStage(stage) && bossTypeFor(stage) === "lobster", pages: () => [LOBSTER_PAGE] },
+  { id: "miniboss", onStage: () => !!liveMiniBoss(),                   pages: () => [MINIBOSS_PAGE] }, // enemies/giants.js
+  { id: "octopus",  onStage: () => player.animal === "octopus",        pages: () => [OCTOPUS_PAGE] },
   { id: "seal",     onStage: () => player.animal === "seal",           pages: () => [SEAL_PAGE] },
   { id: "puffin",   onStage: () => player.animal === "puffin",         pages: () => [PUFFIN_PAGE] },
+  { id: "turtle",   onStage: () => player.animal === "turtle",         pages: () => [TURTLE_PAGE] },
+  { id: "orca",     onStage: () => player.animal === "orca",           pages: () => [ORCA_PAGE] },
   { id: "shrimp",   onStage: () => enemies.length > 0,                 pages: () => [guidePage("Shrimp")] },
   { id: "items",    onStage: () => true,                               pages: () => [guidePage("Items")] },
   { id: "slippery", onStage: () => theme.ground === "ice",             pages: () => [SLIPPERY_PAGE] }, // world/themes.js

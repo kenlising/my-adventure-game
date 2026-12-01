@@ -32,6 +32,7 @@ function draw() {
   drawPlayer();   // player/penguin-draw.js
   drawKelpFronds(); // world/ground.js (on top, so things in the kelp look hidden)
   drawWeapons();  // player/weapons.js (on top, so flames cover the shrimp)
+  drawWaves();    // player/orca-draw.js
   drawEffects();  // shared/effects.js (particles and floating numbers on top of everything)
   ctx.restore();
 
@@ -48,6 +49,7 @@ function draw() {
     if (gameState === "paused") drawPauseScreen();      // ui/screens.js
     if (gameState === "choosing") drawChestChoice();    // world/chest.js
     if (gameState === "gameover") drawGameOverScreen(); // ui/screens.js
+    if (gameState === "won") drawVictoryScreen();       // ui/screens.js
     drawTouchControls(); // ui/touch-draw.js (only shows on phones and tablets)
   }
   if (gameState === "tutorial") drawTutorial(); // ui/tutorial-draw.js

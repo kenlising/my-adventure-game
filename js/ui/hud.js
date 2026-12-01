@@ -64,6 +64,11 @@ function drawHUD() {
     const arrow = player.weapon === "fire" ? "> " : "   ";
     lines.push({ text: arrow + "Fire breath: " + Math.ceil(player.spicyTime / 60) + "s", color: "#ff9800" });
   }
+  if (player.power) { // player/octopus.js
+    const name = Object.values(POWERS).find(p => p.id === player.power).name;
+    const button = powerUsesWeaponButton() ? (isTouch ? " [USE]" : " [SPACE]") : "";
+    lines.push({ text: name + button + " " + Math.ceil(player.powerTime / 60) + "s", color: "#d7bde2" });
+  }
   if (player.butterTime > 0) {
     lines.push({ text: "Buttery! " + Math.ceil(player.butterTime / 60) + "s", color: "#f7dc6f" });
   }
@@ -74,15 +79,22 @@ function drawHUD() {
   if (lines.length > 0) {
     ctx.save();
     if (isTouch) ctx.scale(HUD_PHONE_SCALE, HUD_PHONE_SCALE); // grows from the top-left corner
-    ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
-    ctx.fillRect(4, 4, 200, lines.length * 20 + 8);
     ctx.font = "16px sans-serif";
     ctx.textAlign = "left";
+    // Lines with a "bar" get a bar after the text (never on top of a long name),
+    // and the panel grows to fit the widest line.
+    const barX = line => Math.max(120, 12 + ctx.measureText(line.text).width + 10);
+    let width = 200;
+    for (const line of lines) {
+      const end = line.bar !== undefined ? barX(line) + 70 : 12 + ctx.measureText(line.text).width;
+      width = Math.max(width, end + 10 - 4); // (the panel starts at x = 4)
+    }
+    ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+    ctx.fillRect(4, 4, width, lines.length * 20 + 8);
     lines.forEach((line, i) => {
       ctx.fillStyle = line.color;
       ctx.fillText(line.text, 12, 24 + i * 20);
-      // Lines with a "bar" also get a bar next to the text.
-      if (line.bar !== undefined) drawHealthBar(155, 14 + i * 20, 70, line.bar, line.barColor);
+      if (line.bar !== undefined) drawHealthBar(barX(line) + 35, 14 + i * 20, 70, line.bar, line.barColor);
     });
     ctx.restore();
   }

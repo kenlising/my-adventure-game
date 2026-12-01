@@ -58,6 +58,9 @@ const BOSS_EVERY = 5;         // stages 5, 10, 15... are boss stages
 const ARENA_COLS = 30;        // boss arena size
 const ARENA_ROWS = 20;
 
+// MINI BOSSES: a giant shrimp guards a big room on these stages (enemies/giants.js).
+const MINI_BOSS_STAGES = { 8: "giantMantis", 13: "giantPistol" };
+
 function isBossStage(stageNumber) {
   return stageNumber % BOSS_EVERY === 0;
 }
@@ -97,9 +100,9 @@ function openRun(grid, x, y, dx, dy) {
 }
 
 // Keep trying until we get a good map.
-function generateMap(shrimpCount, urchinCount, roomPlan) {
+function generateMap(shrimpCount, urchinCount, roomPlan, wantsBossRoom) {
   for (let tries = 0; tries < 1000; tries++) {
-    const result = tryToGenerateMap(shrimpCount, urchinCount, roomPlan);
+    const result = tryToGenerateMap(shrimpCount, urchinCount, roomPlan, wantsBossRoom);
     if (result) return result;
   }
   throw new Error("Couldn't build a map! Try making ROOM_MAX_SIZE smaller.");
@@ -108,7 +111,7 @@ function generateMap(shrimpCount, urchinCount, roomPlan) {
 // One attempt at building a level, following the steps at the top of
 // this file. Returns { rows, specialRooms }, or null if it came out wrong
 // (then we try again).
-function tryToGenerateMap(shrimpCount, urchinCount, roomPlan) {
+function tryToGenerateMap(shrimpCount, urchinCount, roomPlan, wantsBossRoom) {
   const grid = makeGrid(MAP_COLS, MAP_ROWS, () => "#");  // 1. solid wall everywhere
   const rooms = carveRooms(grid);                        // 2. rooms
   if (!rooms) return null;
@@ -118,10 +121,25 @@ function tryToGenerateMap(shrimpCount, urchinCount, roomPlan) {
   if (!vault) return null;
   const reach = placeStartKeyAndTreasure(grid, rooms, vault); // 6. start, key, treasure
   if (!reach) return null;
-  const specialRooms = addSpecialRooms(grid, rooms, reach, roomPlan); // 7. world/rooms.js
+  const bossRoom = wantsBossRoom ? pickBossRoom(grid, rooms, reach) : null; // 6b. a mini boss's room
+  if (wantsBossRoom && !bossRoom) return null;
+  const specialRooms = addSpecialRooms(grid, rooms.filter(r => r !== bossRoom), reach, roomPlan); // 7. world/rooms.js
   placeUrchins(grid, reach, urchinCount);                // 8. sea urchins (world/urchins.js)
   placeShrimp(grid, reach, shrimpCount, rooms[0]);       // 9. shrimp (rooms[0] is where you start)
-  return { rows: grid.map(row => row.join("")), specialRooms, startRoom: rooms[0] }; // each row as a string, like a hand-drawn map
+  return { rows: grid.map(row => row.join("")), specialRooms, startRoom: rooms[0], bossRoom }; // each row as a string, like a hand-drawn map
+}
+
+// 6b. A big room for a mini boss (enemies/giants.js): not the start or the
+// key's room, roomy enough for a giant, as far from the start as possible.
+function pickBossRoom(grid, rooms, reach) {
+  let best = null;
+  for (const room of rooms) {
+    if (room.w < 6 || room.h < 5 || roomHas(grid, room, "P") || roomHas(grid, room, "K")) continue; // world/rooms.js
+    if (!surroundedByFloor(grid, room.cx, room.cy)) continue; // world/urchins.js: space for the giant
+    const steps = (reach.get(room.cy + "," + room.cx) || { steps: 0 }).steps;
+    if (!best || steps > best.steps) best = { room, steps };
+  }
+  return best ? best.room : null;
 }
 
 // 2. Rooms of random sizes in random places, with at least 2 tiles of
@@ -277,6 +295,7 @@ function allWall(grid, x, y, w, h) {
 // The map grid everyone uses. map[row][col] is one tile's character.
 const map = [];
 let startRoom = null; // the room you start in: { x, y, w, h } (null in the boss arena)
+let miniBossRoom = null; // the mini boss's room (enemies/giants.js), or null
 
 // Build a fresh map for the current stage. (Called again by world/stage.js
 // when you take the stairs.) We empty the same map list and refill it,
@@ -289,14 +308,17 @@ function buildMap() {
     MAP_ROWS = ARENA_ROWS;
     rows = generateBossArena();
     startRoom = null;
+    miniBossRoom = null;
     setUpSpecialRooms(null); // world/rooms.js: none in the arena
   } else {
     const size = mapSizeFor(stage);
     MAP_COLS = size.cols;
     MAP_ROWS = size.rows;
-    const result = generateMap(shrimpCountFor(stage), urchinCountFor(stage), specialRoomPlan(stage));
+    const result = generateMap(shrimpCountFor(stage), urchinCountFor(stage), specialRoomPlan(stage),
+                               !!MINI_BOSS_STAGES[stage]); // enemies/giants.js
     rows = result.rows;
     startRoom = result.startRoom;
+    miniBossRoom = result.bossRoom;
     setUpSpecialRooms(result.specialRooms); // world/rooms.js
   }
   map.length = 0;

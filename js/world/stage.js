@@ -28,6 +28,8 @@ function placeStairs() {
 }
 
 
+const FINAL_STAGE = 15; // beat the boss here (the Lobster Emperor) and you WIN
+
 // Called from core/update.js when the penguin steps on the stairs.
 function goToNextStage() {
   addScore(500);
@@ -44,8 +46,10 @@ function startStage(stageNumber) {
   buildMap();            // world/map.js: brand-new level (a little bigger each stage)
   placePlayerAtStart();  // player/player.js
   spawnShrimpFromMap();  // enemies/shrimp.js: more shrimp this time!
+  spawnMiniBoss();       // enemies/giants.js: on stages 8 and 13
   resetPickups();        // world/pickups.js
-  iceShots.length = 0;   // player/weapons.js: clear anything still flying
+  iceShots.length = 0;
+  waves.length = 0;      // player/orca.js   // player/weapons.js: clear anything still flying
   flames.length = 0;
   clearEffects();        // shared/effects.js
   resetFog();            // world/fog.js: a new map to explore
@@ -56,25 +60,29 @@ function startStage(stageNumber) {
   player.spicyTime = 0;
   player.skillTime = 0;
   player.invincibleTime = 0;
+  clearPower();   // player/octopus.js: copied powers don't carry over
   setFireSound(false);
   switchWeapon(); // pick a weapon we still have (or none)
-  setUpCage();      // boss/cage.js: a caged animal to free, on some boss stages
+  setUpCage();      // boss/cage.js: a caged animal to free, on some stages
   saveCheckpoint(); // core/save.js: you can continue from here later
 
   showStageBanner();
   startStageLessons(); // ui/lessons.js: explain what's new on this stage
   if (isBossStage(stage)) {
     spawnBoss(); // boss/boss.js
-    message = "BOSS STAGE! The Prawn King appears! Watch for his warnings..." +
-      (cagedAnimal ? " He's got the " + ANIMALS[cagedAnimal].name.toUpperCase() + " locked in a cage!" : ""); // boss/cage.js
+    message = (stage >= FINAL_STAGE ? "FINAL BOSS! " : "BOSS STAGE! ") + "The " + titleCase(bossType().name) + // boss/boss.js
+      " appears! Watch for the warnings..." +
+      (cagedAnimal ? " There's a " + ANIMALS[cagedAnimal].name.toUpperCase() + " locked in a cage!" : ""); // boss/cage.js
   } else {
     clearBoss();
     // List the special kinds on this stage, like "(2 mantis, 1 pistol)".
     const special = [];
     for (const kind of specialKinds()) { // enemies/kinds.js
       const n = enemies.filter(s => s.kind === kind.name).length;
-      if (n > 0) special.push(n + " " + kind.name);
+      if (n > 0 && !kind.miniBoss) special.push(n + " " + kind.name);
     }
+    const giant = liveMiniBoss(); // enemies/giants.js
+    if (giant) special.push("and a " + kindOf(giant).label + "!");
     const urchins = map.flat().filter(tile => tile === "U").length; // world/urchins.js
     if (urchins > 0) special.push(urchins + " sea urchins");
     message = "Stage " + stage + ": " + theme.name + "! " + (theme.intro ? theme.intro + " " : "") + // world/themes.js
@@ -87,7 +95,7 @@ function startStage(stageNumber) {
 function showStageBanner() {
   const bossStage = isBossStage(stage);
   clearBanners();
-  showBanner("STAGE " + stage + (bossStage ? ": BOSS!" : ""),
+  showBanner("STAGE " + stage + (stage >= FINAL_STAGE ? ": FINAL BOSS!" : bossStage ? ": BOSS!" : MINI_BOSS_STAGES[stage] ? ": MINI BOSS!" : ""),
              theme.name + "  ·  " + difficultyName(),       // world/themes.js, core/difficulty.js
              bossStage ? "#ff5555" : "#ffd700", { now: true });
 }

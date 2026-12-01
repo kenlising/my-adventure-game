@@ -24,6 +24,7 @@ let stage = 1;      // which stage (level) we're on; the stairs take you to the 
 //   "tutorial" - the "how to play" guide (ui/tutorial.js)
 //   "choosing" - picking a reward from the treasure chest
 //   "gameover" - out of health
+//   "won"      - you beat the final boss! (ui/screens.js)
 // (When you restart with R, the address ends in "?play" so we skip the title.)
 const skipTitle = typeof location !== "undefined" && String(location.search).includes("play");
 let gameState = skipTitle ? "playing" : "title";

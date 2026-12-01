@@ -65,6 +65,7 @@ function damageShrimp(target, amount) {
 
   target.gone = true;
   shrimpDied(target);
+  if (isMiniBoss(target)) return defeatMiniBoss(target); // enemies/giants.js
   const c = centerOf(target);
   if (target.state === "buttered") {
     celebrate(c.x, c.y, { color: "#f4d03f", particles: 14, beep: "defeat" });
@@ -77,6 +78,7 @@ function damageShrimp(target, amount) {
 
 // An ice cube hit a shrimp.
 function freezeShrimp(shrimp) {
+  if (isMiniBoss(shrimp)) return hurtMiniBoss(shrimp, MINI_BOSS_ICE_DAMAGE); // enemies/giants.js: too big to freeze
   if (!isBadShrimp(shrimp) || kindOf(shrimp).iceProof) return;
   shrimp.state = "frozen";
   shrimp.frozenTime = FREEZE_TIME;
@@ -89,6 +91,7 @@ function freezeShrimp(shrimp) {
 // Called every frame a shrimp is in the fire breath.
 function burnShrimp(shrimp) {
   if (!isBadShrimp(shrimp)) return;
+  if (isMiniBoss(shrimp)) return hurtMiniBoss(shrimp, MINI_BOSS_FIRE_DAMAGE); // too big to cook: it just burns
 
   // COMBO: fire on a FROZEN shrimp makes a burst of steam that cooks it
   // instantly! (Ice first, then fire.)

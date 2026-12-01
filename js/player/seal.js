@@ -1,5 +1,5 @@
 // =====================================================================
-//  SEAL (free it from the Prawn King's cage on stage 5): lots of health, but slower.
+//  SEAL (free it from the Prawn King's cage, stage 5): lots of health, but slower.
 //  SKILL - BOUNCE: a big hop forward. Nothing can hurt you in the air,
 //  and when you land, a SHOCKWAVE hits every enemy shrimp nearby:
 //    - knocks them back and hurts them (and can throw them into urchins!)
@@ -18,7 +18,7 @@ const SHOCKWAVE_BOSS_DAMAGE = 2;
 
 defineAnimal("seal", {
   name: "Seal",
-  cageStage: 5,         // the first Prawn King keeps it in a cage (boss/cage.js)
+  cageStage: 5,         // the Prawn King keeps it in a cage (boss/cage.js)
   maxHp: 7,
   speed: 2.6,
   skillName: "Bounce",

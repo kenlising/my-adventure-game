@@ -31,11 +31,15 @@ function updatePistol(p, target, friendly) {
     if (p.shootTimer <= 0) {
       // SNAP! Fire a bubble at where the target is right now.
       const c = centerOf(p);
-      bubbles.push({
-        x: c.x - 5, y: c.y - 5, size: 10,
-        dx: dir.x * PISTOL_SHOT_SPEED, dy: dir.y * PISTOL_SHOT_SPEED,
-        life: 120, friendly: friendly,
-      });
+      const shots = kindOf(p).spread || 1; // a giant pistol shrimp fires 3, fanned out
+      for (let i = 0; i < shots; i++) {
+        const angle = Math.atan2(dir.y, dir.x) + (i - (shots - 1) / 2) * 0.3;
+        bubbles.push({
+          x: c.x - 5, y: c.y - 5, size: 10,
+          dx: Math.cos(angle) * PISTOL_SHOT_SPEED, dy: Math.sin(angle) * PISTOL_SHOT_SPEED,
+          life: 120, friendly: friendly,
+        });
+      }
       burst(c.x + p.facing * 12, c.y, "#ffffff", 5, 1.5);
       if (tileOnScreen(tileOf(p).col, tileOf(p).row)) beep("snap");
       p.shoot = "none";

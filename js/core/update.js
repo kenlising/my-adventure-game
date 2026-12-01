@@ -24,6 +24,7 @@ function update() {
   updateGround();   // world/ground.js: are we standing in lava?
   updateRooms();    // world/rooms.js: nests, trap rooms, breaking cracked walls
   updateWeapons();  // player/weapons.js
+  updateWaves();    // player/orca.js: the orca's tidal waves
   updatePickups();  // world/pickups.js
   updateEnemies();  // enemies/shrimp.js
   updateBoss();     // boss/boss.js (only does something on boss stages)
@@ -45,6 +46,10 @@ function updateScreens() {
   }
   if (gameState === "title") {
     updateTitle(); // ui/title.js
+    return false;
+  }
+  if (gameState === "won") {
+    if (justPressed("enter") || justPressed(" ")) reloadPage(); // ui/screens.js: back to the title screen
     return false;
   }
   if (gameState === "gameover") {

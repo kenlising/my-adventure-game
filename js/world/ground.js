@@ -21,7 +21,8 @@ const GROUND_TYPES = {
   kelp: { patchSize: [5, 12], keepAway: 0, minimap: "#2e8b57" },
   lava: { patchSize: [3, 7],  keepAway: 5, minimap: "#ff6a2b" },
 };
-const TILES_PER_PATCH = 150;  // one patch for about every 150 tiles of map
+const TILES_PER_PATCH = 150;  // one patch for about every 150 tiles of map...
+const PATCH_AMOUNT = [0.6, 1.5]; // ...times a random amount, so some stages have lots and some a little
 const ICE_TOP_SPEED = 1.7;    // on ice you can slide this many times faster than you walk
 const ICE_GRIP = 0.05;        // how quickly you can change speed on ice (1 = instantly)
 const LAVA_DAMAGE = 1;
@@ -53,7 +54,8 @@ function buildGround() {
 
   const spots = [];
   forEachTile((tile, col, row) => { if (canCover(col, row)) spots.push({ col, row }); });
-  const patches = Math.max(2, Math.round((map.length * map[0].length) / TILES_PER_PATCH));
+  const amount = PATCH_AMOUNT[0] + Math.random() * (PATCH_AMOUNT[1] - PATCH_AMOUNT[0]);
+  const patches = Math.max(2, Math.round((map.length * map[0].length * amount) / TILES_PER_PATCH));
   for (let i = 0; i < patches && spots.length > 0; i++) {
     growPatch(randomItem(spots), randInt(info.patchSize[0], info.patchSize[1]), type, canCover);
   }

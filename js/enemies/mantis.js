@@ -72,7 +72,7 @@ function updateMantis(m, target) {
   if (dir.distance < MANTIS_SIGHT && canSee(m, target) && !hiddenInKelp(target)) { // world/ground.js
     m.charge = "windup";
     m.chargeTimer = Math.round(difficulty("mantisWarning")); // core/difficulty.js
-    aimCharge(m, target, difficulty("mantisSpeed"));
+    aimCharge(m, target, difficulty("mantisSpeed") * (kindOf(m).chargeBoost || 1)); // (a giant mantis is faster)
     beep("charge");
     return true;
   }
