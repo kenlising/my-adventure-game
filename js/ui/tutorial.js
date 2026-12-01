@@ -177,12 +177,21 @@ function updateTutorial() {
     closeTutorial();
     return;
   }
-  if (justPressed("arrowleft") || justPressed("a")) turnTutorialPage(-1);
-  if (justPressed("arrowright") || justPressed("d")) turnTutorialPage(1);
-  if (justPressed("enter") || justPressed(" ")) {
-    if (tutorialPage === tutorialPages.length - 1) closeTutorial(); // the last page: done
-    else turnTutorialPage(1);
+  if (justPressed("arrowleft") || justPressed("a")) {
+    turnTutorialPage(-1);
+    return;
   }
+  // A lesson: ANY key carries on (players often just try to keep moving).
+  // The whole guide: RIGHT, ENTER or SPACE.
+  const next = inLesson ? Object.keys(pressed).length > 0 // input/keyboard.js
+                        : justPressed("arrowright") || justPressed("d") || justPressed("enter") || justPressed(" ");
+  if (next) nextTutorialPage();
+}
+
+// The next page, or close it after the last one.
+function nextTutorialPage() {
+  if (tutorialPage === tutorialPages.length - 1) closeTutorial();
+  else turnTutorialPage(1);
 }
 
 // Where the buttons are (to draw them, and for input/touch.js).

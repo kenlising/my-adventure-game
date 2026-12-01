@@ -77,6 +77,6 @@ function drawPauseScreen() {
     ? "Your game is saved at the start of each stage. Continue it from the title screen."
     : "Your game starts saving once you reach stage 2.";
   centerText(note, 465, 16, "#aee6ff");
-  const help = isTouch ? "Tap a button" : "UP / DOWN to choose  ·  ENTER to pick  ·  P to keep playing";
+  const help = isTouch ? "Tap a button, or anywhere else to keep playing" : "UP / DOWN to choose  ·  ENTER to pick  ·  P to keep playing";
   centerText(help, 492, 16, "#cccccc");
 }

@@ -99,8 +99,8 @@ function handleTouchStart(e) {
     if (gameState === "tutorial") {
       const b = tutorialButtonRects(); // ui/tutorial.js
       if (pointInRect(p, b.prev)) tapKey("arrowleft");
-      else if (pointInRect(p, b.next)) tapKey("enter"); // next page (or done, on the last page)
       else if (pointInRect(p, b.close)) tapKey("escape");
+      else if (pointInRect(p, b.next) || inLesson) tapKey("enter"); // a lesson: tap ANYWHERE to carry on
       continue;
     }
     if (gameState === "choosing") {
@@ -117,12 +117,19 @@ function handleTouchStart(e) {
       continue;
     }
     if (gameState === "paused") {
+      let onButton = false;
       pauseButtonRects().forEach((rect, i) => { // ui/pause.js
         if (pointInRect(p, rect)) {
           pauseChoice = i;
           tapKey("enter");
+          onButton = true;
         }
       });
+      // Tapped somewhere else (not II or the sound button either)? Keep playing.
+      if (!onButton && !buttonAt(p)) {
+        resumeGame(); // ui/pause.js
+        continue;
+      }
       // (the II and sound buttons still work, below)
     }
 

@@ -8,6 +8,8 @@ function draw() {
   updateCamera(); // core/camera.js
   // Draw in game pixels; this stretches them to fill the real canvas. (ui/screen-fit.js)
   ctx.setTransform(view.pixelScale, 0, 0, view.pixelScale, 0, 0);
+  ctx.globalAlpha = 1;  // (fully see-through settings never carry over from one frame to the next)
+  ctx.setLineDash([]);
 
   // Clear the screen.
   ctx.fillStyle = "#000";
