@@ -5,7 +5,8 @@
 // =====================================================================
 
 const PISTOL_RANGE = 7 * TILE;   // how far it can shoot (pixels)
-const PISTOL_WINDUP = 35;        // frames the claw glows before the shot (your warning!)
+// (How long the claw glows before the shot depends on how hard the stage
+// is: core/difficulty.js.)
 const PISTOL_COOLDOWN = 110;     // frames between shots
 const PISTOL_SHOT_SPEED = 4.5;   // the bubble's speed (pixels per frame)
 
@@ -15,7 +16,7 @@ defineKind("pistol", {
   colors: kindColors("#7f8cff", "#3b3f9e"),
   minimapColor: "#7f8cff",
   act: updatePistol,
-  drawExtras: p => drawPistolClaw(p.shoot === "aim" ? 1 - p.shootTimer / PISTOL_WINDUP : 0),
+  drawExtras: p => drawPistolClaw(p.shoot === "aim" ? 1 - p.shootTimer / p.shootWarning : 0),
 });
 
 // Aim (claw glowing), then shoot. "friendly" bubbles (from a buttered
@@ -48,7 +49,8 @@ function updatePistol(p, target, friendly) {
     const dir = directionTo(p, target);
     if (dir.distance < PISTOL_RANGE && canSee(p, target) && !hiddenInKelp(target)) { // world/ground.js
       p.shoot = "aim";
-      p.shootTimer = PISTOL_WINDUP;
+      p.shootWarning = Math.round(difficulty("pistolWarning")); // core/difficulty.js
+      p.shootTimer = p.shootWarning;
       return true;
     }
   }

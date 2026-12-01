@@ -2,6 +2,8 @@
 //  HOW TO PLAY: a picture guide to everything in the game, page by page.
 //  Open it from the title screen (H, or the HOW TO PLAY button) or from
 //  the pause menu.
+//  The first time something new happens, the game pauses and shows just
+//  the pages about it: see ui/lessons.js.
 //    LEFT / RIGHT  turn the page        ESC  close
 //    On phones: tap PREV, NEXT or CLOSE.
 //  The pictures are drawn by ui/tutorial-draw.js.
@@ -88,6 +90,8 @@ const TUTORIAL_PAGES = [
   {
     title: "Dangers",
     items: [
+      { icon: () => drawDifficultyIcon(), name: "It gets harder",
+        text: "Stages 1-4 are EASY, MEDIUM starts at stage 5, and HARD at stage 10: more and faster shrimp, with less warning." },
       { icon: () => drawCrownIcon(), name: "The Prawn King (every 5th stage)",
         text: "A boss with big attacks. He always warns you first! Make him crash into a wall: dazed, he takes double damage." },
       { icon: () => drawUrchin(-16, -16), name: "Sea urchins (from stage 2)",
@@ -114,8 +118,8 @@ const TUTORIAL_PAGES = [
         text: "Keeps hatching shrimp until you destroy it. Fire burns it down fastest. Reward: points and health." },
       { icon: () => drawCrack(-16, -16), name: "Cracked wall",
         text: "A SECRET ROOM is behind it, with a gift! Break the wall with your special skill." },
-      { icon: () => drawBars(-16, -16), name: "Trap room",
-        text: "Step inside and the doors slam shut! Beat (or cook, or butter) every shrimp to open them." },
+      { icon: () => drawBars(-16, -16), name: "Trap room (from stage 6)",
+        text: "Step inside and the doors slam shut! Kill (or cook, or butter) every shrimp to escape." },
       { icon: () => drawDarkIcon(), name: "Dark room",
         text: "You can only see right around you. Careful!" },
     ],
@@ -123,8 +127,8 @@ const TUTORIAL_PAGES = [
   {
     title: "Animals and saving",
     items: [
-      { icon: () => drawAnimalIcon("seal"), name: "New animals",
-        text: "Reach stage 5 to unlock the SEAL, and stage 10 for the PUFFIN. Each has its own skill. Pick one on the title screen." },
+      { icon: () => drawAnimalIcon("seal"), name: "Free new animals",
+        text: "The Prawn King keeps the SEAL in a cage on stage 5, and the PUFFIN on stage 10. Beat him, grab his key, and set them free!" },
       { icon: () => drawSaveIcon(), name: "Saving",
         text: "Your game saves at the start of every stage (from stage 2). Pause, Save & quit, then CONTINUE on the title screen." },
       { icon: () => drawGameOverIcon(), name: "Game over",
@@ -133,14 +137,24 @@ const TUTORIAL_PAGES = [
   },
 ];
 
+let tutorialPages = TUTORIAL_PAGES; // the pages showing right now (all, or a lesson's)
 let tutorialPage = 0;
 let tutorialReturnTo = "title"; // the screen to go back to when it closes
+let inLesson = false;           // a first-time lesson (not the whole guide)?
 
 // Open the guide (from the title screen, or the pause menu).
 function openTutorial() {
+  showTutorialPages(TUTORIAL_PAGES, false);
+}
+
+// Show some pages: the whole guide, or a first-time lesson (ui/lessons.js).
+function showTutorialPages(pages, lesson) {
+  tutorialPages = pages;
+  inLesson = lesson;
   tutorialReturnTo = gameState;
   tutorialPage = 0;
   gameState = "tutorial";
+  setFireSound(false);
   beep("select");
 }
 
@@ -151,7 +165,7 @@ function closeTutorial() {
 
 function turnTutorialPage(step) {
   const page = tutorialPage + step;
-  if (page < 0 || page >= TUTORIAL_PAGES.length) return;
+  if (page < 0 || page >= tutorialPages.length) return;
   tutorialPage = page;
   beep("select");
 }
@@ -165,7 +179,7 @@ function updateTutorial() {
   if (justPressed("arrowleft") || justPressed("a")) turnTutorialPage(-1);
   if (justPressed("arrowright") || justPressed("d")) turnTutorialPage(1);
   if (justPressed("enter") || justPressed(" ")) {
-    if (tutorialPage === TUTORIAL_PAGES.length - 1) closeTutorial(); // the last page: done
+    if (tutorialPage === tutorialPages.length - 1) closeTutorial(); // the last page: done
     else turnTutorialPage(1);
   }
 }

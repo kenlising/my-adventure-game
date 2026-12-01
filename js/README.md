@@ -5,14 +5,14 @@ Each file starts with a comment saying what it does.
 
 | Folder     | What's in it |
 |------------|--------------|
-| `core/`    | The basics: settings and game state (`config.js`), what's saved in the browser (`save.js`: high score, unlocks, your saved game), the camera, what happens each frame (`update.js`, `draw.js`), and the game loop (`main.js`). |
+| `core/`    | The basics: settings and game state (`config.js`), how hard each stage is (`difficulty.js`), what's saved in the browser (`save.js`: high score, freed animals, your saved game), the camera, what happens each frame (`update.js`, `draw.js`), and the game loop (`main.js`). |
 | `shared/`  | Small tools that every part of the game uses: math, sound, effects, shapes, the grid, collision, movement, flying things. |
 | `world/`   | The map and everything in it: building the map, stage themes and their special ground (ice, kelp, lava), special rooms (nests, secret rooms, traps, dark rooms), fog, sea urchins, pickups (ice, chili, butter), the treasure chest, and the stairs to the next stage. |
 | `player/`  | You: moving, getting hurt, weapons, and the animals you can be (`animals.js`, then one file per animal: `penguin.js`, `seal.js`, `puffin.js`, each with its special skill). |
 | `input/`   | Controls: the keyboard and the touch screen. |
 | `enemies/` | Shrimp: each kind (mantis, pistol, hermit) has its own file. `kinds.js` lists them all. |
-| `boss/`    | The Prawn King and his bubbles. |
-| `ui/`      | Things drawn on top of the game: the title screen (pick your animal), the "how to play" guide, pause menu, game-over screen, HUD, minimap, tips, touch buttons, and fitting the game to the screen. |
+| `boss/`    | The Prawn King, his bubbles, and the cage he keeps an animal in. |
+| `ui/`      | Things drawn on top of the game: the title screen (pick your animal), the "how to play" guide and first-time lessons, pause menu, game-over screen, HUD, minimap, tips, touch buttons, and fitting the game to the screen. |
 
 Files that only draw something end in `-draw.js` (like `penguin-draw.js`).
 
@@ -27,11 +27,14 @@ Files that only draw something end in `-draw.js` (like `penguin-draw.js`).
 | Add a new pickup                    | `world/pickups.js` (the `ITEM_TYPES` table) |
 | Add a new kind of shrimp            | a new file in `enemies/` that calls `defineKind()` (copy `pistol.js`) |
 | Change how big the maps are         | `world/map.js` (the numbers at the top) |
+| Make the game easier or harder      | `core/difficulty.js` (the `DIFFICULTY` table) |
 | Change a stage theme's colors       | `world/themes.js` (the `THEMES` table) |
 | Change how ice, kelp or lava work   | `world/ground.js` |
 | Change nests, traps, secret rooms   | `world/rooms.js` |
 | Add a tip                           | `ui/hints.js` (the `HINTS` list) |
 | Change the "how to play" guide      | `ui/tutorial.js` (the `TUTORIAL_PAGES` list) |
+| Add a first-time lesson             | `ui/lessons.js` (a page, and a line in `LESSONS`) |
+| Show a big banner                   | call `showBanner("TITLE", "smaller line")` (`ui/banner.js`) |
 | Change a sound                      | `shared/sound.js` |
 
 When you add a new file, also add it to `index.html`. The order there matters:

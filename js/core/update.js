@@ -18,7 +18,7 @@ function update() {
   stats.frames += 1;
   startNoticeFrame(); // core/config.js
   updateEffects();  // shared/effects.js
-  updateStage();    // world/stage.js (the "STAGE 2" title countdown)
+  updateBanner();   // ui/banner.js (the "STAGE 2" or "TRAP ROOM!!!" banner fading out)
   updatePlayer();   // player/player.js
   updateUrchins();  // world/urchins.js: did we bump into a spiky urchin?
   updateGround();   // world/ground.js: are we standing in lava?
@@ -29,6 +29,7 @@ function update() {
   updateBoss();     // boss/boss.js (only does something on boss stages)
   if (gameState !== "playing") return; // a shrimp or the boss just knocked us out
   updateFog();      // world/fog.js: reveal the minimap around us
+  checkLessons();   // ui/lessons.js: pause for a first-time lesson
   checkHints();     // ui/hints.js: one-time tips
   checkTileUnderPlayer();
 }
@@ -83,8 +84,11 @@ function checkTileUnderPlayer() {
     return;
   } else if (here === "G") {
     openGift(col, row);  // world/rooms.js: a secret room's gift
+  } else if (here === "J") {
+    pickUpCageKey(col, row); // boss/cage.js
   }
   openNearbyDoors(col, row);
+  checkCage(col, row);   // boss/cage.js: free the caged animal (with the key)
 }
 
 // If we're right next to a door, open it (if we have the key).

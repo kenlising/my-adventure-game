@@ -16,14 +16,12 @@ const HINTS = [
     text: "Purple SEA URCHINS are spiky! Lure a charging mantis shrimp into one." },
   { id: "kelp", when: () => hiddenInKelp(player),
     text: "You're hiding in the kelp! Mantis and pistol shrimp can't see you here." },
-  { id: "nest", when: () => anyVisibleTile((col, row) => map[row][col] === "N" && isExplored(col, row)),
-    text: "A SHRIMP NEST keeps hatching shrimp! Breathe fire on it to burn it down fastest." },
   { id: "crack", when: () => anyVisibleTile((col, row) => map[row][col] === "C" && isExplored(col, row)),
     text: () => player.animal === "seal" ? "That wall looks cracked... land a BOUNCE next to it!"
               : player.animal === "puffin" ? "That wall looks cracked... FLY into it!"
               : "That wall looks cracked... DIVE into it!" },
-  { id: "dark", when: () => darkRooms.some(r => insideRoom(r, tileOf(player).col, tileOf(player).row)),
-    text: "It's dark in here... shrimp could be anywhere!" },
+  { id: "cage", when: () => cagedAnimal && anyVisibleTile((col, row) => map[row][col] === "Z"),
+    text: () => "The Prawn King has the " + ANIMALS[cagedAnimal].name.toUpperCase() + " in a cage! Beat him to get the key and free it." },
   { id: "pistol", when: () => shrimpVisible({ kind: "pistol", state: "normal" }),
     text: "Blue PISTOL shrimp shoot bubbles! When its claw glows, step aside." },
   { id: "hermit", when: () => shrimpVisible({ kind: "hermit", state: "normal" }),

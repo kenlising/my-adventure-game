@@ -7,8 +7,9 @@
 //        a special skill: dive into it (penguin), shockwave next to it
 //        (seal), or fly into it (puffin). A gift (tile "G") waits inside.
 //        Until it's found, the hidden room isn't even drawn.
-//    TRAP ROOM - step inside and bars (tile "B") slam over the exits, and
-//        shrimp appear. Deal with them all and the bars lift.
+//    TRAP ROOM (from stage 6) - step inside and bars (tile "B") slam over
+//        the exits, and shrimp appear. Deal with them all and the bars lift.
+//  Each one gets a big banner (ui/banner.js) when you find it.
 //    DARK ROOM - you can only see a small circle around you.
 //  Nests never block a path (open floor all around them, like urchins),
 //  and the secret room can only be reached through its cracked wall.
@@ -30,7 +31,7 @@ function specialRoomPlan(stageNumber) {
   if (stageNumber < 2 || isBossStage(stageNumber)) return null; // world/map.js
   return {
     nests: Math.min(3, Math.floor(stageNumber / 2)),           // 1 on stage 2, up to 3
-    traps: stageNumber >= 7 ? 2 : stageNumber >= 3 ? 1 : 0,
+    traps: stageNumber >= 9 ? 2 : stageNumber >= 6 ? 1 : 0,   // after the first boss (stage 5)
     dark: stageNumber >= 6 ? 2 : 1,
     secret: true,
   };
@@ -178,6 +179,24 @@ function updateRooms() {
   for (const nest of nests.values()) updateNest(nest);
   for (const trap of trapRooms) updateTrap(trap);
   updateSkillBumps();
+  announceRooms();
+}
+
+// A banner the first time you see a nest, or walk into a dark room.
+function announceRooms() {
+  for (const nest of nests.values()) {
+    if (!nest.announced && tileOnScreen(nest.col, nest.row)) { // enemies/respawn.js
+      nest.announced = true;
+      showBanner("SHRIMP NEST!", "Destroy it before it hatches more shrimp. Fire works best!", "#ff9fb0");
+    }
+  }
+  const p = tileOf(player);
+  for (const room of darkRooms) {
+    if (!room.announced && insideRoom(room, p.col, p.row)) { // world/map.js
+      room.announced = true;
+      showBanner("DARK ROOM", "Careful... shrimp could be anywhere", "#aee6ff");
+    }
+  }
 }
 
 // Special skills bumping into cracked walls and nests.
@@ -283,6 +302,7 @@ function damageNest(nest, amount) {
                         shake: [6, 12], freeze: 4, beep: "defeat", score: 150 });
   healPlayer(1); // player/player.js
   message = "You destroyed a shrimp nest! No more shrimp will hatch from it.";
+  showBanner("NEST DESTROYED!", "+150 points  ·  +1 health", "#2ecc71");
 }
 
 
@@ -337,6 +357,7 @@ function springTrap(trap) {
   const c = centerOf(player);
   celebrate(c.x, c.y, { shake: [6, 14], beep: "door" });
   message = "IT'S A TRAP! The doors are barred. Beat every shrimp in here to get out!";
+  showBanner("TRAP ROOM!!!", "Kill all enemies to escape", "#ff5555", { now: true });
 }
 
 function openTrap(trap) {
@@ -348,6 +369,7 @@ function openTrap(trap) {
   celebrate(c.x, c.y, { color: "#ffd700", particles: 24, speed: 4, text: "+250", textRise: 16, beep: "door", score: 250 });
   healPlayer(1);
   message = "Trap cleared! The bars lift.";
+  showBanner("ESCAPED!", "+250 points  ·  +1 health", "#2ecc71", { now: true });
 }
 
 
@@ -361,6 +383,7 @@ function breakCrack(col, row) {
   const c = tileCenter(col, row);
   celebrate(c.x, c.y, { color: "#999999", particles: 22, speed: 4, shake: [6, 12], beep: "bonk" });
   message = "The cracked wall crumbles... a SECRET ROOM!";
+  showBanner("SECRET ROOM!", "A gift is waiting inside", "#ff6fb5", { now: true });
 }
 
 // What a secret room's gift can be.

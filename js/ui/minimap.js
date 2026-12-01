@@ -26,6 +26,8 @@ function drawMinimap() {
     else if (tile === "N") ctx.fillStyle = "#ff9fb0"; // shrimp nest
     else if (tile === "B") ctx.fillStyle = "#9aa3ab"; // trap bars
     else if (tile === "G") ctx.fillStyle = "#ff6fb5"; // secret gift
+    else if (tile === "Z") ctx.fillStyle = "#c9a54a"; // the caged animal
+    else if (tile === "J") ctx.fillStyle = "#cfd8dc"; // the cage key
     else if (groundAt(col, row)) ctx.fillStyle = GROUND_TYPES[groundAt(col, row)].minimap; // world/ground.js
     else ctx.fillStyle = "#4f7a4f";
     ctx.fillRect(left + col * MINI, top + row * MINI, MINI, MINI);

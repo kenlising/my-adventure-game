@@ -10,6 +10,7 @@
 //    U  = sea urchin (spiky! see world/urchins.js)
 //    N  = shrimp nest   C = cracked wall   G = secret gift
 //    B  = trap room bars (appear later)     (see world/rooms.js)
+//    Z  = the Prawn King's cage    J = the cage key (see boss/cage.js)
 //  (Ice cubes, chilis and butter appear randomly: see world/pickups.js)
 //
 //  How the level is built:
@@ -47,9 +48,7 @@ const ROOM_ATTEMPTS = 120;    // how many times we try to fit a room in
 const ROOM_MIN_SIZE = 4;      // smallest room (tiles)
 const ROOM_MAX_SIZE = 10;     // biggest room (tiles)
 const EXTRA_CORRIDORS = 5;    // extra connections, so there are loops to run around
-const SHRIMP_COUNT = 12;      // how many shrimp on stage 1
-const SHRIMP_PER_STAGE = 3;   // extra shrimp on each stage after that
-const MAX_SHRIMP = 30;        // but never more than this
+const MAX_SHRIMP = 30;        // never more shrimp than this (how many: core/difficulty.js)
 const SHRIMP_SAFE_DISTANCE = 10; // no shrimp within this many steps of the start
 
 // BOSS STAGES: every few stages, a boss arena instead of a normal map.
@@ -79,9 +78,9 @@ function generateBossArena() {
   return grid.map(row => row.join(""));
 }
 
-// How many shrimp a stage has.
+// How many shrimp a stage has: a few on stage 1, more as it gets harder.
 function shrimpCountFor(stageNumber) {
-  return Math.min(MAX_SHRIMP, SHRIMP_COUNT + (stageNumber - 1) * SHRIMP_PER_STAGE);
+  return Math.min(MAX_SHRIMP, Math.round(difficulty("shrimpCount", stageNumber))); // core/difficulty.js
 }
 
 // How long is the open line (no wall or door) through tile (x, y),

@@ -14,6 +14,7 @@ const player = {
   y: 0,
   size: 24,      // a bit smaller than a tile so it fits through gaps
   hasKey: false,
+  hasCageKey: false, // the key to the Prawn King's cage (boss/cage.js)
   facing: 1,     // 1 = facing right, -1 = facing left
   walkTime: 0,   // counts up while walking; used for the waddle animation
 

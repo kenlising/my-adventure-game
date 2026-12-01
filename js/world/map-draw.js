@@ -87,5 +87,9 @@ function drawTile(col, row) {
     drawBars(x, y);                      // world/rooms-draw.js
   } else if (tile === "G") {
     drawGift(x, y);                      // world/rooms-draw.js
+  } else if (tile === "Z") {
+    drawCage(x, y);                      // boss/cage-draw.js
+  } else if (tile === "J") {
+    drawCageKey(x, y);                   // boss/cage-draw.js
   }
 }

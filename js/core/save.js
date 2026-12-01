@@ -4,6 +4,8 @@
 //    penguinHighScore, penguinBestStage - your records (the best stage
 //                                         also unlocks new animals)
 //    penguinAnimal                      - the animal you picked last time
+//    penguinFreed                       - the animals you've freed from cages
+//    penguinLessons                     - the first-time lessons you've seen
 //    penguinSave                        - your saved game, to continue later
 //
 //  HOW SAVING WORKS: at the start of every stage (from stage 2), the game
@@ -67,6 +69,50 @@ function recordStage(stageNumber) {
   if (stageNumber <= bestStage) return;
   bestStage = stageNumber;
   writeStorage("penguinBestStage", bestStage);
+}
+
+
+// ---------------------------------------------------------------------
+// FREED ANIMALS: the ones you've set free from the Prawn King's cages
+// (boss/cage.js), as a list of ids like "seal,puffin".
+// ---------------------------------------------------------------------
+
+let freedAnimals = readFreedAnimals();
+
+function readFreedAnimals() {
+  const saved = readStorage("penguinFreed");
+  if (saved === null) {
+    // The first time with cages: before them, reaching stage 5 or 10 was
+    // enough, so anyone who already had an animal that way keeps it.
+    const kept = [];
+    if (bestStage >= 5) kept.push("seal");
+    if (bestStage >= 10) kept.push("puffin");
+    writeStorage("penguinFreed", kept.join(","));
+    return kept;
+  }
+  // Only short, plain names (player/animals.js checks they're real animals).
+  return saved.split(",").filter(id => /^[a-z]{1,20}$/.test(id)).slice(0, 20);
+}
+
+function freeAnimal(id) {
+  if (freedAnimals.includes(id)) return;
+  freedAnimals.push(id);
+  writeStorage("penguinFreed", freedAnimals.join(","));
+}
+
+
+// ---------------------------------------------------------------------
+// LESSONS: the quick how-to-play pages shown the first time something
+// happens (ui/tutorial.js). Remembered, so each one only shows once.
+// ---------------------------------------------------------------------
+
+let seenLessons = (readStorage("penguinLessons") || "").split(",")
+  .filter(id => /^[a-z]{1,20}$/.test(id)).slice(0, 50); // only short, plain names
+
+function markLessonSeen(id) {
+  if (seenLessons.includes(id)) return;
+  seenLessons.push(id);
+  writeStorage("penguinLessons", seenLessons.join(","));
 }
 
 

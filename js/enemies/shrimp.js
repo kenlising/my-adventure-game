@@ -16,7 +16,7 @@
 // =====================================================================
 
 const ENEMY_SIZE = 24;
-const ENEMY_SPEED = 1.5;    // normal patrol speed
+const ENEMY_SPEED = 1.5;    // normal patrol speed (slower on easy stages, faster on hard: shrimpSpeed())
 const HUNT_SPEED = 2.2;     // speed of a buttered shrimp chasing other shrimp
 const AGGRO_RANGE = 96;     // normal shrimp attack buttered shrimp this close (pixels, 3 tiles)
 
@@ -32,13 +32,18 @@ function setKind(shrimp, kind) {
 
 // Make a new shrimp standing on tile (col, row).
 // axis "H" = patrols left/right, "V" = patrols up/down.
+// How fast enemy shrimp swim on this stage (core/difficulty.js).
+function shrimpSpeed() {
+  return ENEMY_SPEED * difficulty("shrimpSpeed");
+}
+
 function makeShrimp(col, row, axis, kind = "normal") {
   const shrimp = {
     x: 0, y: 0,
     size: ENEMY_SIZE,
     // Patrol direction: dx is left/right, dy is up/down.
-    dx: axis === "H" ? ENEMY_SPEED : 0,
-    dy: axis === "V" ? ENEMY_SPEED : 0,
+    dx: axis === "H" ? shrimpSpeed() : 0,
+    dy: axis === "V" ? shrimpSpeed() : 0,
     facing: 1,         // 1 = right, -1 = left (for drawing)
     walkTime: 0,
     state: "normal",
@@ -150,11 +155,11 @@ function updateEnemyShrimp(shrimp) {
   // Is a buttered shrimp close by? Get it!
   const traitor = nearestShrimp(shrimp, other => other.state === "buttered", AGGRO_RANGE);
   if (traitor) {
-    chase(shrimp, traitor, ENEMY_SPEED * 1.3, 0);
+    chase(shrimp, traitor, shrimpSpeed() * 1.3, 0);
     tryAttack(shrimp, traitor);
     shrimp.mode = "patrol"; // afterwards, just patrol from wherever we end up
   } else if (shrimp.minion) {
-    chase(shrimp, player, ENEMY_SPEED * 1.15, 0); // the boss's minions hunt you down
+    chase(shrimp, player, shrimpSpeed() * 1.15, 0); // the boss's minions hunt you down
   } else {
     wander(shrimp);
   }

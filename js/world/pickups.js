@@ -13,7 +13,8 @@ const ITEM_MIN_DISTANCE = 6;   // items appear at least this many tiles from the
 // Every kind of item, described in one place:
 //   count        how many of them can be on the map at once
 //   firstDelay   frames before the first one appears
-//   respawnDelay frames before it comes back after being picked up
+//   respawnDelay frames before it comes back after being picked up (a bit
+//                quicker on easy stages: core/difficulty.js)
 //   color        for its sparkles and its minimap dot
 //   appear       the message when one shows up
 //   collect()    what happens when you pick one up
@@ -71,7 +72,7 @@ function updatePickups() {
       if (item.timer <= 0) spawnItem(item);
     } else if (touching(player, item)) {
       item.onMap = false;
-      item.timer = info.respawnDelay;
+      item.timer = Math.round(info.respawnDelay * difficulty("itemWait")); // core/difficulty.js
       const c = centerOf(item);
       burst(c.x, c.y, info.color, 12);
       info.collect();

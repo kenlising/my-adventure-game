@@ -241,4 +241,8 @@ function defeatBoss() {
   const spot = findFloorSpots(boss)[0] || tileOf(boss);
   map[spot.row][spot.col] = "T";
   message = "You defeated the PRAWN KING! He dropped a treasure chest!";
+  if (dropCageKey()) { // boss/cage.js
+    message = "You defeated the PRAWN KING! He dropped a chest... and the CAGE KEY! Go free the " +
+              ANIMALS[cagedAnimal].name + "!";
+  }
 }

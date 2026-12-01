@@ -20,10 +20,11 @@ function isSolid(tile) {
   return blocksFlying(tile) || tile === "U";
 }
 
-// Nothing gets through these, not even flying: walls, locked doors, and
-// (world/rooms.js) cracked walls, trap bars and shrimp nests.
+// Nothing gets through these, not even flying: walls, locked doors,
+// (world/rooms.js) cracked walls, trap bars and shrimp nests, and the
+// Prawn King's cage (boss/cage.js).
 function blocksFlying(tile) {
-  return tile === "#" || tile === "D" || tile === "C" || tile === "B" || tile === "N";
+  return tile === "#" || tile === "D" || tile === "C" || tile === "B" || tile === "N" || tile === "Z";
 }
 
 // Would a box of this size hit a wall if it were at (x, y)?

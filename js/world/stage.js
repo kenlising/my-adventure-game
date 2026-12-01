@@ -4,13 +4,11 @@
 //      (S) appears next to it.
 //    - Walk onto the stairs: a brand-new map, with more shrimp!
 //  You keep your health, upgrades and ice cubes between stages.
-//  Every new stage also saves your game (core/save.js), and reaching a
-//  new best stage can unlock a new animal (player/animals.js).
+//  Every new stage also saves your game (core/save.js). On some boss
+//  stages, an animal waits in a cage for you to free (boss/cage.js).
 //  Needs world/map.js, player/, enemies/, boss/ and world/pickups.js.
 // =====================================================================
 
-const STAGE_BANNER_TIME = 150; // frames the big "STAGE 2" title shows (2.5 seconds)
-let stageBannerTime = STAGE_BANNER_TIME; // show "STAGE 1" when the game starts, too
 
 // Put the stairs on a free floor tile right next to the chest.
 function placeStairs() {
@@ -41,8 +39,7 @@ function goToNextStage() {
 // cubes. (The stairs, and "Continue" on the title screen: core/save.js.)
 function startStage(stageNumber) {
   stage = stageNumber;
-  const bestBefore = bestStage;
-  recordStage(stage);    // core/save.js: your best stage (unlocks animals)
+  recordStage(stage);    // core/save.js: your best stage
 
   buildMap();            // world/map.js: brand-new level (a little bigger each stage)
   placePlayerAtStart();  // player/player.js
@@ -61,12 +58,14 @@ function startStage(stageNumber) {
   player.invincibleTime = 0;
   setFireSound(false);
   switchWeapon(); // pick a weapon we still have (or none)
+  setUpCage();      // boss/cage.js: a caged animal to free, on some boss stages
   saveCheckpoint(); // core/save.js: you can continue from here later
 
-  stageBannerTime = STAGE_BANNER_TIME;
+  showStageBanner();
   if (isBossStage(stage)) {
     spawnBoss(); // boss/boss.js
-    message = "BOSS STAGE! The Prawn King appears! Watch for his warnings...";
+    message = "BOSS STAGE! The Prawn King appears! Watch for his warnings..." +
+      (cagedAnimal ? " He's got the " + ANIMALS[cagedAnimal].name.toUpperCase() + " locked in a cage!" : ""); // boss/cage.js
   } else {
     clearBoss();
     // List the special kinds on this stage, like "(2 mantis, 1 pistol)".
@@ -80,42 +79,22 @@ function startStage(stageNumber) {
     message = "Stage " + stage + ": " + theme.name + "! " + (theme.intro ? theme.intro + " " : "") + // world/themes.js
       enemies.length + " shrimp lurk here" + (special.length > 0 ? " (" + special.join(", ") + ")" : "") + "...";
   }
-
-  // A new animal to play as? (player/animals.js)
-  for (const id of animalsUnlockedBetween(bestBefore, bestStage)) {
-    message = "NEW ANIMAL UNLOCKED: the " + ANIMALS[id].name + "! Pick it on the title screen next game.";
-    const c = centerOf(player);
-    celebrate(c.x, c.y, { color: "#ffd700", particles: 30, speed: 4, text: "NEW ANIMAL!", textColor: "#ffd700", beep: "upgrade" });
-  }
 }
 
 
-// Called every frame from core/update.js.
-function updateStage() {
-  if (stageBannerTime > 0) stageBannerTime -= 1;
+// The big "STAGE 2" banner, with the theme and how hard it is. (ui/banner.js)
+function showStageBanner() {
+  const bossStage = isBossStage(stage);
+  clearBanners();
+  showBanner("STAGE " + stage + (bossStage ? ": BOSS!" : ""),
+             theme.name + "  ·  " + difficultyName(),       // world/themes.js, core/difficulty.js
+             bossStage ? "#ff5555" : "#ffd700", { now: true });
 }
 
 
 // ---------------------------------------------------------------------
 // DRAW
 // ---------------------------------------------------------------------
-
-// The big "STAGE 2" title across the middle of the screen. Fades out at the end.
-function drawStageBanner() {
-  if (stageBannerTime <= 0 || gameState !== "playing") return;
-  ctx.globalAlpha = Math.min(1, stageBannerTime / 30);
-  ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
-  ctx.fillRect(0, view.height / 2 - 45, view.width, 100);
-  const bossStage = isBossStage(stage);
-  ctx.fillStyle = bossStage ? "#ff5555" : "#ffd700";
-  ctx.font = "bold 48px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("STAGE " + stage + (bossStage ? ": BOSS!" : ""), view.width / 2, view.height / 2 + 12);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "22px sans-serif";
-  ctx.fillText(theme.name, view.width / 2, view.height / 2 + 44); // world/themes.js
-  ctx.globalAlpha = 1;
-}
 
 // A staircase going down (tile "S"), with a glow so you notice it.
 function drawStairs(x, y) {

@@ -42,7 +42,7 @@ function draw() {
     drawMinimap();     // ui/minimap.js
     drawHUD();         // ui/hud.js
     drawBossBar();     // boss/boss-draw.js
-    drawStageBanner(); // world/stage.js
+    drawBanner();      // ui/banner.js
     if (gameState === "paused") drawPauseScreen();      // ui/screens.js
     if (gameState === "choosing") drawChestChoice();    // world/chest.js
     if (gameState === "gameover") drawGameOverScreen(); // ui/screens.js

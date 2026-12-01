@@ -3,7 +3,8 @@
 //  shows up later, far from the penguin and off-screen.
 // =====================================================================
 
-const RESPAWN_DELAY = 600;    // frames after a shrimp dies until a new one appears (10 seconds)
+// (How long until a new one appears depends on how hard the stage is:
+// core/difficulty.js.)
 const RESPAWN_MIN_STEPS = 10; // new shrimp appear at least this many steps from the penguin
 
 // Countdowns until new shrimp appear (one for each shrimp that died).
@@ -13,7 +14,7 @@ const respawnTimers = [];
 // (Not "extra" shrimp from nests and trap rooms: world/rooms.js.)
 function shrimpDied(shrimp) {
   if (shrimp.extra) return;
-  respawnTimers.push({ time: RESPAWN_DELAY, kind: shrimp.kind });
+  respawnTimers.push({ time: Math.round(difficulty("respawnWait")), kind: shrimp.kind });
 }
 
 function updateRespawns() {

@@ -14,6 +14,7 @@ let titleChoice = 0; // which animal card is highlighted (a number into ANIMAL_O
 // "play again" skips the title screen.)
 becomeAnimal(rememberedAnimal()); // core/save.js
 titleChoice = ANIMAL_ORDER.indexOf(player.animal);
+if (gameState === "playing") showStageBanner(); // "play again" skipped this screen: show "STAGE 1"
 
 // Called every frame while on the title screen (from core/update.js).
 function updateTitle() {
@@ -130,8 +131,8 @@ function drawAnimalCard(id, rect, selected) {
     ctx.fillText("LOCKED", cx, y + 122);
     ctx.fillStyle = "#f7dc6f";
     ctx.font = "15px sans-serif";
-    ctx.fillText("Reach stage " + a.unlockStage, cx, y + 150);
-    ctx.fillText("to unlock the " + a.name, cx, y + 170);
+    ctx.fillText("Free it from the Prawn", cx, y + 150);
+    ctx.fillText("King's cage on stage " + a.cageStage, cx, y + 170);
     return;
   }
 

@@ -6,8 +6,8 @@
 // =====================================================================
 
 const MANTIS_SIGHT = 6 * TILE;   // how far it can see you (pixels)
-const MANTIS_WINDUP = 35;        // frames of wind-up before charging (your warning!)
-const MANTIS_CHARGE_SPEED = 7;   // pixels per frame while charging
+// (How long it winds up before charging, and how fast it charges, depend
+// on how hard the stage is: core/difficulty.js.)
 const MANTIS_CHARGE_TIME = 45;   // the longest a charge lasts (frames)
 const MANTIS_DAZE = 100;         // frames it's dazed after crashing into a wall
 const MANTIS_REST = 90;          // frames before it can charge again
@@ -71,8 +71,8 @@ function updateMantis(m, target) {
   const dir = directionTo(m, target);
   if (dir.distance < MANTIS_SIGHT && canSee(m, target) && !hiddenInKelp(target)) { // world/ground.js
     m.charge = "windup";
-    m.chargeTimer = MANTIS_WINDUP;
-    aimCharge(m, target, MANTIS_CHARGE_SPEED);
+    m.chargeTimer = Math.round(difficulty("mantisWarning")); // core/difficulty.js
+    aimCharge(m, target, difficulty("mantisSpeed"));
     beep("charge");
     return true;
   }

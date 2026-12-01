@@ -7,10 +7,10 @@
 
 function drawTutorial() {
   darkenScreen(0.94); // ui/screens.js
-  const page = TUTORIAL_PAGES[tutorialPage];
+  const page = tutorialPages[tutorialPage];
   const textOf = value => (typeof value === "function" ? value() : value);
 
-  centerText("HOW TO PLAY", 40, 16, "#aee6ff", true);
+  centerText(inLesson ? "NEW!  (the game is paused)" : "HOW TO PLAY", 40, 16, inLesson ? "#ffd700" : "#aee6ff", true);
   centerText(page.title, 78, 30, "#ffd700", true);
 
   // The items: a picture on the left, a name and some text on the right.
@@ -32,7 +32,7 @@ function drawTutorial() {
   }
 
   // Page dots: which page you're on
-  const count = TUTORIAL_PAGES.length;
+  const count = tutorialPages.length;
   for (let i = 0; i < count; i++) {
     ctx.fillStyle = i === tutorialPage ? "#ffd700" : "#555555";
     drawEllipse(view.width / 2 + (i - (count - 1) / 2) * 16, view.height - 78, 4, 4);
@@ -42,8 +42,8 @@ function drawTutorial() {
   const buttons = tutorialButtonRects();
   const last = tutorialPage === count - 1;
   if (tutorialPage > 0) drawMenuButton(buttons.prev, "< PREV", false);
-  drawMenuButton(buttons.close, "CLOSE", false);
-  drawMenuButton(buttons.next, last ? "DONE" : "NEXT >", true);
+  drawMenuButton(buttons.close, inLesson ? "SKIP" : "CLOSE", false);
+  drawMenuButton(buttons.next, last ? (inLesson ? "GOT IT!" : "DONE") : "NEXT >", true);
   if (!isTouch) {
     ctx.fillStyle = "#888888";
     ctx.font = "13px sans-serif";
@@ -193,6 +193,26 @@ function drawGroundIcon(type) {
       ctx.stroke();
     }
   }
+}
+
+// A little cage with a padlock.
+function drawCageIcon() {
+  ctx.strokeStyle = "#8d6e63";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(-14, -14, 28, 28);
+  ctx.fillStyle = "#a1887f";
+  for (let i = 1; i < 5; i++) ctx.fillRect(-14 + i * 5.6 - 1, -14, 2, 28);
+  ctx.fillStyle = "#ffd700";
+  ctx.fillRect(-4, 2, 8, 7);
+}
+
+// Three bars getting taller: easy, medium, hard.
+function drawDifficultyIcon() {
+  const colors = ["#2ecc71", "#f1c40f", "#e74c3c"];
+  colors.forEach((color, i) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(-15 + i * 11, 10 - (i + 1) * 8, 8, (i + 1) * 8);
+  });
 }
 
 // Black, with a little circle of light.

@@ -10,7 +10,7 @@ const DIVE_TIME = 16;    // frames the slide lasts (16 x 8 = 128 pixels = 4 tile
 
 defineAnimal("penguin", {
   name: "Penguin",
-  unlockStage: 1,
+  cageStage: null,      // you start with the penguin
   maxHp: 5,
   speed: 3,
   skillName: "Belly Dive",

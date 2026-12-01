@@ -22,7 +22,7 @@ function huntOtherShrimp(shrimp) {
       damageBoss(1);
     }
   } else {
-    chase(shrimp, player, ENEMY_SPEED, 48);
+    chase(shrimp, player, shrimpSpeed(), 48);
   }
 }
 

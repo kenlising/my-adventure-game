@@ -13,7 +13,8 @@ const ANIMAL_ORDER = [];  // their ids, in the order they unlock (for the title 
 
 // Add an animal. The settings:
 //   name          "Seal"
-//   unlockStage   reach this stage (in any game) to unlock it
+//   cageStage     the boss stage where it waits in a cage for you to free
+//                 it (boss/cage.js). null = you have it from the start.
 //   maxHp, speed  health, and walking speed (pixels per frame)
 //   skillName     "Bounce" (the title screen and HUD)
 //   skillButton   a short label for the skill button on phones, like "DIVE"
@@ -33,7 +34,7 @@ const ANIMAL_ORDER = [];  // their ids, in the order they unlock (for the title 
 function defineAnimal(id, settings) {
   ANIMALS[id] = { id, waddle: 0.15, mouth: [13, -6], contactHits: false, breaksWalls: false, ...settings };
   ANIMAL_ORDER.push(id);
-  ANIMAL_ORDER.sort((a, b) => ANIMALS[a].unlockStage - ANIMALS[b].unlockStage);
+  ANIMAL_ORDER.sort((a, b) => (ANIMALS[a].cageStage || 0) - (ANIMALS[b].cageStage || 0));
 }
 
 // The animal you're playing as right now.
@@ -41,18 +42,11 @@ function animal() {
   return ANIMALS[player.animal];
 }
 
-// Can you pick this animal yet? (The first one is always unlocked.)
+// Can you pick this animal yet? Yes if you start with it, or once you've
+// freed it from its cage (core/save.js remembers which you've freed).
 // (ANIMAL_ORDER.includes: only real animals, never a strange name from saved data.)
 function isUnlocked(id) {
-  return ANIMAL_ORDER.includes(id) && ANIMALS[id].unlockStage <= Math.max(1, bestStage); // core/save.js
-}
-
-// Which animals get unlocked by going from best stage "before" to "after"?
-function animalsUnlockedBetween(before, after) {
-  return ANIMAL_ORDER.filter(id => {
-    const at = ANIMALS[id].unlockStage;
-    return at > Math.max(1, before) && at <= after;
-  });
+  return ANIMAL_ORDER.includes(id) && (!ANIMALS[id].cageStage || freedAnimals.includes(id));
 }
 
 // Become this animal, fresh: its own health, speed and skill. (A new game.)
