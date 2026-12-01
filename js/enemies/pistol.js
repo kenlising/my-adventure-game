@@ -46,7 +46,7 @@ function updatePistol(p, target, friendly) {
   // Ready, and can see the target? Start aiming (the claw glows: your warning).
   if (p.shootRest === 0) {
     const dir = directionTo(p, target);
-    if (dir.distance < PISTOL_RANGE && canSee(p, target)) {
+    if (dir.distance < PISTOL_RANGE && canSee(p, target) && !hiddenInKelp(target)) { // world/ground.js
       p.shoot = "aim";
       p.shootTimer = PISTOL_WINDUP;
       return true;

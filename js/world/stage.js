@@ -66,8 +66,8 @@ function goToNextStage() {
     }
     const urchins = map.flat().filter(tile => tile === "U").length; // world/urchins.js
     if (urchins > 0) special.push(urchins + " sea urchins");
-    message = "Stage " + stage + "! " + enemies.length + " shrimp lurk here" +
-      (special.length > 0 ? " (" + special.join(", ") + ")" : "") + "... find the key!";
+    message = "Stage " + stage + ": " + theme.name + "! " + (theme.intro ? theme.intro + " " : "") + // world/themes.js
+      enemies.length + " shrimp lurk here" + (special.length > 0 ? " (" + special.join(", ") + ")" : "") + "...";
   }
 }
 
@@ -87,12 +87,15 @@ function drawStageBanner() {
   if (stageBannerTime <= 0 || gameState !== "playing") return;
   ctx.globalAlpha = Math.min(1, stageBannerTime / 30);
   ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
-  ctx.fillRect(0, view.height / 2 - 45, view.width, 80);
+  ctx.fillRect(0, view.height / 2 - 45, view.width, 100);
   const bossStage = isBossStage(stage);
   ctx.fillStyle = bossStage ? "#ff5555" : "#ffd700";
   ctx.font = "bold 48px sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("STAGE " + stage + (bossStage ? ": BOSS!" : ""), view.width / 2, view.height / 2 + 12);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "22px sans-serif";
+  ctx.fillText(theme.name, view.width / 2, view.height / 2 + 44); // world/themes.js
   ctx.globalAlpha = 1;
 }
 

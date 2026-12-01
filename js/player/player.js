@@ -50,6 +50,10 @@ const player = {
   diveTime: 0,      // frames of sliding left (0 = not diving)
   diveCooldown: 0,  // frames until the dive is ready again (0 = ready)
   diveHitBoss: false, // so one dive only hits the boss once (boss/boss.js)
+
+  // Sliding on ice (world/ground.js): how fast we're sliding, in pixels per frame
+  slideX: 0,
+  slideY: 0,
 };
 
 // Called every frame from core/update.js: timers, the belly dive, and walking.
@@ -58,8 +62,12 @@ function updatePlayer() {
   tick(player, "diveCooldown");
   if (justPressed("shift")) startDive();
 
-  const move = player.diveTime > 0 ? diveStep() : walkingKeys();
+  // Walking (sliding on ice: world/ground.js), or mid-dive.
+  const move = player.diveTime > 0 ? diveStep() : slideOnIce(walkingKeys());
+  const before = { x: player.x, y: player.y };
   moveWithWalls(player, move.dx, move.dy); // shared/motion.js: slides along walls
+  if (player.x === before.x) player.slideX = 0; // bumped into a wall: stop sliding that way
+  if (player.y === before.y) player.slideY = 0;
 
   if (move.dx !== 0 || move.dy !== 0) {
     // Remember which way we're going (weapons fire that way), and waddle.

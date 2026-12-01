@@ -14,6 +14,8 @@ const HINTS = [
     text: "Teal MANTIS shrimp charge when they see you! Step sideways or DIVE through." },
   { id: "urchin", when: () => urchinOnScreen(),
     text: "Purple SEA URCHINS are spiky! Lure a charging mantis shrimp into one." },
+  { id: "kelp", when: () => hiddenInKelp(player),
+    text: "You're hiding in the kelp! Mantis and pistol shrimp can't see you here." },
   { id: "pistol", when: () => shrimpVisible({ kind: "pistol", state: "normal" }),
     text: "Blue PISTOL shrimp shoot bubbles! When its claw glows, step aside." },
   { id: "hermit", when: () => shrimpVisible({ kind: "hermit", state: "normal" }),

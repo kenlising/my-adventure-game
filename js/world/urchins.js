@@ -89,16 +89,7 @@ function spikeShrimp(shrimp) {
 
 // Is there an urchin on screen? (For the hint in ui/hints.js.)
 function urchinOnScreen() {
-  const firstCol = Math.max(0, Math.floor(camera.x / TILE));
-  const lastCol = Math.min(map[0].length - 1, Math.floor((camera.x + camera.w) / TILE));
-  const firstRow = Math.max(0, Math.floor(camera.y / TILE));
-  const lastRow = Math.min(map.length - 1, Math.floor((camera.y + camera.h) / TILE));
-  for (let row = firstRow; row <= lastRow; row++) {
-    for (let col = firstCol; col <= lastCol; col++) {
-      if (map[row][col] === "U" && isExplored(col, row)) return true; // world/fog.js
-    }
-  }
-  return false;
+  return anyVisibleTile((col, row) => map[row][col] === "U" && isExplored(col, row)); // core/camera.js, world/fog.js
 }
 
 

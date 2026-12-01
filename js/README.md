@@ -7,7 +7,7 @@ Each file starts with a comment saying what it does.
 |------------|--------------|
 | `core/`    | The basics: settings and game state (`config.js`), the camera, what happens each frame (`update.js`, `draw.js`), and the game loop (`main.js`). |
 | `shared/`  | Small tools that every part of the game uses: math, sound, effects, shapes, the grid, collision, movement, flying things. |
-| `world/`   | The map and everything in it: building the map, fog, sea urchins, pickups (ice, chili, butter), the treasure chest, and the stairs to the next stage. |
+| `world/`   | The map and everything in it: building the map, stage themes and their special ground (ice, kelp, lava), fog, sea urchins, pickups (ice, chili, butter), the treasure chest, and the stairs to the next stage. |
 | `player/`  | The penguin: moving, diving, getting hurt, its weapons, and how it's drawn. |
 | `input/`   | Controls: the keyboard and the touch screen. |
 | `enemies/` | Shrimp: each kind (mantis, pistol, hermit) has its own file. `kinds.js` lists them all. |
@@ -25,6 +25,8 @@ Files that only draw something end in `-draw.js` (like `penguin-draw.js`).
 | Add a new pickup                    | `world/pickups.js` (the `ITEM_TYPES` table) |
 | Add a new kind of shrimp            | a new file in `enemies/` that calls `defineKind()` (copy `pistol.js`) |
 | Change how big the maps are         | `world/map.js` (the numbers at the top) |
+| Change a stage theme's colors       | `world/themes.js` (the `THEMES` table) |
+| Change how ice, kelp or lava work   | `world/ground.js` |
 | Add a tip                           | `ui/hints.js` (the `HINTS` list) |
 | Change a sound                      | `shared/sound.js` |
 

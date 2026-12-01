@@ -27,6 +27,7 @@ function draw() {
   drawBoss();     // boss/boss-draw.js
   drawBubbles();  // boss/bubbles.js
   drawPlayer();   // player/penguin-draw.js
+  drawKelpFronds(); // world/ground.js (on top, so things in the kelp look hidden)
   drawWeapons();  // player/weapons.js (on top, so flames cover the shrimp)
   drawEffects();  // shared/effects.js (particles and floating numbers on top of everything)
   ctx.restore();

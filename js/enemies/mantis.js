@@ -69,7 +69,7 @@ function updateMantis(m, target) {
 
   // Can we see the target? Then wind up (aimed at where it is RIGHT NOW).
   const dir = directionTo(m, target);
-  if (dir.distance < MANTIS_SIGHT && canSee(m, target)) {
+  if (dir.distance < MANTIS_SIGHT && canSee(m, target) && !hiddenInKelp(target)) { // world/ground.js
     m.charge = "windup";
     m.chargeTimer = MANTIS_WINDUP;
     aimCharge(m, target, MANTIS_CHARGE_SPEED);

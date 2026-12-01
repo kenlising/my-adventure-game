@@ -269,6 +269,7 @@ const map = [];
 // when you take the stairs.) We empty the same map list and refill it,
 // so every file that uses "map" sees the new level.
 function buildMap() {
+  theme = themeFor(stage); // world/themes.js
   let rows;
   if (isBossStage(stage)) {
     MAP_COLS = ARENA_COLS;
@@ -282,6 +283,7 @@ function buildMap() {
   }
   map.length = 0;
   for (const row of rows) map.push(row.split(""));
+  buildGround(); // world/ground.js: ice, kelp or lava patches
 }
 
 buildMap(); // build stage 1!

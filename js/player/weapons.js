@@ -62,7 +62,7 @@ function switchWeapon() {
 
 // Called from core/update.js when the penguin eats a chili.
 function eatChili() {
-  player.spicyTime = player.chiliDuration;
+  player.spicyTime = player.chiliDuration * theme.chiliTimes; // longer in the Volcano (world/themes.js)
   player.weapon = "fire";
   playSound("eat", 0.7);
 }

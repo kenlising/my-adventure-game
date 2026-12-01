@@ -31,7 +31,8 @@
        ORDER MATTERS: a file can only use things from files above it while
        it's loading. The rules:
          - core/config.js first, core/main.js (starts the game) last
-         - world/urchins.js before world/map.js (map.js builds stage 1)
+         - world/themes.js, ground.js and urchins.js before world/map.js
+           (map.js builds stage 1)
          - world/map.js before anything that reads the map as it loads
            (fog, player, shrimp)
          - enemies/kinds.js before the other enemies/ files -->
@@ -50,6 +51,8 @@
   <script src="js/shared/projectiles.js"></script>
 
   <!-- world: the map and everything in it -->
+  <script src="js/world/themes.js"></script>
+  <script src="js/world/ground.js"></script>
   <script src="js/world/urchins.js"></script>
   <script src="js/world/map.js"></script>
   <script src="js/world/map-draw.js"></script>

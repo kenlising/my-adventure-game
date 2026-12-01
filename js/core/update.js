@@ -21,6 +21,7 @@ function update() {
   updateStage();    // world/stage.js (the "STAGE 2" title countdown)
   updatePlayer();   // player/player.js
   updateUrchins();  // world/urchins.js: did we bump into a spiky urchin?
+  updateGround();   // world/ground.js: are we standing in lava?
   updateWeapons();  // player/weapons.js
   updatePickups();  // world/pickups.js
   updateEnemies();  // enemies/shrimp.js
