@@ -19,6 +19,7 @@ const GAME_HEIGHT = 576;         // game pixels tall, on every screen
 const MIN_GAME_WIDTH = 800;      // narrower screens get black bars instead
 const MIN_TILE_ON_SCREEN = 28;   // small screens zoom in until a tile is at least this many screen pixels
 const MAX_ZOOM = 1.6;
+const EXTRA_ZOOM = 1.2;          // then 20% closer still, so you get a good look at the player
 const MAX_CANVAS_PIXELS = 4000000; // don't make huge monitors draw more than this (it'd get slow)
 const PAGE_EDGE = 12;            // computers: the page margin (8) + the canvas border (4), see index.html
 
@@ -45,8 +46,10 @@ function fitScreen() {
   canvas.height = Math.round(view.height * view.pixelScale);
 
   // Small screens: zoom the world in, so the penguin and shrimp aren't
-  // tiny. (Menus, buttons and text don't zoom.)
-  camera.zoom = clamp(MIN_TILE_ON_SCREEN / (TILE * scale), 1, MAX_ZOOM);
+  // tiny. Then every screen zooms in a bit more (EXTRA_ZOOM). The camera
+  // keeps the player in the middle (core/camera.js). (Menus, buttons and
+  // text don't zoom.)
+  camera.zoom = clamp(MIN_TILE_ON_SCREEN / (TILE * scale), 1, MAX_ZOOM) * EXTRA_ZOOM;
 }
 
 // How much room the game can use, in page pixels.

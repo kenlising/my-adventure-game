@@ -10,14 +10,14 @@ function drawTouchControls() {
   if (gameState === "playing") {
     // Joystick: where your thumb is, or a faint hint where to put it.
     const active = joystick.touchId !== null;
-    const baseX = active ? joystick.baseX : 110;
-    const baseY = active ? joystick.baseY : view.height - 110;
+    const baseX = active ? joystick.baseX : 130;
+    const baseY = active ? joystick.baseY : view.height - 130;
     ctx.fillStyle = active ? "rgba(255, 255, 255, 0.15)" : "rgba(255, 255, 255, 0.07)";
     ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
     ctx.lineWidth = 2;
     outlinedEllipse(baseX, baseY, JOYSTICK_RADIUS, JOYSTICK_RADIUS);
     ctx.fillStyle = active ? "rgba(255, 255, 255, 0.5)" : "rgba(255, 255, 255, 0.2)";
-    drawEllipse(active ? joystick.knobX : baseX, active ? joystick.knobY : baseY, 24, 24);
+    drawEllipse(active ? joystick.knobX : baseX, active ? joystick.knobY : baseY, JOYSTICK_KNOB, JOYSTICK_KNOB);
   }
 
   for (const button of TOUCH_BUTTONS) {
@@ -52,21 +52,24 @@ function drawTouchButton(button) {
     ctx.stroke();
   }
 
-  // The USE button shows what weapon you'll use.
-  if (button.key === " " && player.weapon === "ice") {
-    drawIcePickup(c.x + 1, c.y - 4);    // world/pickups.js
-  } else if (button.key === " " && player.weapon === "fire") {
-    drawChiliPickup(c.x, c.y - 6);      // world/pickups.js
+  // The USE button shows what weapon you'll use (drawn a bit bigger).
+  if (button.key === " " && player.weapon !== "none") {
+    ctx.save();
+    ctx.translate(c.x, c.y - 8);
+    ctx.scale(1.5, 1.5);
+    if (player.weapon === "ice") drawIcePickup(1, 2);   // world/pickups.js
+    else drawChiliPickup(0, 0);                         // world/pickups.js
+    ctx.restore();
   }
 
-  // Label
+  // Label (bigger buttons get bigger letters)
   ctx.fillStyle = ready ? "#ffffff" : "rgba(255, 255, 255, 0.4)";
-  ctx.font = "bold " + (button.r > 30 ? 15 : 12) + "px sans-serif";
+  ctx.font = "bold " + (button.r >= 60 ? 19 : button.r >= 45 ? 16 : 14) + "px sans-serif";
   ctx.textAlign = "center";
   let label = button.label;
   if (button.key === "m") label = muted ? "OFF" : "SND";
   if (button.key === "shift") label = animal().skillButton; // player/animals.js
-  const labelY = button.key === " " && player.weapon !== "none" ? c.y + 26 : c.y + 5;
+  const labelY = button.key === " " && player.weapon !== "none" ? c.y + 36 : c.y + 6;
   ctx.fillText(label, c.x, labelY);
 }
 

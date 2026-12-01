@@ -18,17 +18,18 @@
 let isTouch = typeof window !== "undefined" && !!window.matchMedia &&
               window.matchMedia("(pointer: coarse)").matches;
 
-const JOYSTICK_RADIUS = 55;   // how far the knob can move from the center (pixels)
+const JOYSTICK_RADIUS = 70;   // how far the knob can move from the center (pixels)
+const JOYSTICK_KNOB = 30;     // the size of the knob (pixels)
 const JOYSTICK_DEADZONE = 0.35; // ignore tiny thumb wiggles (0 to 1)
 
-// The on-screen buttons. pos() works out where each one goes, so they
-// stay in the corners whatever the screen size.
+// The on-screen buttons (r = how big). pos() works out where each one
+// goes, so they stay in the corners whatever the screen size.
 const TOUCH_BUTTONS = [
-  { key: " ",     label: "USE",  r: 50, pos: () => ({ x: view.width - 85,  y: view.height - 100 }) },
-  { key: "shift", label: "SKILL", r: 38, pos: () => ({ x: view.width - 205, y: view.height - 60 }) },
-  { key: "q",     label: "SWAP", r: 28, pos: () => ({ x: view.width - 190, y: view.height - 165 }) },
-  { key: "p",     label: "II",   r: 22, pos: () => ({ x: view.width / 2 - 32, y: 30 }) },
-  { key: "m",     label: "",     r: 22, pos: () => ({ x: view.width / 2 + 32, y: 30 }) },
+  { key: " ",     label: "USE",   r: 65, pos: () => ({ x: view.width - 100, y: view.height - 110 }) },
+  { key: "shift", label: "SKILL", r: 50, pos: () => ({ x: view.width - 250, y: view.height - 70 }) },
+  { key: "q",     label: "SWAP",  r: 36, pos: () => ({ x: view.width - 225, y: view.height - 200 }) },
+  { key: "p",     label: "II",    r: 30, pos: () => ({ x: view.width / 2 - 42, y: 40 }) },
+  { key: "m",     label: "",      r: 30, pos: () => ({ x: view.width / 2 + 42, y: 40 }) },
 ];
 
 // The joystick: which finger is on it, where it started, and where the knob is.

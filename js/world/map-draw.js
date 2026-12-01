@@ -20,6 +20,9 @@ function touchesFloor(col, row) {
 // Draw the tiles of the map that are on screen. (No point drawing the
 // ones the camera can't see!)
 function drawMap() {
+  // Solid rock everywhere first, so past the map's edge looks like more cave.
+  ctx.fillStyle = theme.rock;
+  ctx.fillRect(camera.x, camera.y, camera.w, camera.h);
   anyVisibleTile((col, row) => { // core/camera.js
     drawTile(col, row);
     return false; // keep going through every tile

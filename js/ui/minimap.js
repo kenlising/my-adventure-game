@@ -58,13 +58,14 @@ function drawMinimap() {
   // The penguin: a blinking white dot, a bit bigger
   if (frameCount % 30 < 20) dot(player, "#ffffff", 5);
 
-  // A box showing what part of the map is on screen
+  // A box showing what part of the map is on screen (only the part that's
+  // on the map: the camera can look past its edge).
+  const boxLeft = Math.max(0, camera.x / TILE);
+  const boxTop = Math.max(0, camera.y / TILE);
+  const boxRight = Math.min(map[0].length, (camera.x + camera.w) / TILE);
+  const boxBottom = Math.min(map.length, (camera.y + camera.h) / TILE);
   ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
   ctx.lineWidth = 1;
-  ctx.strokeRect(
-    left + (camera.x / TILE) * MINI + 0.5,
-    top + (camera.y / TILE) * MINI + 0.5,
-    (camera.w / TILE) * MINI,
-    (camera.h / TILE) * MINI
-  );
+  ctx.strokeRect(left + boxLeft * MINI + 0.5, top + boxTop * MINI + 0.5,
+                 (boxRight - boxLeft) * MINI, (boxBottom - boxTop) * MINI);
 }

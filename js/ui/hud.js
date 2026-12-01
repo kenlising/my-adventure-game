@@ -16,8 +16,8 @@ function drawHUD() {
     const lineHeight = size + 4;
     ctx.font = size + "px sans-serif";
     ctx.textAlign = "center";
-    const left = isTouch ? 180 : 0;
-    const right = isTouch ? view.width - 260 : view.width;
+    const left = isTouch ? 210 : 0;
+    const right = isTouch ? view.width - 310 : view.width;
     const lines = wrapText(message, right - left - 20);
     const height = lines.length * lineHeight + 14;
     ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
