@@ -23,6 +23,7 @@ function startNewGame(animalId) {
   rememberAnimal(animalId); // core/save.js: "play again" keeps it
   gameState = "playing";
   showStageBanner();       // world/stage.js
+  startStageLessons();     // ui/lessons.js
   beep("select");
 }
 

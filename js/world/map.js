@@ -49,7 +49,9 @@ const ROOM_MIN_SIZE = 4;      // smallest room (tiles)
 const ROOM_MAX_SIZE = 10;     // biggest room (tiles)
 const EXTRA_CORRIDORS = 5;    // extra connections, so there are loops to run around
 const MAX_SHRIMP = 30;        // never more shrimp than this (how many: core/difficulty.js)
-const SHRIMP_SAFE_DISTANCE = 10; // no shrimp within this many steps of the start
+const SHRIMP_SAFE_DISTANCE = 10; // no shrimp within this many steps of the start...
+const SHRIMP_SAFE_RADIUS = 8;    // ...or this many tiles in a straight line (farther than
+                                 // a mantis can see or a pistol shrimp can shoot)
 
 // BOSS STAGES: every few stages, a boss arena instead of a normal map.
 const BOSS_EVERY = 5;         // stages 5, 10, 15... are boss stages
@@ -118,8 +120,8 @@ function tryToGenerateMap(shrimpCount, urchinCount, roomPlan) {
   if (!reach) return null;
   const specialRooms = addSpecialRooms(grid, rooms, reach, roomPlan); // 7. world/rooms.js
   placeUrchins(grid, reach, urchinCount);                // 8. sea urchins (world/urchins.js)
-  placeShrimp(grid, reach, shrimpCount);                 // 9. shrimp
-  return { rows: grid.map(row => row.join("")), specialRooms }; // each row as a string, like a hand-drawn map
+  placeShrimp(grid, reach, shrimpCount, rooms[0]);       // 9. shrimp (rooms[0] is where you start)
+  return { rows: grid.map(row => row.join("")), specialRooms, startRoom: rooms[0] }; // each row as a string, like a hand-drawn map
 }
 
 // 2. Rooms of random sizes in random places, with at least 2 tiles of
@@ -207,12 +209,18 @@ function placeStartKeyAndTreasure(grid, rooms, vault) {
   return reach;
 }
 
-// 9. Shrimp on random floor tiles far enough from the start, and not right
-// next to each other. Each patrols whichever way (H or V) has the most
+// 9. Shrimp on random floor tiles far enough from the start (and never in
+// the start room), and not right next to each other. Each patrols whichever way (H or V) has the most
 // open space, so none start out stuck.
-function placeShrimp(grid, reach, shrimpCount) {
+function placeShrimp(grid, reach, shrimpCount, startRoom) {
+  // Never in (or right at the door of) the room you start in, and never
+  // close enough to see or shoot you there in a straight line (say,
+  // through the doorway), so nothing attacks you while you get your bearings.
+  const nearStart = (col, row) =>
+    (col >= startRoom.x - 1 && col <= startRoom.x + startRoom.w && row >= startRoom.y - 1 && row <= startRoom.y + startRoom.h) ||
+    Math.hypot(col - startRoom.cx, row - startRoom.cy) < SHRIMP_SAFE_RADIUS;
   const spots = [...reach.values()].filter(spot =>
-    spot.steps >= SHRIMP_SAFE_DISTANCE && grid[spot.row][spot.col] === "."
+    spot.steps >= SHRIMP_SAFE_DISTANCE && grid[spot.row][spot.col] === "." && !nearStart(spot.col, spot.row)
   );
   shuffle(spots);
   const placed = [];
@@ -268,6 +276,7 @@ function allWall(grid, x, y, w, h) {
 
 // The map grid everyone uses. map[row][col] is one tile's character.
 const map = [];
+let startRoom = null; // the room you start in: { x, y, w, h } (null in the boss arena)
 
 // Build a fresh map for the current stage. (Called again by world/stage.js
 // when you take the stairs.) We empty the same map list and refill it,
@@ -279,6 +288,7 @@ function buildMap() {
     MAP_COLS = ARENA_COLS;
     MAP_ROWS = ARENA_ROWS;
     rows = generateBossArena();
+    startRoom = null;
     setUpSpecialRooms(null); // world/rooms.js: none in the arena
   } else {
     const size = mapSizeFor(stage);
@@ -286,6 +296,7 @@ function buildMap() {
     MAP_ROWS = size.rows;
     const result = generateMap(shrimpCountFor(stage), urchinCountFor(stage), specialRoomPlan(stage));
     rows = result.rows;
+    startRoom = result.startRoom;
     setUpSpecialRooms(result.specialRooms); // world/rooms.js
   }
   map.length = 0;

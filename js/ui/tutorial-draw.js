@@ -10,7 +10,7 @@ function drawTutorial() {
   const page = tutorialPages[tutorialPage];
   const textOf = value => (typeof value === "function" ? value() : value);
 
-  centerText(inLesson ? "NEW!  (the game is paused)" : "HOW TO PLAY", 40, 16, inLesson ? "#ffd700" : "#aee6ff", true);
+  centerText(inLesson ? "NEW ON THIS STAGE  (the game waits for you)" : "HOW TO PLAY", 40, 16, inLesson ? "#ffd700" : "#aee6ff", true);
   centerText(page.title, 78, 30, "#ffd700", true);
 
   // The items: a picture on the left, a name and some text on the right.

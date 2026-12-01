@@ -98,12 +98,16 @@ function handleTouchStart(e) {
       continue;
     }
     if (gameState === "choosing") {
-      chestCardRects().forEach((card, i) => { // world/chest.js
-        if (pointInRect(p, { ...card, y: card.y - 10, h: card.h + 10 })) {
-          chestSelected = i;
-          tapKey("enter");
-        }
-      });
+      if (chest.phase === "pick") {
+        chestCardRects().forEach((card, i) => { // world/chest-draw.js
+          if (pointInRect(p, { ...card, y: card.y - 10, h: card.h + 10 })) {
+            chest.selected = i;
+            tapKey("enter");
+          }
+        });
+      } else if (chest.phase === "won") {
+        tapKey("enter"); // the wheel stopped: tap anywhere to carry on
+      }
       continue;
     }
     if (gameState === "paused") {

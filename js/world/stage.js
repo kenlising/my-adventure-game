@@ -62,6 +62,7 @@ function startStage(stageNumber) {
   saveCheckpoint(); // core/save.js: you can continue from here later
 
   showStageBanner();
+  startStageLessons(); // ui/lessons.js: explain what's new on this stage
   if (isBossStage(stage)) {
     spawnBoss(); // boss/boss.js
     message = "BOSS STAGE! The Prawn King appears! Watch for his warnings..." +
