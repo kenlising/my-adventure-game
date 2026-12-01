@@ -7,12 +7,12 @@
 //    game pixels   - what the game code draws in. The game screen is
 //                    always 576 tall (so menus always fit); its width
 //                    follows the screen's shape (wider screens see more).
-//                    Its size is in "view" (config.js).
+//                    Its size is in "view" (core/config.js).
 //    screen pixels - the real dots on the screen. The canvas has as many
 //                    as the screen shows, so it's sharp, not blurry.
-//  draw.js turns game pixels into screen pixels (view.pixelScale).
+//  core/draw.js turns game pixels into screen pixels (view.pixelScale).
 //
-//  Needs config.js, shared/math.js and touch.js to be loaded first.
+//  Needs core/config.js, shared/math.js and input/touch.js to be loaded first.
 // =====================================================================
 
 const GAME_HEIGHT = 576;         // game pixels tall, on every screen

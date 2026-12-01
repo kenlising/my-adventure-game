@@ -1,15 +1,8 @@
 // =====================================================================
-//  STAGE: the treasure chest, the staircase, and going to the next stage
-//    - Open the chest (T): the game pauses and you pick 1 of 3 upgrades.
-//      Then a staircase (S) appears in the vault.
-//    - Walk onto the stairs: a brand-new map, with more shrimp!
-//  You keep your health, upgrades and ice cubes between stages.
-//  Needs map.js, player.js, the enemies/ files, weapons.js and pickups.js.
+//  TREASURE CHEST: open it (tile "T") and the game pauses so you can pick
+//  1 of 3 upgrades. Then the stairs appear (see world/stage.js).
+//  Needs player/player.js, player/weapons.js and shared/sound.js to be loaded first.
 // =====================================================================
-
-const STAGE_BANNER_TIME = 150; // frames the big "STAGE 2" title shows (2.5 seconds)
-let stageBannerTime = STAGE_BANNER_TIME; // show "STAGE 1" when the game starts, too
-
 
 // ---------------------------------------------------------------------
 // UPGRADES: the treasure chest offers 3 of these at random.
@@ -68,7 +61,7 @@ let chestSelected = 0;   // which card is highlighted (0, 1 or 2)
 let chestSpot = null;    // where the chest is, so we know where to put the stairs
 
 
-// Called from update.js when the penguin steps on the chest.
+// Called from core/update.js when the penguin steps on the chest.
 function openChest(col, row) {
   map[row][col] = "O"; // the chest is open now
   chestSpot = { col: col, row: row };
@@ -85,10 +78,10 @@ function openChest(col, row) {
   chestSelected = 0;
 
   setFireSound(false);
-  gameState = "choosing"; // update.js pauses the game while you choose
+  gameState = "choosing"; // core/update.js pauses the game while you choose
 }
 
-// Called every frame while choosing (from update.js).
+// Called every frame while choosing (from core/update.js).
 // LEFT/RIGHT or A/D to move, ENTER or SPACE to pick. Or press 1, 2 or 3.
 function updateChestChoice() {
   if (justPressed("arrowleft") || justPressed("a")) {
@@ -118,91 +111,10 @@ function pickUpgrade() {
   message = upgrade.name + "! A staircase appeared. Take it to the next stage!";
 }
 
-// Put the stairs on a free floor tile right next to the chest.
-function placeStairs() {
-  const { col, row } = chestSpot;
-  const options = [];
-  for (let dr = -1; dr <= 1; dr++) {
-    for (let dc = -1; dc <= 1; dc++) {
-      if (map[row + dr] && map[row + dr][col + dc] === ".") options.push([row + dr, col + dc]);
-    }
-  }
-  if (options.length > 0) {
-    const [r, c] = randomItem(options);
-    map[r][c] = "S";
-  } else {
-    map[row][col] = "S"; // no room? the stairs replace the chest
-  }
-}
-
-
-// Called from update.js when the penguin steps on the stairs.
-function goToNextStage() {
-  addScore(500);
-  stage += 1;
-  beep("stairs");
-
-  buildMap();            // map.js: brand-new level (a little bigger each stage)
-  placePlayerAtStart();  // player.js
-  spawnShrimpFromMap();  // enemies/shrimp.js: more shrimp this time!
-  resetPickups();        // pickups.js
-  iceShots.length = 0;   // weapons.js: clear anything still flying
-  flames.length = 0;
-  clearEffects();        // shared/effects.js
-  resetFog();            // fog.js: a new map to explore
-
-  // Keep health, upgrades and ice cubes, but start the stage fresh otherwise.
-  player.hasKey = false;
-  player.butterTime = 0;
-  player.spicyTime = 0;
-  player.diveTime = 0;
-  player.invincibleTime = 0;
-  setFireSound(false);
-  switchWeapon(); // pick a weapon we still have (or none)
-
-  stageBannerTime = STAGE_BANNER_TIME;
-  if (isBossStage(stage)) {
-    spawnBoss(); // boss/boss.js
-    message = "BOSS STAGE! The Prawn King appears! Watch for his warnings...";
-  } else {
-    clearBoss();
-    // List the special kinds on this stage, like "(2 mantis, 1 pistol)".
-    const special = [];
-    for (const kind of specialKinds()) { // enemies/kinds.js
-      const n = enemies.filter(s => s.kind === kind.name).length;
-      if (n > 0) special.push(n + " " + kind.name);
-    }
-    const urchins = map.flat().filter(tile => tile === "U").length; // urchins.js
-    if (urchins > 0) special.push(urchins + " sea urchins");
-    message = "Stage " + stage + "! " + enemies.length + " shrimp lurk here" +
-      (special.length > 0 ? " (" + special.join(", ") + ")" : "") + "... find the key!";
-  }
-}
-
-
-// Called every frame from update.js.
-function updateStage() {
-  if (stageBannerTime > 0) stageBannerTime -= 1;
-}
-
 
 // ---------------------------------------------------------------------
 // DRAW
 // ---------------------------------------------------------------------
-
-// The big "STAGE 2" title across the middle of the screen. Fades out at the end.
-function drawStageBanner() {
-  if (stageBannerTime <= 0 || gameState !== "playing") return;
-  ctx.globalAlpha = Math.min(1, stageBannerTime / 30);
-  ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
-  ctx.fillRect(0, view.height / 2 - 45, view.width, 80);
-  const bossStage = isBossStage(stage);
-  ctx.fillStyle = bossStage ? "#ff5555" : "#ffd700";
-  ctx.font = "bold 48px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("STAGE " + stage + (bossStage ? ": BOSS!" : ""), view.width / 2, view.height / 2 + 12);
-  ctx.globalAlpha = 1;
-}
 
 // The 3 upgrade cards to choose from.
 function drawChestChoice() {
@@ -249,7 +161,7 @@ function drawChestChoice() {
 }
 
 // Where each upgrade card is on the screen: a list of { x, y, w, h }.
-// (Used to draw them, and by touch.js to know which card you tapped.)
+// (Used to draw them, and by input/touch.js to know which card you tapped.)
 function chestCardRects() {
   const w = 200;
   const h = 150;
@@ -276,17 +188,4 @@ function drawOpenChest(x, y) {
   drawEllipse(x + 22, y + 13, 2, 1.5);
   // Gold band
   ctx.fillRect(x + 4, y + 18, TILE - 8, 3);
-}
-
-// A staircase going down (tile "S"), with a glow so you notice it.
-function drawStairs(x, y) {
-  const glow = 0.3 + Math.sin(frameCount * 0.1) * 0.15;
-  ctx.fillStyle = "rgba(255, 215, 0, " + glow + ")";
-  ctx.fillRect(x, y, TILE, TILE);
-  // Steps: each one a bit darker, like they go down into the dark
-  const shades = ["#bdc3c7", "#95a5a6", "#707b7c", "#4d5656", "#2c3333"];
-  shades.forEach((shade, i) => {
-    ctx.fillStyle = shade;
-    ctx.fillRect(x + 4 + i * 2, y + 4 + i * 5, TILE - 8 - i * 4, 5);
-  });
 }

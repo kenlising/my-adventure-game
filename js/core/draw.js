@@ -5,8 +5,8 @@
 // =====================================================================
 
 function draw() {
-  updateCamera(); // draw/camera.js
-  // Draw in game pixels; this stretches them to fill the real canvas. (screen-fit.js)
+  updateCamera(); // core/camera.js
+  // Draw in game pixels; this stretches them to fill the real canvas. (ui/screen-fit.js)
   ctx.setTransform(view.pixelScale, 0, 0, view.pixelScale, 0, 0);
 
   // Clear the screen.
@@ -21,28 +21,28 @@ function draw() {
   ctx.save();
   ctx.scale(camera.zoom, camera.zoom); // phones: draw the world a bit bigger
   ctx.translate(-Math.round(camera.x - wobble.x), -Math.round(camera.y - wobble.y));
-  drawMap();      // draw/tiles.js
-  drawPickups();  // pickups.js
-  drawEnemies();  // enemies/draw-shrimp.js
+  drawMap();      // world/map-draw.js
+  drawPickups();  // world/pickups.js
+  drawEnemies();  // enemies/shrimp-draw.js
   drawBoss();     // boss/boss-draw.js
   drawBubbles();  // boss/bubbles.js
-  drawPlayer();   // draw/penguin.js
-  drawWeapons();  // weapons.js (on top, so flames cover the shrimp)
+  drawPlayer();   // player/penguin-draw.js
+  drawWeapons();  // player/weapons.js (on top, so flames cover the shrimp)
   drawEffects();  // shared/effects.js (particles and floating numbers on top of everything)
   ctx.restore();
 
   // SCREEN: things stuck to the screen, which don't move with the camera.
   if (gameState === "title") {
-    drawTitleScreen(); // screens.js (no HUD on the title screen)
+    drawTitleScreen(); // ui/screens.js (no HUD on the title screen)
   } else {
-    drawMinimap();     // draw/minimap.js
-    drawHUD();         // draw/hud.js
+    drawMinimap();     // ui/minimap.js
+    drawHUD();         // ui/hud.js
     drawBossBar();     // boss/boss-draw.js
-    drawStageBanner(); // stage.js
-    if (gameState === "paused") drawPauseScreen();      // screens.js
-    if (gameState === "choosing") drawChestChoice();    // stage.js
-    if (gameState === "gameover") drawGameOverScreen(); // screens.js
-    drawTouchControls(); // touch.js (only shows on phones and tablets)
+    drawStageBanner(); // world/stage.js
+    if (gameState === "paused") drawPauseScreen();      // ui/screens.js
+    if (gameState === "choosing") drawChestChoice();    // world/chest.js
+    if (gameState === "gameover") drawGameOverScreen(); // ui/screens.js
+    drawTouchControls(); // input/touch.js (only shows on phones and tablets)
   }
-  if (isPortraitPhone()) drawRotateHint(); // touch.js
+  if (isPortraitPhone()) drawRotateHint(); // input/touch.js
 }

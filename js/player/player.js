@@ -1,6 +1,6 @@
 // =====================================================================
 //  PLAYER: position, size, speed, health, and what they're carrying
-//  Needs map.js to be loaded first (to find the "P" start tile).
+//  Needs world/map.js to be loaded first (to find the "P" start tile).
 // =====================================================================
 
 const PLAYER_MAX_HP = 5;
@@ -27,7 +27,7 @@ const player = {
   maxHp: PLAYER_MAX_HP, // can go up with a treasure chest upgrade
   invincibleTime: 0, // while above 0, shrimp can't hurt us (we blink)
 
-  // Stats that treasure chest upgrades can improve (see stage.js)
+  // Stats that treasure chest upgrades can improve (see world/chest.js)
   diveCooldownMax: DIVE_COOLDOWN, // frames for the dive to recharge
   chiliDuration: 480,             // frames of fire breath from one chili (8 seconds)
   butterDuration: 600,            // frames of butteriness from one butter (10 seconds)
@@ -37,13 +37,13 @@ const player = {
   aimX: 1,
   aimY: 0,
 
-  // Weapons (see weapons.js)
+  // Weapons (see player/weapons.js)
   weapon: "none", // "none", "ice" or "fire"
   fireCooldown: 0, // frames until the next ice cube can be thrown
   iceCubes: 0,    // how many ice cubes we can throw
   spicyTime: 0,   // frames of fire breath left after eating a chili
 
-  // Butter (see pickups.js): frames of butteriness left. 0 = not buttery.
+  // Butter (see world/pickups.js): frames of butteriness left. 0 = not buttery.
   butterTime: 0,
 
   // Belly dive
@@ -52,7 +52,7 @@ const player = {
   diveHitBoss: false, // so one dive only hits the boss once (boss/boss.js)
 };
 
-// Called every frame from update.js: timers, the belly dive, and walking.
+// Called every frame from core/update.js: timers, the belly dive, and walking.
 function updatePlayer() {
   tick(player, "invincibleTime"); // safety time after getting hurt
   tick(player, "diveCooldown");
@@ -106,7 +106,7 @@ function startDive() {
 }
 
 // Find the "P" on the map, put the player there, then turn it into floor.
-// (Called again by stage.js on every new stage.)
+// (Called again by world/stage.js on every new stage.)
 function placePlayerAtStart() {
   forEachTile((tile, col, row) => {
     if (tile === "P") {
@@ -134,7 +134,7 @@ function hurtPlayer(attacker, damage = 1, ouch = null) {
 
   if (player.hp <= 0) {
     player.hp = 0;
-    endGame(); // screens.js
+    endGame(); // ui/screens.js
   } else if (ouch) {
     message = ouch;
   } else if (damage > 1) {

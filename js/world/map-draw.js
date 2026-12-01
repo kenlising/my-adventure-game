@@ -58,11 +58,11 @@ function drawMap() {
         ctx.fillStyle = "#ffd700";
         ctx.fillRect(x + 4, y + 14, TILE - 8, 3);
       } else if (tile === "O") {
-        drawOpenChest(x, y);             // stage.js
+        drawOpenChest(x, y);             // world/chest.js
       } else if (tile === "S") {
-        drawStairs(x, y);                // stage.js
+        drawStairs(x, y);                // world/stage.js
       } else if (tile === "U") {
-        drawUrchin(x, y);                // urchins.js
+        drawUrchin(x, y);                // world/urchins.js
       }
     }
   }

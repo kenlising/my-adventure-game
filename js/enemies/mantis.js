@@ -23,7 +23,7 @@ defineKind("mantis", {
 });
 
 // The mantis's charge, step by step: "windup" -> "charging" -> (crash?
-// "dazed") -> rest. Returns true while busy (see act in kinds.js).
+// "dazed") -> rest. Returns true while busy (see act in enemies/kinds.js).
 function updateMantis(m, target) {
   if (m.charge === "windup") {
     m.chargeTimer -= 1;
@@ -37,7 +37,7 @@ function updateMantis(m, target) {
   if (m.charge === "charging") {
     m.chargeTimer -= 1;
     if (stepCharge(m)) {
-      // COMBO: charged into a sea urchin! (urchins.js)
+      // COMBO: charged into a sea urchin! (world/urchins.js)
       if (urchinTouching(m.x + m.chargeDX, m.y + m.chargeDY, m.size)) spikeShrimp(m);
       // CRASH! Dazed.
       m.charge = "dazed";
@@ -86,7 +86,7 @@ function endMantisCharge(m) {
 
 // A buttered mantis smashes the boss, or the first enemy shrimp it charges
 // into (knocking it flying). Returns true if it hit something.
-// (An enemy mantis hitting the penguin is handled in shrimp.js.)
+// (An enemy mantis hitting the penguin is handled in enemies/shrimp.js.)
 function smashWithCharge(m) {
   if (bossAlive() && touching(m, boss)) {
     damageBoss(MANTIS_DAMAGE);

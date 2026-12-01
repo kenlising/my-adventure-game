@@ -15,7 +15,7 @@ function tileAt(px, py) {
 }
 
 // Can things NOT walk through this tile? (Walls, locked doors, and sea
-// urchins: see urchins.js.)
+// urchins: see world/urchins.js.)
 function isSolid(tile) {
   return tile === "#" || tile === "D" || tile === "U";
 }
@@ -83,7 +83,7 @@ function tileOf(thing) {
 //   { row, col, steps, parent }
 //   steps  = how many tiles away from the start it is
 //   parent = the spot we came from (follow parents back to the start)
-// It uses the game map, unless you give it another grid (map.js does,
+// It uses the game map, unless you give it another grid (world/map.js does,
 // while it's still building a new level).
 function floodFill(startCol, startRow, grid = map) {
   const start = { row: startRow, col: startCol, steps: 0, parent: null };

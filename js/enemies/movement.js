@@ -118,7 +118,7 @@ function chase(shrimp, goal, speed, stopDistance) {
   }
 }
 
-// Called from pickups.js when the penguin grabs butter:
+// Called from world/pickups.js when the penguin grabs butter:
 // everyone forgets their old hiding spot so they all pick fresh ones.
 function scatterShrimp() {
   for (const shrimp of enemies) {

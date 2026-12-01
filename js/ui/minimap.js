@@ -1,6 +1,6 @@
 // =====================================================================
 //  MINIMAP: a tiny version of the map in the top-right corner. Only
-//  shows places you've explored (see fog.js).
+//  shows places you've explored (see world/fog.js).
 // =====================================================================
 
 const MINI = 3; // each tile becomes a 3x3 pixel square
@@ -15,7 +15,7 @@ function drawMinimap() {
   ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
   ctx.fillRect(left - 3, top - 3, w + 6, h + 6);
 
-  // Floor, door, key, treasure (only places you've explored: see fog.js)
+  // Floor, door, key, treasure (only places you've explored: see world/fog.js)
   forEachTile((tile, col, row) => {
     if (tile === "#" || !isExplored(col, row)) return;
     if (tile === "D") ctx.fillStyle = "#8b5a2b";
@@ -37,7 +37,7 @@ function drawMinimap() {
 
   // Pickups
   for (const item of pickups) {
-    if (item.onMap) dot(item, ITEM_TYPES[item.type].color); // pickups.js
+    if (item.onMap) dot(item, ITEM_TYPES[item.type].color); // world/pickups.js
   }
 
   // Shrimp

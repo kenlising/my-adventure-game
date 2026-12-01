@@ -33,7 +33,7 @@ if (typeof Audio !== "undefined") {
 let audioContext = null;  // the Web Audio "sound engine"
 
 // Browsers (especially phones) only allow sound after you tap or press a
-// key. input.js and touch.js call this on the first press to switch sound on.
+// key. input/keyboard.js and input/touch.js call this on the first press to switch sound on.
 let audioUnlocked = false;
 function unlockAudio() {
   if (audioUnlocked) return;

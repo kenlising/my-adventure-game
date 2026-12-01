@@ -5,7 +5,7 @@
 //    Ice cubes - throw them to freeze shrimp
 //    Chili     - breathe fire for a while, cooks shrimp into chili shrimp
 //    Butter    - shrimp scatter and hide; touch one to butter it
-//  Needs the shared/ files, the enemies/ files and weapons.js to be loaded first.
+//  Needs the shared/ files, the enemies/ files and player/weapons.js to be loaded first.
 // =====================================================================
 
 const ITEM_MIN_DISTANCE = 6;   // items appear at least this many tiles from the penguin
@@ -57,7 +57,7 @@ function resetPickups() {
 
 
 // ---------------------------------------------------------------------
-// UPDATE: called every frame from update() in update.js
+// UPDATE: called every frame from update() in core/update.js
 // ---------------------------------------------------------------------
 function updatePickups() {
   // Butteriness wears off over time.
@@ -89,7 +89,7 @@ function collectIce() {
 }
 
 function collectChili() {
-  eatChili(); // weapons.js (plays the nom nom sound)
+  eatChili(); // player/weapons.js (plays the nom nom sound)
   message = "SPICY! Hold " + (isTouch ? "USE" : "SPACE") + " to breathe fire and make chili shrimp!";
 }
 
@@ -128,7 +128,7 @@ function itemOnTile(col, row) {
 
 
 // ---------------------------------------------------------------------
-// DRAW: called from draw() in draw/draw.js
+// DRAW: called from draw() in core/draw.js
 // ---------------------------------------------------------------------
 function drawPickups() {
   for (const item of pickups) {

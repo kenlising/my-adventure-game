@@ -2,7 +2,7 @@
 //  ENEMY KINDS: every kind of enemy describes itself here, in one place.
 //  The rest of the code asks "what does this kind do?" instead of
 //  checking each kind by name. To add a new enemy, make a file like
-//  mantis.js that calls defineKind(...) and add it to index.html.
+//  enemies/mantis.js that calls defineKind(...) and add it to index.html.
 //
 //  A kind can have:
 //    firstStage, maxCount  how many appear: none before firstStage, then

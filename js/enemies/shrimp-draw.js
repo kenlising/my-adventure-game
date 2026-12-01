@@ -1,7 +1,7 @@
 // =====================================================================
 //  DRAWING SHRIMP: bodies, and how frozen / buttered / cooked / scared
 //  shrimp look. Each kind's colors and extra parts come from its own file
-//  (see kinds.js).
+//  (see enemies/kinds.js).
 // =====================================================================
 
 function drawEnemies() {

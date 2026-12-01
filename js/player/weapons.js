@@ -1,6 +1,6 @@
 // =====================================================================
 //  WEAPONS: ice cubes and chili fire breath
-//    They appear randomly on the map (see pickups.js)
+//    They appear randomly on the map (see world/pickups.js)
 //    SPACE = use weapon    Q = switch weapon
 //  Weapons fire in the direction you last walked.
 //  Needs the shared/ files and the enemies/ files to be loaded first.
@@ -13,7 +13,7 @@ const ICE_COOLDOWN = 20;   // frames between throws
 const ICE_PER_PICKUP = 5;
 
 // Chili / fire breath settings
-// (How long one chili lasts is player.chiliDuration, in player.js.)
+// (How long one chili lasts is player.chiliDuration, in player/player.js.)
 const FLAME_SIZE = 8;
 const FLAME_SPEED = 4;
 const FLAME_LIFE = 20;     // frames each flame puff lasts (sets the range)
@@ -23,7 +23,7 @@ const flames = [];    // little puffs of fire
 
 
 // ---------------------------------------------------------------------
-// UPDATE: called every frame from update() in update.js
+// UPDATE: called every frame from update() in core/update.js
 // ---------------------------------------------------------------------
 function updateWeapons() {
   if (justPressed("q")) switchWeapon();
@@ -60,7 +60,7 @@ function switchWeapon() {
   player.weapon = owned[(i + 1) % owned.length];
 }
 
-// Called from update.js when the penguin eats a chili.
+// Called from core/update.js when the penguin eats a chili.
 function eatChili() {
   player.spicyTime = player.chiliDuration;
   player.weapon = "fire";
@@ -159,7 +159,7 @@ function updateFlames() {
 
 
 // ---------------------------------------------------------------------
-// DRAW: called from draw() in draw/draw.js
+// DRAW: called from draw() in core/draw.js
 // ---------------------------------------------------------------------
 function drawWeapons() {
   // Ice cubes: spinning light-blue squares

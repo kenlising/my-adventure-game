@@ -1,0 +1,49 @@
+/* =====================================================================
+   STYLE: how the web page around the game looks.
+   (The game itself is drawn by the code in js/.)
+   ===================================================================== */
+
+body {
+  background: #222;
+  color: #eee;
+  font-family: sans-serif;
+  text-align: center;
+  margin: 8px;
+}
+h1 { margin: 4px; }
+p { margin: 4px; }
+
+canvas {
+  display: block;
+  margin: 0 auto;     /* centered (js/ui/screen-fit.js sets its size) */
+  background: #000;
+  border: 4px solid #555;
+  touch-action: none; /* fingers on the game don't scroll or zoom the page */
+}
+
+/* On phones and tablets (js/ui/screen-fit.js adds the "touch" class): hide
+   the text, and let the game fill the whole screen, centered.
+   "position: fixed" + top/left/right/bottom 0 = exactly the part of the
+   screen you can see (100vh is taller than that on phones, because it
+   doesn't count the address bar, so the bottom got cut off).
+   The padding keeps the game clear of the notch and the home bar. */
+body.touch {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+           env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  margin: 0;
+  background: #000;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+body.touch h1, body.touch p { display: none; }
+body.touch canvas { border: none; }

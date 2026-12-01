@@ -38,7 +38,7 @@ function shrimpVisible({ kind, state, anywhere = false }) {
 const hintsShown = {};
 let hintCooldown = 0; // frames before the next hint may appear (so they don't pile up)
 
-// Called every frame from update.js.
+// Called every frame from core/update.js.
 function checkHints() {
   if (hintCooldown > 0) {
     hintCooldown -= 1;

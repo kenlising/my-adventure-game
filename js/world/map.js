@@ -7,8 +7,8 @@
 //    O  = opened chest   S = staircase to the next stage (appear later)
 //    H  = shrimp that swims left/right
 //    V  = shrimp that swims up/down
-//    U  = sea urchin (spiky! see urchins.js)
-//  (Ice cubes, chilis and butter appear randomly: see pickups.js)
+//    U  = sea urchin (spiky! see world/urchins.js)
+//  (Ice cubes, chilis and butter appear randomly: see world/pickups.js)
 //
 //  How the level is built:
 //    1. Fill everything with wall.
@@ -113,7 +113,7 @@ function tryToGenerateMap(shrimpCount, urchinCount) {
   if (!vault) return null;
   const reach = placeStartKeyAndTreasure(grid, rooms, vault); // 6. start, key, treasure
   if (!reach) return null;
-  placeUrchins(grid, reach, urchinCount);                // 7. sea urchins (urchins.js)
+  placeUrchins(grid, reach, urchinCount);                // 7. sea urchins (world/urchins.js)
   placeShrimp(grid, reach, shrimpCount);                 // 8. shrimp
   return grid.map(row => row.join("")); // each row as a string, like a hand-drawn map
 }
@@ -265,7 +265,7 @@ function allWall(grid, x, y, w, h) {
 // The map grid everyone uses. map[row][col] is one tile's character.
 const map = [];
 
-// Build a fresh map for the current stage. (Called again by stage.js
+// Build a fresh map for the current stage. (Called again by world/stage.js
 // when you take the stairs.) We empty the same map list and refill it,
 // so every file that uses "map" sees the new level.
 function buildMap() {

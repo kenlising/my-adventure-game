@@ -54,7 +54,7 @@ function startGame() {
   beep("select");
 }
 
-// The penguin ran out of health (called from player.js).
+// The penguin ran out of health (called from player/player.js).
 function endGame() {
   gameState = "gameover";
   saveHighScore();

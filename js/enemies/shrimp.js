@@ -9,7 +9,7 @@
 //    "cooked"   - burned by fire breath: CHILI SHRIMP. Eat it to heal.
 //    "buttered" - on YOUR side: hunts other shrimp, never hurts you,
 //                 and keeps its kind's special skill.
-//  ...and a "kind" (see kinds.js): "normal", "mantis", "pistol", "hermit".
+//  ...and a "kind" (see enemies/kinds.js): "normal", "mantis", "pistol", "hermit".
 //
 //  This file is loaded AFTER the other enemy files, because it fills the
 //  first stage with shrimp straight away (at the bottom).
@@ -42,7 +42,7 @@ function makeShrimp(col, row, axis, kind = "normal") {
     facing: 1,         // 1 = right, -1 = left (for drawing)
     walkTime: 0,
     state: "normal",
-    mode: "patrol",    // "patrol" or "roam" (see movement.js)
+    mode: "patrol",    // "patrol" or "roam" (see enemies/movement.js)
     patrolTime: randInt(PATROL_TIME_MIN, PATROL_TIME_MAX), // frames until it roams
     lastBounce: -999,  // the frame it last bumped a wall (to notice when it's stuck)
     frozenTime: 0,     // frames until it thaws
@@ -72,7 +72,7 @@ function resetSkills(shrimp) {
 }
 
 // Find every H and V on the map, create a shrimp there, and turn the
-// tile back into floor. (Called again by stage.js on every new stage.)
+// tile back into floor. (Called again by world/stage.js on every new stage.)
 function spawnShrimpFromMap() {
   enemies.length = 0;
   respawnTimers.length = 0;
@@ -115,7 +115,7 @@ function shrimpOnTile(col, row) {
 
 
 // ---------------------------------------------------------------------
-// UPDATE: called every frame from update.js
+// UPDATE: called every frame from core/update.js
 // ---------------------------------------------------------------------
 function updateEnemies() {
   updateRespawns();

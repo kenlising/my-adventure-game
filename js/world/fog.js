@@ -1,9 +1,9 @@
 // =====================================================================
 //  FOG OF WAR: the minimap starts empty and fills in as you explore.
 //  Everything within FOG_REVEAL_RADIUS tiles of the penguin gets
-//  "explored". The minimap (draw/minimap.js) only shows explored places, and
+//  "explored". The minimap (ui/minimap.js) only shows explored places, and
 //  only shows shrimp and items that are in explored places.
-//  Needs map.js and shared/collision.js to be loaded first.
+//  Needs world/map.js and shared/collision.js to be loaded first.
 // =====================================================================
 
 const FOG_REVEAL_RADIUS = 6; // how far around you gets revealed (tiles)

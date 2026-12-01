@@ -1,5 +1,5 @@
 // =====================================================================
-//  BOSS: the PRAWN KING! He shows up on every boss stage (see map.js).
+//  BOSS: the PRAWN KING! He shows up on every boss stage (see world/map.js).
 //  
 //  He slowly closes in on you, then picks an attack. Every attack has a
 //  WARNING first, so you can react:
@@ -9,7 +9,7 @@
 //             a wall, he's DAZED (double damage, and you can dive into him)
 //    Summon - he glows, and shrimp minions appear that chase you
 //  Below half health he gets ANGRY: faster, and attacks more often.
-//  (Drawing him is in boss-draw.js.)
+//  (Drawing him is in boss/boss-draw.js.)
 // =====================================================================
 
 const BOSS_SIZE = 64;              // 2 tiles wide
@@ -48,7 +48,7 @@ function bossAlive() {
   return boss.alive;
 }
 
-// Put a new Prawn King near the top middle of the arena (called by stage.js).
+// Put a new Prawn King near the top middle of the arena (called by world/stage.js).
 function spawnBoss() {
   boss.level = Math.max(1, Math.floor(stage / BOSS_EVERY));
   boss.maxHp = BOSS_BASE_HP + (boss.level - 1) * BOSS_HP_PER_LEVEL;

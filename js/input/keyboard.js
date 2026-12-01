@@ -4,7 +4,7 @@
 //    justPressed("q")  is true only on the ONE frame Q was first pressed
 //                      (good for things like switching weapons, so one
 //                       press = one switch)
-//  The touch controls (touch.js) use pressKey / releaseKey too, so the
+//  The touch controls (input/touch.js) use pressKey / releaseKey too, so the
 //  rest of the game doesn't care if you're on a keyboard or a phone.
 // =====================================================================
 
@@ -37,7 +37,7 @@ function justPressed(k) {
   return pressed[k] === true;
 }
 
-// Called at the end of every frame (in main.js) so "just pressed"
+// Called at the end of every frame (in core/main.js) so "just pressed"
 // only lasts one frame.
 function clearPressed() {
   for (const k in pressed) delete pressed[k];

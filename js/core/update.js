@@ -5,7 +5,7 @@
 // =====================================================================
 
 function update() {
-  if (isPortraitPhone()) return;          // touch.js: wait until the phone is turned sideways
+  if (isPortraitPhone()) return;          // input/touch.js: wait until the phone is turned sideways
   if (justPressed("m")) toggleMute();     // M = sound on/off, any time
   if (!updateScreens()) return;           // menus and pause (below)
 
@@ -16,22 +16,22 @@ function update() {
   }
 
   stats.frames += 1;
-  startNoticeFrame(); // config.js
+  startNoticeFrame(); // core/config.js
   updateEffects();  // shared/effects.js
-  updateStage();    // stage.js (the "STAGE 2" title countdown)
-  updatePlayer();   // player.js
-  updateUrchins();  // urchins.js: did we bump into a spiky urchin?
-  updateWeapons();  // weapons.js
-  updatePickups();  // pickups.js
+  updateStage();    // world/stage.js (the "STAGE 2" title countdown)
+  updatePlayer();   // player/player.js
+  updateUrchins();  // world/urchins.js: did we bump into a spiky urchin?
+  updateWeapons();  // player/weapons.js
+  updatePickups();  // world/pickups.js
   updateEnemies();  // enemies/shrimp.js
   updateBoss();     // boss/boss.js (only does something on boss stages)
   if (gameState !== "playing") return; // a shrimp or the boss just knocked us out
-  updateFog();      // fog.js: reveal the minimap around us
-  checkHints();     // hints.js: one-time tips
+  updateFog();      // world/fog.js: reveal the minimap around us
+  checkHints();     // ui/hints.js: one-time tips
   checkTileUnderPlayer();
 }
 
-// The title screen, game over, the chest choice and pause (see config.js).
+// The title screen, game over, the chest choice and pause (see core/config.js).
 // Returns true when the game itself should run this frame.
 function updateScreens() {
   if (gameState === "title") {
@@ -43,7 +43,7 @@ function updateScreens() {
     return false;
   }
   if (gameState === "choosing") {
-    updateChestChoice(); // stage.js
+    updateChestChoice(); // world/chest.js
     return false;
   }
   if (justPressed("p") || justPressed("escape")) {
@@ -71,10 +71,10 @@ function checkTileUnderPlayer() {
     celebrate(c.x, c.y, { color: "#ffd700", particles: 14, beep: "key" });
     message = "You found a key! Now find the vault door.";
   } else if (here === "T") {
-    openChest(col, row); // stage.js: the game pauses while you choose an upgrade
+    openChest(col, row); // world/chest.js: the game pauses while you choose an upgrade
     return;
   } else if (here === "S") {
-    goToNextStage();     // stage.js: the whole map changes
+    goToNextStage();     // world/stage.js: the whole map changes
     return;
   }
   openNearbyDoors(col, row);

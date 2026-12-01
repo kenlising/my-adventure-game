@@ -7,7 +7,7 @@
 //    - a shrimp that gets knocked flying into one
 //  So: stand behind an urchin and let a mantis charge at you!
 //
-//  Loaded before map.js, because the map generator places them.
+//  Loaded before world/map.js, because the map generator places them.
 // =====================================================================
 
 const URCHIN_FIRST_STAGE = 2;
@@ -69,13 +69,13 @@ function urchinTouching(x, y, size, reach = 0) {
 // UPDATE
 // ---------------------------------------------------------------------
 
-// The penguin bumped into an urchin? (Called every frame from update.js.)
+// The penguin bumped into an urchin? (Called every frame from core/update.js.)
 function updateUrchins() {
   if (player.invincibleTime > 0 || player.diveTime > 0) return; // diving is safe
   // Walking stops up to one step short of a wall, so "touching" means
   // within one step (player.speed pixels) of the urchin.
   const urchin = urchinTouching(player.x, player.y, player.size, player.speed);
-  if (urchin) hurtPlayer(urchin, URCHIN_DAMAGE, "Ouch! Sea urchins are spiky!"); // player.js
+  if (urchin) hurtPlayer(urchin, URCHIN_DAMAGE, "Ouch! Sea urchins are spiky!"); // player/player.js
 }
 
 // A shrimp crashed (or got knocked) into an urchin.
@@ -87,7 +87,7 @@ function spikeShrimp(shrimp) {
   if (shrimp.gone && shrimp.state !== "buttered") message = "A shrimp crashed into a sea urchin!";
 }
 
-// Is there an urchin on screen? (For the hint in hints.js.)
+// Is there an urchin on screen? (For the hint in ui/hints.js.)
 function urchinOnScreen() {
   const firstCol = Math.max(0, Math.floor(camera.x / TILE));
   const lastCol = Math.min(map[0].length - 1, Math.floor((camera.x + camera.w) / TILE));
@@ -95,7 +95,7 @@ function urchinOnScreen() {
   const lastRow = Math.min(map.length - 1, Math.floor((camera.y + camera.h) / TILE));
   for (let row = firstRow; row <= lastRow; row++) {
     for (let col = firstCol; col <= lastCol; col++) {
-      if (map[row][col] === "U" && isExplored(col, row)) return true; // fog.js
+      if (map[row][col] === "U" && isExplored(col, row)) return true; // world/fog.js
     }
   }
   return false;
@@ -104,7 +104,7 @@ function urchinOnScreen() {
 
 // ---------------------------------------------------------------------
 // DRAW: one urchin on its tile, top-left corner at (x, y).
-// Called from draw/tiles.js.
+// Called from world/map-draw.js.
 // ---------------------------------------------------------------------
 function drawUrchin(x, y) {
   const cx = x + TILE / 2;

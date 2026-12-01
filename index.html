@@ -3,10 +3,9 @@
 <head>
   <meta charset="utf-8">
   <!-- SECURITY: the browser may only load this game's own files, and the
-       page may not send data to any other website. (Styles are allowed
-       inline because of the <style> block below.) -->
+       page may not send data to any other website. -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- PRIVACY: don't tell other websites which page a player came from. -->
   <meta name="referrer" content="no-referrer">
   <!-- Phones: use the real screen width, and don't let pinching zoom the page. -->
@@ -16,52 +15,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#000000">
   <title>My Adventure Game</title>
-  <style>
-    /* This part (CSS) controls how the page looks. */
-    body {
-      background: #222;
-      color: #eee;
-      font-family: sans-serif;
-      text-align: center;
-      margin: 8px;
-    }
-    h1 { margin: 4px; }
-    p { margin: 4px; }
-    canvas {
-      display: block;
-      margin: 0 auto;   /* centered (screen-fit.js sets its size) */
-      background: #000;
-      border: 4px solid #555;
-      touch-action: none; /* fingers on the game don't scroll or zoom the page */
-    }
-
-    /* On phones and tablets (touch.js adds the "touch" class): hide the
-       text, and let the game fill the whole screen, centered.
-       "position: fixed" + top/left/right/bottom 0 = exactly the part of
-       the screen you can see (100vh is taller than that on phones, because
-       it doesn't count the address bar, so the bottom got cut off).
-       The padding keeps the game clear of the notch and the home bar. */
-    body.touch {
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      box-sizing: border-box;
-      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-               env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-      margin: 0;
-      background: #000;
-      overflow: hidden;
-      touch-action: none;
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-      -webkit-tap-highlight-color: transparent;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    body.touch h1, body.touch p { display: none; }
-    body.touch canvas { border: none; display: block; }
-  </style>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <h1>My Adventure Game</h1>
@@ -73,11 +27,19 @@
   <!-- The canvas is the "screen" our game draws on. -->
   <canvas id="game" width="800" height="576"></canvas>
 
-  <!-- Load our game code. ORDER MATTERS: each file can only use
-       things from files loaded above it. main.js starts the game, so it's last. -->
-  <script src="js/config.js"></script>
+  <!-- The game code, one folder per part of the game (see js/README.md).
+       ORDER MATTERS: a file can only use things from files above it while
+       it's loading. The rules:
+         - core/config.js first, core/main.js (starts the game) last
+         - world/urchins.js before world/map.js (map.js builds stage 1)
+         - world/map.js before anything that reads the map as it loads
+           (fog, player, shrimp)
+         - enemies/kinds.js before the other enemies/ files -->
 
-  <!-- Shared components: small tools that many parts of the game use. -->
+  <!-- core: basic setup -->
+  <script src="js/core/config.js"></script>
+
+  <!-- shared: small tools that every part of the game uses -->
   <script src="js/shared/math.js"></script>
   <script src="js/shared/sound.js"></script>
   <script src="js/shared/effects.js"></script>
@@ -87,15 +49,26 @@
   <script src="js/shared/motion.js"></script>
   <script src="js/shared/projectiles.js"></script>
 
-  <script src="js/urchins.js"></script> <!-- before map.js: the map generator places them -->
-  <script src="js/map.js"></script>
-  <script src="js/player.js"></script>
-  <script src="js/input.js"></script>
-  <script src="js/touch.js"></script>
-  <script src="js/screen-fit.js"></script>
+  <!-- world: the map and everything in it -->
+  <script src="js/world/urchins.js"></script>
+  <script src="js/world/map.js"></script>
+  <script src="js/world/map-draw.js"></script>
+  <script src="js/world/fog.js"></script>
+  <script src="js/world/pickups.js"></script>
+  <script src="js/world/chest.js"></script>
+  <script src="js/world/stage.js"></script>
 
-  <!-- Enemies: kinds.js first (every kind registers itself with it), and
-       shrimp.js after the others, because it fills stage 1 with shrimp. -->
+  <!-- player: the penguin -->
+  <script src="js/player/player.js"></script>
+  <script src="js/player/weapons.js"></script>
+  <script src="js/player/penguin-draw.js"></script>
+
+  <!-- input: keyboard and touch screen -->
+  <script src="js/input/keyboard.js"></script>
+  <script src="js/input/touch.js"></script>
+
+  <!-- enemies: kinds.js first (every kind registers itself with it), and
+       shrimp.js after the kinds, because it fills stage 1 with shrimp -->
   <script src="js/enemies/kinds.js"></script>
   <script src="js/enemies/movement.js"></script>
   <script src="js/enemies/combat.js"></script>
@@ -104,30 +77,25 @@
   <script src="js/enemies/pistol.js"></script>
   <script src="js/enemies/hermit.js"></script>
   <script src="js/enemies/shrimp.js"></script>
-  <script src="js/enemies/draw-shrimp.js"></script>
+  <script src="js/enemies/shrimp-draw.js"></script>
 
-  <script src="js/weapons.js"></script>
-  <script src="js/pickups.js"></script>
-
-  <!-- The boss -->
+  <!-- boss: the Prawn King -->
   <script src="js/boss/bubbles.js"></script>
   <script src="js/boss/boss.js"></script>
   <script src="js/boss/boss-draw.js"></script>
 
-  <script src="js/fog.js"></script>
-  <script src="js/stage.js"></script>
-  <script src="js/screens.js"></script>
-  <script src="js/hints.js"></script>
-  <script src="js/update.js"></script>
+  <!-- ui: everything drawn on top of the game, and fitting it to the screen -->
+  <script src="js/ui/screen-fit.js"></script>
+  <script src="js/ui/screens.js"></script>
+  <script src="js/ui/hints.js"></script>
+  <script src="js/ui/hud.js"></script>
+  <script src="js/ui/minimap.js"></script>
+  <script src="js/ui/touch-draw.js"></script>
 
-  <!-- Drawing: draw.js runs them all in order -->
-  <script src="js/draw/camera.js"></script>
-  <script src="js/draw/tiles.js"></script>
-  <script src="js/draw/penguin.js"></script>
-  <script src="js/draw/minimap.js"></script>
-  <script src="js/draw/hud.js"></script>
-  <script src="js/draw/draw.js"></script>
-
-  <script src="js/main.js"></script>
+  <!-- core: each frame (update, then draw), and the game loop that starts it all -->
+  <script src="js/core/camera.js"></script>
+  <script src="js/core/update.js"></script>
+  <script src="js/core/draw.js"></script>
+  <script src="js/core/main.js"></script>
 </body>
 </html>
