@@ -24,7 +24,8 @@ const skillKey = () => controlName("skill");   // SHIFT or the skill button
 
 const ICE_PAGE = { title: "ICE CUBES and combos", items: [
   lessonItem(() => drawIcePickup(0, 2), "Throw them",
-    () => "Press " + weaponKey() + " to throw one the way you're facing. How many you have: top left."),
+    () => isTouch ? "Tap USE to throw one the way you face, or FLICK it the way you want."
+                  : "Press " + weaponKey() + " to throw one the way you're facing. How many you have: top left."),
   lessonItem(() => drawShrimpIcon("normal", "frozen"), "Freeze shrimp",
     "A frozen shrimp can't move or hurt you, for a few seconds. (Ice bounces off hermit crabs' shells!)"),
   lessonItem(() => drawShrimpIcon("normal", "frozen"), "Combo: Shatter  +60",
@@ -144,14 +145,14 @@ const SEAL_PAGE = { title: "You're the SEAL!", items: [
   lessonItem(() => drawAnimalIcon("seal"), "Big and strong",
     "7 health, but slower than the penguin."),
   lessonItem(() => drawSkillIcon(), "Bounce",
-    () => "Press " + skillKey() + " to hop. You're safe in the air, and landing makes a SHOCKWAVE: it knocks shrimp back, hurts them, and shatters frozen ones."),
+    () => "Hold " + skillKey() + " to aim, let go to hop. Landing makes a SHOCKWAVE that knocks shrimp back and shatters frozen ones."),
 ] };
 
 const PUFFIN_PAGE = { title: "You're the PUFFIN!", items: [
   lessonItem(() => drawAnimalIcon("puffin"), "Fast but fragile",
     "Quick on its feet, but only 4 health."),
   lessonItem(() => drawSkillIcon(), "Flutter",
-    () => "Press " + skillKey() + " to fly for a moment: steer over shrimp, sea urchins and lava. Nothing can hurt you up there."),
+    () => "Hold " + skillKey() + " to aim, let go to fly. Glide that way, or steer over shrimp, urchins and lava."),
 ] };
 
 const SAVING_PAGE = { title: "Your game is SAVED", items: [

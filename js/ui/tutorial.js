@@ -39,8 +39,9 @@ const TUTORIAL_PAGES = [
       { icon: () => drawAnimalIcon(player.animal), name: "Move",
         text: () => "Move with " + controlName("move") + "." },
       { icon: () => drawSkillIcon(), name: () => "Special skill: " + animal().skillName,
-        text: () => "Use it with " + controlName("skill") + ". Nothing can hurt you while you use it. " +
-                    "It needs a few seconds to recharge (the bar in the top left)." },
+        text: () => (isTouch ? "Tap the skill button, or FLICK it the way you want to go. "
+                             : "Tap " + controlName("skill") + " to use it, or HOLD it to aim and let go. ") +
+                    "You're safe during it. It recharges in a few seconds." },
       { icon: () => drawHeartIcon(), name: "Health",
         text: "A shrimp poke costs 1, a mantis charge 2. After a hit you blink: safe for a moment. No health left = game over." },
       { icon: () => drawPauseIcon(), name: "Pause",

@@ -38,6 +38,7 @@ function update() {
 // pause (see core/config.js).
 // Returns true when the game itself should run this frame.
 function updateScreens() {
+  if (gameState !== "playing") player.aiming = false; // player/player.js: no surprise skill afterwards
   if (gameState === "tutorial") {
     updateTutorial(); // ui/tutorial.js: the "how to play" guide
     return false;

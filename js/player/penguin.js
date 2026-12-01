@@ -20,6 +20,7 @@ defineAnimal("penguin", {
   skillCooldown: 300,    // 5 seconds
   contactHits: true,     // what you slide into gets hit (enemies/shrimp.js, boss/boss.js)
   breaksWalls: true,     // and cracked walls crumble (world/rooms.js)
+  aimReach: DIVE_SPEED * DIVE_TIME, // the slide goes this far
   startSkill: startDive,
   skillStep: diveStep,
   drawShape: drawPenguinShape, // player/penguin-draw.js

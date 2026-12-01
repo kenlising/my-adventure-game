@@ -10,6 +10,8 @@
 function drawPlayer() {
   const a = animal(); // player/animals.js
   const usingSkill = player.skillTime > 0;
+  if (player.aiming) drawAimArrow(a.aimReach);
+  else if (player.throwAiming) drawAimArrow(ICE_AIM_REACH);
 
   // Blink after getting hurt: skip drawing on some frames.
   if (player.invincibleTime > 0 && !usingSkill && frameCount % 8 < 4) return;
@@ -49,6 +51,38 @@ function drawPlayer() {
 
   // Health bar above us (drawn after restore so it doesn't flip or tilt).
   drawHealthBar(centerX, player.y - 6, 24, player.hp / player.maxHp);
+}
+
+const ICE_AIM_REACH = 140; // the arrow while flicking an ice cube (phones)
+
+// Aiming a skill (or an ice cube): a dashed arrow from you, the way it
+// will go. (player/player.js: updateAiming; input/touch.js: flicking)
+function drawAimArrow(reach) {
+  const c = centerOf(player);
+  const len = Math.hypot(player.aimX, player.aimY) || 1;
+  const dx = player.aimX / len;
+  const dy = player.aimY / len;
+  const endX = c.x + dx * reach;
+  const endY = c.y + dy * reach;
+  const glow = 0.6 + Math.sin(frameCount * 0.25) * 0.3;
+
+  ctx.strokeStyle = "rgba(174, 230, 255, " + glow + ")";
+  ctx.lineWidth = 4;
+  ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  ctx.moveTo(c.x + dx * 16, c.y + dy * 16);
+  ctx.lineTo(endX, endY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // The arrowhead
+  ctx.fillStyle = "rgba(174, 230, 255, " + glow + ")";
+  ctx.beginPath();
+  ctx.moveTo(endX + dx * 12, endY + dy * 12);
+  ctx.lineTo(endX - dy * 9, endY + dx * 9);
+  ctx.lineTo(endX + dy * 9, endY - dx * 9);
+  ctx.closePath();
+  ctx.fill();
 }
 
 // A shadow on the ground, for animals in the air (the seal's bounce,

@@ -77,10 +77,10 @@ function drawTitleScreen() {
 
   const save = savedGame();
   const controls = isTouch ? [
-    "Left thumb: move   ·   USE: weapon   ·   SWAP: switch weapon   ·   skill button   ·   II: pause",
+    "Left thumb: move  ·  USE: weapon  ·  SWAP: switch  ·  skill button  ·  flick buttons to aim  ·  II: pause",
     "Tap an animal, then NEW GAME" + (save ? " or CONTINUE" : ""),
   ] : [
-    "Arrows/WASD: move  ·  SPACE: weapon  ·  Q: switch  ·  SHIFT: special skill  ·  P: pause  ·  M: sound",
+    "Arrows/WASD: move  ·  SPACE: weapon  ·  Q: switch  ·  SHIFT: skill (hold to aim)  ·  P: pause  ·  M: sound",
     "LEFT / RIGHT: choose an animal  ·  ENTER: new game" + (save ? "  ·  C: continue" : "") + "  ·  H: how to play",
   ];
   controls.forEach((line, i) => centerText(line, 368 + i * 24, 15, "#ffffff"));

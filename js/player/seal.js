@@ -27,6 +27,7 @@ defineAnimal("seal", {
   skillTime: BOUNCE_TIME,
   skillCooldown: 270,    // 4.5 seconds
   waddle: 0.08,          // seals wobble more than they waddle
+  aimReach: BOUNCE_SPEED * BOUNCE_TIME, // the hop goes this far
   mouth: [17, -4],
   startSkill: startBounce,
   skillStep: bounceStep,

@@ -31,6 +31,8 @@ const player = {
   skillCooldown: 0,     // frames until it's ready again (0 = ready)
   skillCooldownMax: 300, // how long it takes to recharge (an upgrade can shorten it)
   skillHitBoss: false,  // so one dive only hits the boss once (boss/boss.js)
+  aiming: false,        // holding the skill key to aim it (see updateAiming)
+  throwAiming: false,   // a finger on USE with ice cubes: flicking to aim (input/touch.js)
 
   // Stats that treasure chest upgrades can improve (see world/chest.js)
   chiliDuration: 480,   // frames of fire breath from one chili (8 seconds)
@@ -59,7 +61,7 @@ const player = {
 function updatePlayer() {
   tick(player, "invincibleTime"); // safety time after getting hurt
   tick(player, "skillCooldown");
-  if (justPressed("shift")) startSkill();
+  if (updateAiming()) return; // holding the skill key: standing still, aiming
 
   // Walking (sliding on ice: world/ground.js), or using the special skill.
   const move = player.skillTime > 0 ? skillStep() : slideOnIce(walkingKeys());
@@ -95,6 +97,32 @@ function walkingKeys() {
 // ---------------------------------------------------------------------
 // THE SPECIAL SKILL: each animal's own (see player/animals.js)
 // ---------------------------------------------------------------------
+
+// AIMING: HOLD the skill key (SHIFT, or the skill button on phones) and you
+// stand still while the arrow keys (or the joystick) point an arrow
+// showing where the skill will go. LET GO, and off it goes that way.
+// (A quick tap works too: it goes the way you're facing.)
+// Returns true while aiming (so you don't walk).
+function updateAiming() {
+  if (!player.aiming) {
+    const ready = player.skillCooldown === 0 && player.skillTime === 0;
+    if (!justPressed("shift") || !ready) return false;
+    player.aiming = true;
+  }
+  if (!keys["shift"]) { // let go: launch!
+    player.aiming = false;
+    startSkill();
+    return false;
+  }
+  const point = walkingKeys();
+  if (point.dx !== 0 || point.dy !== 0) {
+    player.aimX = Math.sign(point.dx);
+    player.aimY = Math.sign(point.dy);
+    if (point.dx !== 0) player.facing = Math.sign(point.dx);
+  }
+  player.walkTime = 0;
+  return true;
+}
 
 // Use the skill, if it's recharged.
 function startSkill() {

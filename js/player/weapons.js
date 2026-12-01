@@ -37,7 +37,7 @@ function updateWeapons() {
   }
 
   const breathingFire = keys[" "] && player.weapon === "fire";
-  if (keys[" "]) {
+  if (keys[" "] || justPressed(" ")) { // held, or a quick tap (a flick on phones: input/touch.js)
     useWeapon();
   }
   setFireSound(breathingFire); // shared/sound.js: the fire sound plays only while breathing fire

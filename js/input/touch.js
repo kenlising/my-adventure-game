@@ -3,6 +3,9 @@
 //    Left thumb  - drag anywhere on the left half to move (a joystick
 //                  appears where your thumb lands)
 //    Right thumb - buttons: USE (weapon), your special skill, SWAP (switch weapon)
+//                  FLICK to aim: touch USE or the skill button and slide your
+//                  finger the way you want, then let go. (Ice cubes are
+//                  thrown when you let go; fire breath turns as you slide.)
 //    Top middle  - II (pause) and the sound button
 //    Menus       - just tap
 //
@@ -35,8 +38,11 @@ const TOUCH_BUTTONS = [
 // The joystick: which finger is on it, where it started, and where the knob is.
 const joystick = { touchId: null, baseX: 0, baseY: 0, knobX: 0, knobY: 0 };
 
-// Which finger is holding which button.
+// Which finger is holding which button: finger id -> { button, startX,
+// startY } (where the finger first touched, to see which way it flicks).
 const buttonTouches = new Map();
+const FLICK_DISTANCE = 18;      // how far (game pixels) a finger slides on a button to aim with it
+const FLICK_DEADZONE = 0.38;    // like the joystick: ignore a tiny bit of sideways slide
 
 
 // Is a phone being held upright? (Then we ask you to turn it.)
@@ -123,8 +129,12 @@ function handleTouchStart(e) {
     // Did we hit a button?
     const button = buttonAt(p);
     if (button) {
-      buttonTouches.set(touch.identifier, button);
-      pressKey(button.key);
+      buttonTouches.set(touch.identifier, { button, startX: p.x, startY: p.y });
+      if (button.key === " " && player.weapon === "ice") {
+        player.throwAiming = true; // ice: thrown when you let go, the way you flicked
+      } else {
+        pressKey(button.key);
+      }
       continue;
     }
 
@@ -144,6 +154,12 @@ function handleTouchStart(e) {
 function handleTouchMove(e) {
   e.preventDefault();
   for (const touch of e.changedTouches) {
+    // A finger sliding on USE or the skill button: aim that way.
+    const hold = buttonTouches.get(touch.identifier);
+    if (hold && (hold.button.key === " " || hold.button.key === "shift")) {
+      const p = touchToCanvas(touch);
+      aimByFlick(p.x - hold.startX, p.y - hold.startY);
+    }
     if (touch.identifier === joystick.touchId) {
       const p = touchToCanvas(touch);
       moveJoystick(p.x, p.y);
@@ -158,9 +174,14 @@ function handleTouchEnd(e) {
       joystick.touchId = null;
       setJoystickKeys(0, 0); // let go: stop moving
     }
-    const button = buttonTouches.get(touch.identifier);
-    if (button) {
-      releaseKey(button.key);
+    const hold = buttonTouches.get(touch.identifier);
+    if (hold) {
+      if (hold.button.key === " " && player.throwAiming) {
+        player.throwAiming = false;
+        tapKey(" "); // let go: throw the ice cube (the way you flicked)
+      } else {
+        releaseKey(hold.button.key);
+      }
       buttonTouches.delete(touch.identifier);
     }
   }
@@ -175,6 +196,18 @@ function tapTitle(p) {
   if (pointInRect(p, buttons.newGame)) tapKey("enter");
   if (buttons.continue && pointInRect(p, buttons.continue)) tapKey("c");
   if (pointInRect(p, buttons.howTo)) tapKey("h");
+}
+
+// A flick: turn your aim the way the finger slid (8 directions, like the
+// arrow keys), once it has slid far enough.
+function aimByFlick(dx, dy) {
+  const dist = Math.hypot(dx, dy);
+  if (dist < FLICK_DISTANCE) return;
+  const nx = dx / dist;
+  const ny = dy / dist;
+  player.aimX = Math.abs(nx) > FLICK_DEADZONE ? Math.sign(nx) : 0;
+  player.aimY = Math.abs(ny) > FLICK_DEADZONE ? Math.sign(ny) : 0;
+  if (player.aimX !== 0) player.facing = player.aimX;
 }
 
 // Which button (if any) is at this point? Buttons are a bit bigger than
@@ -220,6 +253,7 @@ function setJoystickKeys(nx, ny) {
 function releaseAllTouches() {
   joystick.touchId = null;
   buttonTouches.clear();
+  player.throwAiming = false;
 }
 
 if (typeof window !== "undefined" && window.addEventListener) {

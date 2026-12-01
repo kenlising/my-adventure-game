@@ -44,7 +44,9 @@ function drawHUD() {
   lines.push({ text: "Stage " + stage + "   Score " + score, color: "#ffd700" });
   lines.push({ text: "Health: " + player.hp + " / " + player.maxHp, color: "#2ecc71", bar: player.hp / player.maxHp });
   const skill = animal().skillName + (isTouch ? "" : " [Shift]"); // player/animals.js
-  if (player.skillCooldown === 0) {
+  if (player.aiming) {
+    lines.push({ text: animal().skillName + ": aim, let go!", color: "#aee6ff" });
+  } else if (player.skillCooldown === 0) {
     lines.push({ text: skill + ": ready!", color: "#ffffff" });
   } else {
     // Recharge bar fills up as the cooldown runs out.
