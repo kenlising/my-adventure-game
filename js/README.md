@@ -12,6 +12,7 @@ Each file starts with a comment saying what it does.
 | `input/`   | Controls: the keyboard and the touch screen. |
 | `enemies/` | Shrimp: each kind (mantis, pistol, hermit) has its own file. `kinds.js` lists them all. |
 | `boss/`    | The bosses (Prawn King, Jellyfish Queen, Lobster Emperor), their bubbles, and the cages they keep animals in. The mini bosses are giant shrimp in `enemies/giants.js`. |
+| `view3d/`  | The 3D view: the same game, drawn in 3D (V to switch). The rules stay 2D; each frame, `scene3d.js` moves 3D models to where things are. Models are built from simple shapes (`kit3d.js`): animals in `animals3d.js`, shrimp and bosses in `creatures3d.js`, the map in `world3d.js`, items and effects in `things3d.js`. Uses Three.js (free, in `../lib/three`), only loaded when you switch to 3D. |
 | `ui/`      | Things drawn on top of the game: the title screen (pick your animal), the victory screen, the "how to play" guide and first-time lessons, pause menu, game-over screen, HUD, minimap, tips, touch buttons, and fitting the game to the screen. |
 
 Files that only draw something end in `-draw.js` (like `penguin-draw.js`).
@@ -36,6 +37,8 @@ Files that only draw something end in `-draw.js` (like `penguin-draw.js`).
 | Add a first-time lesson             | `ui/lessons.js` (a page, and a line in `LESSONS`) |
 | Show a big banner                   | call `showBanner("TITLE", "smaller line")` (`ui/banner.js`) |
 | Change a sound                      | `shared/sound.js` |
+| Change how something looks in 3D    | `view3d/` (like `animals3d.js` for the animals) |
+| Move the 3D camera                  | `view3d/scene3d.js` (`CAMERA_HEIGHT`, `CAMERA_BACK`) |
 
 When you add a new file, also add it to `index.html`. The order there matters:
 a file can only use things from the files above it while it's loading.

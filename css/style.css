@@ -22,6 +22,20 @@ canvas {
   touch-action: none; /* fingers on the game don't scroll or zoom the page */
 }
 
+/* The 3D view (js/view3d/): the 3D is drawn on its own canvas, exactly
+   behind the game's canvas (js/view3d/scene3d.js keeps it lined up). The
+   game's canvas goes see-through, so you see the 3D through it, with the
+   HUD and menus on top. Taps and clicks still go to the game's canvas. */
+#game { position: relative; z-index: 1; }
+#view3d {
+  position: fixed;
+  z-index: 0;
+  display: none;
+  border: none;
+  pointer-events: none;
+}
+body.view3d #game { background: transparent; }
+
 /* On phones and tablets (js/ui/screen-fit.js adds the "touch" class): hide
    the text, and let the game fill the whole screen, centered.
    "position: fixed" + top/left/right/bottom 0 = exactly the part of the

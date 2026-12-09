@@ -210,6 +210,7 @@ function tapTitle(p) {
   if (pointInRect(p, buttons.newGame)) tapKey("enter");
   if (buttons.continue && pointInRect(p, buttons.continue)) tapKey("c");
   if (pointInRect(p, buttons.howTo)) tapKey("h");
+  if (pointInRect(p, buttons.view)) tapKey("v");
 }
 
 // A flick: turn your aim the way the finger slid (8 directions, like the

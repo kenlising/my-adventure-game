@@ -19,6 +19,7 @@ const PAUSE_OPTIONS = [
   { label: () => (stage >= 2 ? "Save & quit" : "Quit to title"), pick: () => saveAndQuit() }, // core/save.js
   { label: () => "Start over", pick: () => restartGame() },                                  // ui/screens.js
   { label: () => "Sound: " + (muted ? "OFF" : "ON"), pick: () => toggleMute() },              // shared/sound.js
+  { label: () => "View: " + (using3D() ? "3D" : "2D"), pick: () => toggleView() },             // view3d/view-mode.js
 ];
 
 let pauseChoice = 0; // which button is highlighted
@@ -74,9 +75,9 @@ function updatePause() {
 // which one you tapped).
 function pauseButtonRects() {
   const w = 300;
-  const h = 38;
-  const gap = 8;
-  return PAUSE_OPTIONS.map((_, i) => ({ x: (view.width - w) / 2, y: 175 + i * (h + gap), w, h }));
+  const h = 34;
+  const gap = 7;
+  return PAUSE_OPTIONS.map((_, i) => ({ x: (view.width - w) / 2, y: 170 + i * (h + gap), w, h }));
 }
 
 function drawPauseScreen() {
@@ -91,9 +92,9 @@ function drawPauseScreen() {
   const note = stage >= 2
     ? "Your game is saved at the start of each stage. Continue it from the title screen."
     : "Your game starts saving once you reach stage 2.";
-  centerText(note, 465, 16, "#aee6ff");
+  centerText(note, 480, 16, "#aee6ff");
   const help = isTouch ? "Tap a button, or anywhere else to keep playing" : "UP / DOWN to choose  ·  ENTER to pick  ·  P to keep playing";
-  centerText(help, 492, 16, "#cccccc");
+  centerText(help, 504, 16, "#cccccc");
 }
 
 

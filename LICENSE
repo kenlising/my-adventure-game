@@ -16,5 +16,8 @@ You may NOT, without written permission from kenlising:
 The sound effects in the sounds/ folder belong to their own creators and
 keep their own licenses.
 
+The 3D view uses Three.js (in lib/three), a free library by the three.js
+authors, under the MIT License: see lib/three/LICENSE.
+
 To ask for permission, contact kenlising through GitHub:
 https://github.com/kenlising

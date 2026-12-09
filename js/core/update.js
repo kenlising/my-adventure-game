@@ -8,6 +8,7 @@
 function update() {
   if (isPortraitPhone()) return;          // input/touch.js: wait until the phone is turned sideways
   if (justPressed("m")) toggleMute();     // M = sound on/off, any time
+  if (justPressed("v")) toggleView();     // V = 3D view on/off, any time (view3d/view-mode.js)
   if (!updateScreens()) return;           // menus and pause (below)
 
   // Hit-stop: a big moment just happened, so freeze for a few frames. (shared/effects.js)

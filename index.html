@@ -25,7 +25,7 @@
   <p>Find the key, open the vault, open the chest, and take the stairs to the next stage!
      Ice cubes freeze shrimp, chilis let you breathe fire (eat chili shrimp to heal!), and butter turns shrimp to your side.
      Watch out for teal <b>mantis shrimp</b>: they charge! Free the <b>seal</b>, <b>puffin</b>, <b>octopus</b> and <b>sea turtle</b> from their cages, and beat all 15 stages to win (and unlock the <b>orca</b>)!</p>
-  <p>New? Press <b>H</b> on the title screen for a guide. &nbsp; Arrows/WASD = move &nbsp;·&nbsp; SPACE = weapon &nbsp;·&nbsp; Q = switch &nbsp;·&nbsp; SHIFT = special skill (hold to aim) &nbsp;·&nbsp; P = pause (and save) &nbsp;·&nbsp; M = sound</p>
+  <p>New? Press <b>H</b> on the title screen for a guide. &nbsp; Arrows/WASD = move &nbsp;·&nbsp; SPACE = weapon &nbsp;·&nbsp; Q = switch &nbsp;·&nbsp; SHIFT = special skill (hold to aim) &nbsp;·&nbsp; P = pause (and save) &nbsp;·&nbsp; M = sound &nbsp;·&nbsp; V = 3D view</p>
 
   <!-- The canvas is the "screen" our game draws on. -->
   <canvas id="game" width="800" height="576"></canvas>
@@ -112,6 +112,16 @@
   <script src="js/boss/boss-draw.js"></script>
   <script src="js/boss/cage.js"></script>
   <script src="js/boss/cage-draw.js"></script>
+
+  <!-- view3d: the 3D view (the same game, drawn in 3D with Three.js from lib/three,
+       which is only downloaded when you switch to 3D) -->
+  <script src="js/view3d/kit3d.js"></script>
+  <script src="js/view3d/animals3d.js"></script>
+  <script src="js/view3d/creatures3d.js"></script>
+  <script src="js/view3d/world3d.js"></script>
+  <script src="js/view3d/things3d.js"></script>
+  <script src="js/view3d/scene3d.js"></script>
+  <script src="js/view3d/view-mode.js"></script>
 
   <!-- ui: everything drawn on top of the game, and fitting it to the screen -->
   <script src="js/ui/screen-fit.js"></script>

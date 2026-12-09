@@ -5,7 +5,8 @@
 //    LEFT / RIGHT  pick an animal       ENTER / SPACE  new game
 //    C             continue your saved game
 //    H             how to play (ui/tutorial.js)
-//  On phones: tap an animal, then tap NEW GAME, CONTINUE or HOW TO PLAY.
+//    V             2D or 3D view (view3d/view-mode.js; V works any time)
+//  On phones: tap an animal, then tap NEW GAME, CONTINUE, HOW TO PLAY or VIEW.
 //  Locked animals show how to unlock them (player/animals.js).
 // =====================================================================
 
@@ -55,7 +56,7 @@ function titleCardRects() {
 }
 const ANIMAL_DETAILS_Y = 302; // where the chosen animal's details go, under the cards
 function titleButtonRects() {
-  const names = savedGame() ? ["newGame", "continue", "howTo"] : ["newGame", "howTo"];
+  const names = savedGame() ? ["newGame", "continue", "howTo", "view"] : ["newGame", "howTo", "view"];
   const gap = 16;
   const h = 48;
   const y = 462;
@@ -85,7 +86,7 @@ function drawTitleScreen() {
     "Tap an animal, then NEW GAME" + (save ? " or CONTINUE" : ""),
   ] : [
     "Arrows/WASD: move  ·  SPACE: weapon  ·  Q: switch  ·  SHIFT: skill (hold to aim)  ·  P: pause  ·  M: sound",
-    "LEFT / RIGHT: choose an animal  ·  ENTER: new game" + (save ? "  ·  C: continue" : "") + "  ·  H: how to play",
+    "LEFT / RIGHT: choose an animal  ·  ENTER: new game" + (save ? "  ·  C: continue" : "") + "  ·  H: how to play  ·  V: 3D",
   ];
   controls.forEach((line, i) => centerText(line, 368 + i * 24, 15, "#ffffff"));
 
@@ -103,6 +104,7 @@ function drawTitleScreen() {
     drawMenuButton(buttons.continue, "CONTINUE: Stage " + save.stage + " · " + ANIMALS[save.animal].name, false);
   }
   drawMenuButton(buttons.howTo, "HOW TO PLAY", false);
+  drawMenuButton(buttons.view, viewButtonLabel(), false);
   centerText("© 2026 " + GAME_AUTHOR + "  ·  All rights reserved", view.height - 14, 12, "#888888");
 }
 
@@ -148,4 +150,10 @@ function drawAnimalDetails(id, y) {
   const pace = a.speed < 2.9 ? "slow" : a.speed > 3.2 ? "fast" : "normal speed";
   centerText(a.name + "  ·  Skill: " + a.skillName + "  ·  Health " + a.maxHp + "  ·  " + pace, y, 19, "#aee6ff", true);
   centerText(a.skillText, y + 26, 16, "#cccccc");
+}
+
+// The view button: which view you have, or that 3D is on its way.
+function viewButtonLabel() {
+  if (wants3D && threeStatus === "loading") return "LOADING 3D...";
+  return using3D() ? "VIEW: 3D" : "VIEW: 2D";
 }

@@ -12,6 +12,21 @@ function draw() {
   ctx.globalAlpha = 1;  // (fully see-through settings never carry over from one frame to the next)
   ctx.setLineDash([]);
 
+  if (using3D()) {
+    // 3D VIEW (view3d/): the world is drawn in 3D on a canvas behind this
+    // one, so this one is cleared to see-through. Then the health bars,
+    // "!" marks and numbers go on top, and the HUD and menus as usual.
+    ctx.clearRect(0, 0, view.width, view.height);
+    draw3DFrame();    // view3d/view-mode.js
+    drawOverlay3D();  // view3d/scene3d.js
+  } else {
+    drawWorld2D();
+  }
+  drawScreen();
+}
+
+// WORLD in 2D: everything that lives on the map, seen from above.
+function drawWorld2D() {
   // Clear the screen.
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, view.width, view.height);
@@ -36,8 +51,10 @@ function draw() {
   drawWaves();    // player/orca-draw.js
   drawEffects();  // shared/effects.js (particles and floating numbers on top of everything)
   ctx.restore();
+}
 
-  // SCREEN: things stuck to the screen, which don't move with the camera.
+// SCREEN: things stuck to the screen, which don't move with the camera.
+function drawScreen() {
   // (No HUD on the title screen, or the guide opened from it.)
   const onTitle = gameState === "title" || (gameState === "tutorial" && tutorialReturnTo === "title");
   if (onTitle) {

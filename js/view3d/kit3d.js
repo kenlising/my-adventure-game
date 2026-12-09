@@ -1,0 +1,167 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
+// =====================================================================
+//  3D KIT: the "modelling clay" every 3D model is built from: balls,
+//  boxes, rods, cones and flat discs. No model files at all, so the
+//  download stays tiny and new animals are easy to add.
+//
+//  SIZES: models are built in game pixels (like the 2D drawings: an
+//  animal is about 24 tall), standing on the ground (y = 0), facing
+//  right (+x). model() scales them down to 3D units, where 1 unit = 1
+//  tile. In 3D, the map's x stays x and the map's y becomes z.
+//
+//  LOOK: animals use smooth shading (soft and cute); scenery uses flat
+//  shading (a toy-like, low-poly look). Shapes of the same color share
+//  one material, which keeps phones fast.
+//  (THREE only exists once 3D is switched on: view3d/view-mode.js.)
+// =====================================================================
+
+const PX = 1 / TILE; // one game pixel, in 3D units
+
+let kit = null; // shared shapes and materials (made by makeKit, once THREE has loaded)
+
+function makeKit() {
+  kit = {
+    sphere: new THREE.SphereGeometry(1, 16, 12),
+    box: new THREE.BoxGeometry(1, 1, 1),
+    cylinder: new THREE.CylinderGeometry(1, 1, 1, 10),
+    cone: new THREE.ConeGeometry(1, 1, 10),
+    disc: new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), // lying flat on the ground
+    ring: new THREE.RingGeometry(0.82, 1, 40).rotateX(-Math.PI / 2),
+    thinRing: new THREE.RingGeometry(0.97, 1, 48).rotateX(-Math.PI / 2), // a danger zone's edge
+    materials: new Map(),
+  };
+}
+
+// A material for a color. Options:
+//   flat: true    flat shading (scenery)
+//   see: 0.5      see-through (0 = invisible, 1 = solid)
+//   glow: true    glows by itself (not lit by the lights): fire, lava, warnings
+//   own: true     not shared, so it can fade on its own
+function paint(color, options = {}) {
+  const key = color + "|" + (options.flat ? "f" : "") + (options.see ?? "") + (options.glow ? "g" : "");
+  if (!options.own && kit.materials.has(key)) return kit.materials.get(key);
+  const settings = { color };
+  if (options.see !== undefined) {
+    settings.transparent = true;
+    settings.opacity = options.see;
+    settings.depthWrite = false; // see-through things don't hide what's behind them
+  }
+  let material;
+  if (options.glow) material = new THREE.MeshBasicMaterial(settings);
+  else material = new THREE.MeshLambertMaterial(Object.assign(settings, { flatShading: !!options.flat }));
+  if (!options.own) kit.materials.set(key, material);
+  return material;
+}
+
+// A new empty group (a "holder" that parts are added to).
+function group(parent) {
+  const g = new THREE.Group();
+  if (parent) parent.add(g);
+  return g;
+}
+
+// One shape, added to parent. Sizes: sx, sy, sz (the shape is 1 big, then stretched).
+function part(parent, geometry, color, x, y, z, sx, sy = sx, sz = sx, options) {
+  const material = typeof color === "string" ? paint(color, options) : color;
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  mesh.scale.set(sx, sy, sz);
+  if (parent) parent.add(mesh);
+  return mesh;
+}
+
+// The shapes. r = radius (half the size), all in game pixels.
+const ball = (parent, color, x, y, z, rx, ry = rx, rz = rx, options) =>
+  part(parent, kit.sphere, color, x, y, z, rx, ry, rz, options);
+const block = (parent, color, x, y, z, w, h, d, options) =>
+  part(parent, kit.box, color, x, y, z, w, h, d, options);
+const rod = (parent, color, x, y, z, r, length, options) => // standing up
+  part(parent, kit.cylinder, color, x, y, z, r, length, r, options);
+const spike = (parent, color, x, y, z, r, height, options) => // pointing up
+  part(parent, kit.cone, color, x, y, z, r, height, r, options);
+
+// Turn a shape (angles in radians) and hand it back.
+function turn(mesh, x, y, z) {
+  mesh.rotation.set(x, y, z);
+  return mesh;
+}
+
+// A rod from point a to point b ({ x, y, z } in the parent's units).
+function rodBetween(mesh, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+  const length = Math.hypot(dx, dy, dz) || 0.0001;
+  mesh.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+  mesh.scale.y = length;
+  mesh.quaternion.setFromUnitVectors(UP_3D, new THREE.Vector3(dx / length, dy / length, dz / length));
+  return mesh;
+}
+let UP_3D = null; // (0, 1, 0), made in setUp3D
+
+// A model: an outer holder in 3D units (place and turn it on the map),
+// and an inner "body" in game pixels (build the animal in it).
+function model() {
+  const outer = group();
+  const body = group(outer);
+  body.scale.setScalar(PX);
+  outer.userData.body = body;
+  return outer;
+}
+
+// Where a map spot (game pixels) is in 3D.
+function mapTo3D(px, py, height = 0) {
+  return { x: px * PX, y: height * PX, z: py * PX };
+}
+
+// Put a model at a thing's middle, on the ground (or "height" pixels up).
+function placeAt(object, x, y, height = 0) {
+  object.position.set(x * PX, height * PX, y * PX);
+}
+
+// Face a direction on the map (dx, dy). Models face +x when not turned.
+function faceDirection(object, dx, dy) {
+  object.rotation.y = -Math.atan2(dy, dx);
+}
+
+// Turn smoothly toward an angle (the short way round).
+function turnToward(current, target, amount) {
+  let diff = target - current;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  return current + diff * amount;
+}
+
+// Flash a whole model white (when hit), or back to its own colors.
+function flashModel(object, on) {
+  if (object.userData.flashing === on) return;
+  object.userData.flashing = on;
+  object.traverse(mesh => {
+    if (!mesh.isMesh || mesh.userData.noFlash) return;
+    if (on) {
+      mesh.userData.ownMaterial = mesh.material;
+      mesh.material = paint("#ffffff");
+    } else if (mesh.userData.ownMaterial) {
+      mesh.material = mesh.userData.ownMaterial;
+    }
+  });
+}
+
+// A soft round shadow on the ground (it shrinks when the thing is up in the air).
+function makeShadow(radius) {
+  const shadow = part(null, kit.disc, paint("#000000", { see: 0.3 }), 0, 0.02, 0, radius * PX);
+  shadow.userData.noFlash = true;
+  shadow.renderOrder = 1;
+  return shadow;
+}
+
+// Done with an object (it left the game): free the graphics chip memory
+// of its own shapes and materials (the shared ones stay).
+function forget3D(object) {
+  const sharedMaterials = new Set(kit.materials.values());
+  const sharedShapes = new Set(Object.values(kit).filter(v => v && v.isBufferGeometry));
+  object.traverse(o => {
+    if (o.isInstancedMesh) o.dispose();
+    if (!o.isMesh) return;
+    if (!sharedMaterials.has(o.material)) o.material.dispose();
+    if (!sharedShapes.has(o.geometry) && !o.userData.sharedShape) o.geometry.dispose();
+  });
+}
