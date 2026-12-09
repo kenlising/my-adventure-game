@@ -28,17 +28,25 @@ function makeKit() {
     disc: new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), // lying flat on the ground
     ring: new THREE.RingGeometry(0.82, 1, 40).rotateX(-Math.PI / 2),
     thinRing: new THREE.RingGeometry(0.97, 1, 48).rotateX(-Math.PI / 2), // a danger zone's edge
+    smile: new THREE.TorusGeometry(1.5, 0.35, 6, 14, Math.PI), // half a ring: a little smile
     materials: new Map(),
   };
+  // Cartoon shading: 3 flat steps of light instead of a smooth blend.
+  kit.tones = new THREE.DataTexture(new Uint8Array([110, 190, 255]), 3, 1, THREE.RedFormat);
+  kit.tones.minFilter = kit.tones.magFilter = THREE.NearestFilter;
+  kit.tones.needsUpdate = true;
+  // Cartoon outlines: dark "ink" drawn on the inside of a slightly bigger copy.
+  kit.materials.set("ink", new THREE.MeshBasicMaterial({ color: "#1d1a2b", side: THREE.BackSide }));
 }
 
 // A material for a color. Options:
 //   flat: true    flat shading (scenery)
 //   see: 0.5      see-through (0 = invisible, 1 = solid)
 //   glow: true    glows by itself (not lit by the lights): fire, lava, warnings
+//   toon: true    cartoon shading (3 flat steps of light: the animals)
 //   own: true     not shared, so it can fade on its own
 function paint(color, options = {}) {
-  const key = color + "|" + (options.flat ? "f" : "") + (options.see ?? "") + (options.glow ? "g" : "");
+  const key = color + "|" + (options.flat ? "f" : "") + (options.see ?? "") + (options.glow ? "g" : "") + (options.toon ? "t" : "");
   if (!options.own && kit.materials.has(key)) return kit.materials.get(key);
   const settings = { color };
   if (options.see !== undefined) {
@@ -48,6 +56,7 @@ function paint(color, options = {}) {
   }
   let material;
   if (options.glow) material = new THREE.MeshBasicMaterial(settings);
+  else if (options.toon) material = new THREE.MeshToonMaterial(Object.assign(settings, { gradientMap: kit.tones }));
   else material = new THREE.MeshLambertMaterial(Object.assign(settings, { flatShading: !!options.flat }));
   if (!options.own) kit.materials.set(key, material);
   return material;
@@ -164,4 +173,55 @@ function forget3D(object) {
     if (!sharedMaterials.has(o.material)) o.material.dispose();
     if (!sharedShapes.has(o.geometry) && !o.userData.sharedShape) o.geometry.dispose();
   });
+}
+
+
+// ---------------------------------------------------------------------
+// CARTOON LOOK (the animals)
+// ---------------------------------------------------------------------
+
+// A big shiny cartoon eye looking forward (+x): white, a big dark pupil,
+// and a little sparkle. r = how big.
+function cuteEye(parent, x, y, z, r) {
+  const eye = group(parent);
+  eye.position.set(x, y, z);
+  ball(eye, "#ffffff", 0, 0, 0, r * 0.75, r, r * 0.85);
+  ball(eye, "#1d1a2b", r * 0.42, -r * 0.08, 0, r * 0.5, r * 0.72, r * 0.62);
+  const sparkle = ball(eye, "#ffffff", r * 0.8, r * 0.28, -Math.sign(z || 1) * r * 0.1, r * 0.2, r * 0.24, r * 0.2, { glow: true });
+  sparkle.userData.noOutline = true;
+  return eye;
+}
+
+// Rosy cheeks.
+function blush(parent, x, y, z, r = 2) {
+  const cheek = ball(parent, "#ff8fab", x, y, z, r * 0.35, r * 0.6, r);
+  cheek.userData.noOutline = true;
+  return cheek;
+}
+
+// A little smile on the front (+x).
+function smile(parent, x, y, size = 1) {
+  const mouth = part(parent, kit.smile, "#3b1f2b", x, y, 0, size);
+  mouth.rotation.set(0, Math.PI / 2, Math.PI); // a "U", facing forward
+  mouth.userData.noOutline = true;
+  return mouth;
+}
+
+// Make a finished model cartoony: cartoon shading, and dark outlines
+// around every part bigger than "tiny". (Outlines are drawn as a slightly
+// bigger copy of each part, inside-out, in dark ink.)
+function cartoonize(root, thickness = 0.9) {
+  const meshes = [];
+  root.traverse(o => { if (o.isMesh) meshes.push(o); });
+  for (const mesh of meshes) {
+    const m = mesh.material;
+    if (m.isMeshLambertMaterial && !m.transparent) mesh.material = paint("#" + m.color.getHexString(), { toon: true });
+    const s = mesh.scale;
+    if (mesh.userData.noOutline || Math.max(s.x, s.y, s.z) < 1.2) continue;
+    const line = new THREE.Mesh(mesh.geometry, kit.materials.get("ink"));
+    line.scale.set((s.x + thickness) / s.x, (s.y + thickness) / s.y, (s.z + thickness) / s.z);
+    line.userData.noFlash = true;
+    mesh.add(line);
+  }
+  return root;
 }

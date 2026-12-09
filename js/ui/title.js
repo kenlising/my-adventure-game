@@ -154,6 +154,5 @@ function drawAnimalDetails(id, y) {
 
 // The view button: which view you have, or that 3D is on its way.
 function viewButtonLabel() {
-  if (wants3D && threeStatus === "loading") return "LOADING 3D...";
-  return using3D() ? "VIEW: 3D" : "VIEW: 2D";
+  return "VIEW: " + viewName(); // view3d/view-mode.js
 }

@@ -20,6 +20,7 @@ const scene3D = {
   renderer: null, scene: null, camera: null, sun: null,
   playerModel: null, playerShadow: null, butterGlow: null,
   heading: 0, last: null,        // which way you face, and where you were last frame
+  playerHeight: 0,               // how high you are off the ground (hops, flying)
   creatures: null, bossHolder: null,
   look: { x: 0, y: 0 },          // where the camera looks (map pixels)
   size: "",                      // the canvas size last frame
@@ -112,6 +113,11 @@ function draw3D() {
 // The camera floats above and behind you, looking down at you, and
 // glides after you instead of jumping (smoother to watch).
 function updateCamera3D() {
+  const cam = scene3D.camera;
+  const fov = usingFirstPerson() ? FP_FOV : CAMERA_FOV; // view3d/first-person.js
+  if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
+  scene3D.scene.fog.near = usingFirstPerson() ? 6 : 14;
+  scene3D.scene.fog.far = usingFirstPerson() ? 24 : 30;
   const c = centerOf(player);
   const look = scene3D.look;
   if (Math.hypot(c.x - look.x, c.y - look.y) > 6 * TILE) { look.x = c.x; look.y = c.y; } // a new stage: jump there
@@ -120,9 +126,13 @@ function updateCamera3D() {
   const wobble = shakeOffset(); // shared/effects.js
   const closer = 1.32 / camera.zoom; // phones zoom in (ui/screen-fit.js), so the camera comes closer
   const x = (look.x + wobble.x) * PX, z = (look.y + wobble.y) * PX;
-  scene3D.camera.position.set(x, CAMERA_HEIGHT * closer, z + CAMERA_BACK * closer);
-  scene3D.camera.lookAt(x, 0, z - 0.6);
-  scene3D.camera.updateMatrixWorld();
+  if (usingFirstPerson()) {
+    updateFirstPersonCamera(cam, scene3D.playerHeight); // through your eyes
+  } else {
+    cam.position.set(x, CAMERA_HEIGHT * closer, z + CAMERA_BACK * closer);
+    cam.lookAt(x, 0, z - 0.6);
+  }
+  cam.updateMatrixWorld();
   scene3D.sun.position.set(x - 5, 12, z + 4);
   scene3D.sun.target.position.set(x, 0, z);
 }
@@ -151,20 +161,24 @@ function updatePlayer3D() {
   if (player.aiming || player.throwAiming) target = Math.atan2(player.aimY, player.aimX);
   else if (Math.hypot(dx, dy) > 0.3 && Math.hypot(dx, dy) < TILE) target = Math.atan2(dy, dx);
   if (target !== null) scene3D.heading = turnToward(scene3D.heading, target, 0.3);
+  if (usingFirstPerson()) scene3D.heading = firstPerson.heading; // (so 3D carries on facing the same way)
   o.rotation.y = -scene3D.heading;
 
   const usingSkill = player.skillTime > 0;
   const height = poseAnimal3D(o, usingSkill);
+  scene3D.playerHeight = height;
   placeAt(o, c.x, c.y);
-  // Blink after getting hurt.
-  o.visible = !(player.invincibleTime > 0 && !usingSkill && frameCount % 8 < 4);
+  // Blink after getting hurt. (In first person, you ARE the camera: no body in the way.)
+  const eyes = usingFirstPerson();
+  o.visible = !eyes && !(player.invincibleTime > 0 && !usingSkill && frameCount % 8 < 4);
+  scene3D.playerShadow.visible = !eyes;
 
   const shadow = scene3D.playerShadow;
   shadow.position.set(c.x * PX, 0.02, c.y * PX);
   shadow.scale.setScalar(12 * PX * Math.max(0.4, 1 - height / 60));
 
   const glow = scene3D.butterGlow; // buttery! (blinks in the last 2 seconds)
-  glow.visible = player.butterTime > 0 && (player.butterTime > 120 || frameCount % 10 < 5);
+  glow.visible = !eyes && player.butterTime > 0 && (player.butterTime > 120 || frameCount % 10 < 5);
   glow.position.set(c.x * PX, (12 + height) * PX, c.y * PX);
 }
 
@@ -268,7 +282,10 @@ function updateBoss3D() {
 
 // Where a map spot (and a height in pixels) lands on the screen, or null if it's off screen.
 function screenSpot3D(x, y, height = 0) {
-  const v = new THREE.Vector3(x * PX, height * PX, y * PX).project(scene3D.camera);
+  const camera = scene3D.camera;
+  const v = new THREE.Vector3(x * PX, height * PX, y * PX);
+  if (v.clone().applyMatrix4(camera.matrixWorldInverse).z > -camera.near) return null; // behind the camera
+  v.project(camera);
   if (v.z > 1 || v.z < -1) return null;
   return { x: (v.x + 1) / 2 * view.width, y: (1 - v.y) / 2 * view.height };
 }
@@ -301,8 +318,9 @@ function drawOverlay3D() {
     if (s && boss.state === "dazed") drawDizzyStars(s.x, s.y + 6, 5, 30, 7, 6, 0.1);
   }
   const p = centerOf(player);
-  const me = screenSpot3D(p.x, p.y, 34);
+  const me = usingFirstPerson() ? null : screenSpot3D(p.x, p.y, 34); // (first person: your health is in the corner)
   if (me) drawHealthBar(me.x, me.y, 24 * sizeUp, player.hp / player.maxHp);
+  if (usingFirstPerson() && gameState === "playing") drawCrosshair(); // view3d/first-person.js
 
   ctx.font = "bold 18px sans-serif";
   ctx.textAlign = "center";

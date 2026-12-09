@@ -46,7 +46,7 @@ const TUTORIAL_PAGES = [
       { icon: () => drawHeartIcon(), name: "Health",
         text: "A shrimp poke costs 1, a mantis charge 2. After a hit you blink: safe for a moment. No health left = game over." },
       { icon: () => drawPauseIcon(), name: "Pause",
-        text: () => "Press " + controlName("pause") + " to pause: keep playing, save and quit, start over, sound, or the 3D view (V)." },
+        text: () => "Press " + controlName("pause") + " to pause: keep playing, save and quit, start over, sound, or the view (V: 3D, first person)." },
     ],
   },
   {

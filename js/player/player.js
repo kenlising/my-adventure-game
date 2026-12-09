@@ -73,6 +73,7 @@ function updatePlayer() {
   tick(player, "invincibleTime"); // safety time after getting hurt
   tick(player, "skillCooldown");
   updatePower(); // player/octopus.js: a copied power wears off
+  if (usingFirstPerson()) aimFirstPerson(); // view3d/first-person.js: in first person, you aim where you look
   if (player.dashTime === 0 && updateAiming()) return; // holding the skill key: standing still, aiming
 
   // Walking (sliding on ice: world/ground.js), the special skill, or a dash.
@@ -94,6 +95,7 @@ function updatePlayer() {
     player.walkTime = 0;
   }
   if (move.dx !== 0) player.facing = Math.sign(move.dx); // only left/right turns us
+  if (usingFirstPerson()) aimFirstPerson(); // (walking backwards still aims ahead)
 }
 
 // Which way the arrow keys / WASD (or the phone joystick) want to go.
@@ -101,6 +103,7 @@ function walkingKeys() {
   let dx = 0;
   let dy = 0;
   const speed = player.speed * powerSpeed(); // player/octopus.js: the speed power
+  if (usingFirstPerson()) return firstPersonWalk(speed); // view3d/first-person.js: up = forward, left/right = turn
   if (keys["arrowleft"]  || keys["a"]) dx -= speed;
   if (keys["arrowright"] || keys["d"]) dx += speed;
   if (keys["arrowup"]    || keys["w"]) dy -= speed;
@@ -131,7 +134,10 @@ function updateAiming() {
     return false;
   }
   const point = walkingKeys();
-  if (point.dx !== 0 || point.dy !== 0) {
+  if (usingFirstPerson()) { // first person: turn to aim, it goes where you look
+    aimFirstPerson();
+    player.aimMoved = true;
+  } else if (point.dx !== 0 || point.dy !== 0) {
     player.aimX = Math.sign(point.dx);
     player.aimY = Math.sign(point.dy);
     player.aimMoved = true;

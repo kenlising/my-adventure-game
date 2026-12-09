@@ -1,8 +1,10 @@
 // Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
-//  3D ANIMALS: every animal you can play, built from simple shapes
-//  (view3d/kit3d.js), like modelling clay. Each one is built facing
-//  right (+x), standing on the ground, in game pixels.
+//  3D ANIMALS: every animal you can play, as cute cartoon characters:
+//  chubby round bodies, big heads, big shiny eyes, rosy cheeks, little
+//  smiles, cartoon shading and dark outlines. Built from simple shapes
+//  (view3d/kit3d.js), like modelling clay, facing right (+x), standing
+//  on the ground, in game pixels.
 //
 //  Each builder puts the parts in "pose" (a holder that tips, hops and
 //  spins for the skills) and hands back the parts that move on their
@@ -26,119 +28,140 @@ function makeAnimal3D(id) {
   const build = ANIMAL_MODELS[id] || buildPenguin3D;
   outer.userData.pose = pose;
   outer.userData.parts = build(pose);
+  cartoonize(pose); // view3d/kit3d.js: cartoon shading and outlines
   outer.userData.animal = id;
   return outer;
 }
 
 function buildPenguin3D(p) {
-  const black = "#1a1a1a", white = "#ffffff", orange = "#f39c12";
-  ball(p, black, 0, 11, 0, 9, 12, 9);              // body
-  ball(p, white, 3.5, 10, 0, 6.5, 9.5, 7);         // belly
-  ball(p, black, 1, 23, 0, 7);                     // head
-  ball(p, white, 4, 23, 0, 4.5, 5, 5.5);           // face
-  ball(p, "#000000", 8.3, 24.5, 2.6, 1.3);         // eyes
-  ball(p, "#000000", 8.3, 24.5, -2.6, 1.3);
-  turn(spike(p, orange, 11, 22.5, 0, 1.8, 5), 0, 0, -Math.PI / 2); // beak
-  ball(p, orange, 4, 1, 4, 4, 1.5, 2.5);           // feet
-  ball(p, orange, 4, 1, -4, 4, 1.5, 2.5);
-  const left = ball(p, black, 0, 13, 8.5, 3, 7, 1.6);  // flippers
-  const right = ball(p, black, 0, 13, -8.5, 3, 7, 1.6);
+  const black = "#2a2f45", cream = "#fffaf0", orange = "#ffb347";
+  ball(p, black, 0, 9, 0, 10, 10, 10);                // round body
+  ball(p, cream, 3.8, 8.5, 0, 7, 8, 8);               // tummy
+  ball(p, black, 0.5, 21, 0, 9.5, 9, 9.5);            // big head
+  ball(p, cream, 4.6, 21, 2.7, 5.4, 6, 4.8);          // heart-shaped face
+  ball(p, cream, 4.6, 21, -2.7, 5.4, 6, 4.8);
+  cuteEye(p, 9, 22.5, 3.3, 2.5);
+  cuteEye(p, 9, 22.5, -3.3, 2.5);
+  ball(p, orange, 10.8, 19.3, 0, 2.6, 1.7, 2.3);      // round little beak
+  blush(p, 9.2, 19.4, 5.6);
+  blush(p, 9.2, 19.4, -5.6);
+  turn(spike(p, black, -1.5, 30.5, 0, 1.6, 4), 0, 0, 0.5); // a tuft on top
+  ball(p, orange, 4, 1, 4.2, 3.8, 1.6, 2.8);          // feet
+  ball(p, orange, 4, 1, -4.2, 3.8, 1.6, 2.8);
+  const left = ball(p, black, 0.5, 10, 9.6, 2.6, 6, 1.6);  // flippers
+  const right = ball(p, black, 0.5, 10, -9.6, 2.6, 6, 1.6);
   return { flippers: [left, right] };
 }
 
 function buildSeal3D(p) {
-  const grey = "#8aa2b2", pale = "#c9d6de", dark = "#3d4f5c";
-  ball(p, grey, 0, 8, 0, 13, 8, 8);                // body
-  ball(p, pale, 2, 6, 0, 11, 5.5, 7);              // belly
+  const grey = "#b8cad6", pale = "#eef3f6", dark = "#8ea7b6";
+  ball(p, grey, -3, 8, 0, 12, 8, 9);                  // chubby body
+  ball(p, pale, -1, 6, 0, 10, 5.5, 7.5);              // tummy
+  for (const [x, z] of [[-8, 4], [-4, -5], [-11, -2]]) ball(p, dark, x, 14.5, z, 2, 0.8, 2); // spots
   const head = group(p);
-  ball(head, grey, 11, 13, 0, 6.5);
-  ball(head, pale, 16, 12, 0, 3, 2.5, 3.5);        // snout
-  ball(head, "#111111", 18.6, 13, 0, 1.2);         // nose
-  ball(head, "#111111", 14.5, 15.5, 2.6, 1.3);     // eyes
-  ball(head, "#111111", 14.5, 15.5, -2.6, 1.3);
+  ball(head, grey, 8.5, 14, 0, 8.5);                  // big round head
+  ball(head, pale, 15, 12, 2, 2.6, 2.3, 2.6);         // puffy muzzle
+  ball(head, pale, 15, 12, -2, 2.6, 2.3, 2.6);
+  ball(head, "#3d2b2b", 17.2, 13.5, 0, 1.5, 1.1, 1.7); // nose
+  cuteEye(head, 14.3, 16.3, 3.7, 2.3);
+  cuteEye(head, 14.3, 16.3, -3.7, 2.3);
+  blush(head, 14, 12.6, 5.6);
+  blush(head, 14, 12.6, -5.6);
   const flippers = [
-    turn(ball(p, dark, 6, 3, 7.5, 4, 1.5, 2.5), 0, 0.4, 0),
-    turn(ball(p, dark, 6, 3, -7.5, 4, 1.5, 2.5), 0, -0.4, 0),
+    turn(ball(p, dark, 4, 2.5, 8, 4, 1.4, 2.6), 0, 0.4, 0),
+    turn(ball(p, dark, 4, 2.5, -8, 4, 1.4, 2.6), 0, -0.4, 0),
   ];
-  turn(ball(p, dark, -14, 4, 3, 4, 1.5, 2.5), 0, -0.5, 0); // tail flippers
-  turn(ball(p, dark, -14, 4, -3, 4, 1.5, 2.5), 0, 0.5, 0);
+  turn(ball(p, dark, -15, 4, 3, 3.6, 1.4, 2.6), 0, -0.5, 0); // tail flippers
+  turn(ball(p, dark, -15, 4, -3, 3.6, 1.4, 2.6), 0, 0.5, 0);
   return { head, flippers };
 }
 
 function buildPuffin3D(p) {
-  const black = "#1c1c1c", white = "#f2f2f2", orange = "#ff7f27";
-  ball(p, black, 0, 10, 0, 8.5, 10, 8);            // body
-  ball(p, "#ffffff", 3, 9, 0, 6, 8, 6.5);          // belly
-  ball(p, black, 2, 20, 0, 6.5);                   // head
-  ball(p, white, 4.5, 20.5, 0, 4, 4.5, 5.2);       // face
-  ball(p, "#000000", 7, 22, 2.6, 1.1);             // eyes
-  ball(p, "#000000", 7, 22, -2.6, 1.1);
-  ball(p, "#f7c948", 7.8, 19.5, 0, 1.2, 3, 1.8);   // beak: yellow base...
-  const beak = turn(spike(p, "#e8492c", 10.5, 19.5, 0, 3.2, 6), 0, 0, -Math.PI / 2); // ...big red-orange tip
-  beak.scale.z = 1.8;
-  ball(p, orange, 3, 1, 3.5, 3.5, 1.5, 2.2);       // feet
-  ball(p, orange, 3, 1, -3.5, 3.5, 1.5, 2.2);
-  const left = ball(p, black, -1, 12, 8, 5, 7, 1.5); // wings
-  const right = ball(p, black, -1, 12, -8, 5, 7, 1.5);
+  const black = "#2b2b33", white = "#fbfbfb", orange = "#ff8a3d";
+  ball(p, black, 0, 9, 0, 9, 9.5, 9);                 // round body
+  ball(p, white, 3.4, 8, 0, 6.6, 7.5, 7.2);           // tummy
+  ball(p, black, 1.5, 20, 0, 8.6);                    // big head
+  ball(p, white, 4.6, 20, 0, 5.6, 6.2, 7.2);          // white face
+  cuteEye(p, 9, 21.8, 3.4, 2.2);
+  cuteEye(p, 9, 21.8, -3.4, 2.2);
+  ball(p, "#ffd23f", 9.2, 18.4, 0, 1.3, 3.4, 2.5);    // big colorful beak: yellow...
+  ball(p, "#ff5a36", 11.3, 18.4, 0, 3, 3.3, 2.1);     // ...and red-orange
+  blush(p, 8.4, 17.4, 5.6);
+  blush(p, 8.4, 17.4, -5.6);
+  ball(p, orange, 3, 1, 3.6, 3.6, 1.6, 2.6);          // feet
+  ball(p, orange, 3, 1, -3.6, 3.6, 1.6, 2.6);
+  const left = ball(p, black, -0.5, 10.5, 8.6, 4.2, 6.2, 1.6); // wings
+  const right = ball(p, black, -0.5, 10.5, -8.6, 4.2, 6.2, 1.6);
   return { wings: [left, right] };
 }
 
 function buildOctopus3D(p) {
-  const purple = "#8e44ad", light = "#a569bd";
-  turn(ball(p, purple, -2, 15, 0, 9, 10.5, 9), 0, 0, 0.3); // head
-  ball(p, "#ffffff", 5.5, 13, 3.6, 2.6);           // eyes
-  ball(p, "#ffffff", 5.5, 13, -3.6, 2.6);
-  ball(p, "#2c0b3f", 7.6, 13, 3.8, 1.3);
-  ball(p, "#2c0b3f", 7.6, 13, -3.8, 1.3);
-  // Eight wavy tentacles around the bottom, three blobs each.
+  const purple = "#b26bd8", light = "#d9a7f2";
+  turn(ball(p, purple, -1, 14, 0, 11, 11.5, 11), 0, 0, 0.2); // big round head
+  for (const [x, y, z] of [[-6, 21, 4], [-3, 24, -3], [-8, 17, -6]]) ball(p, light, x, y, z, 1.8, 1.2, 1.8); // spots
+  cuteEye(p, 8.6, 13.5, 4.2, 2.9);
+  cuteEye(p, 8.6, 13.5, -4.2, 2.9);
+  blush(p, 8.7, 9.8, 7.2);
+  blush(p, 8.7, 9.8, -7.2);
+  smile(p, 10.3, 10, 0.9);
+  // Eight chubby tentacles, curling up at the tips.
   const tentacles = [];
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
     const arm = group(p);
     arm.rotation.y = a;
-    ball(arm, purple, 5, 5, 0, 3.4);
-    ball(arm, light, 9, 3, 0, 2.7);
-    ball(arm, light, 12.5, 1.6, 0, 2);
+    ball(arm, purple, 6, 3.8, 0, 3.6);
+    ball(arm, purple, 10, 2.6, 0, 3);
+    ball(arm, purple, 13.5, 2.3, 0, 2.4);
+    ball(arm, light, 15.5, 4, 0, 1.8);
     tentacles.push(arm);
   }
   return { tentacles };
 }
 
 function buildTurtle3D(p) {
-  const shell = "#2e6b33", skin = "#58a65c";
-  ball(p, "#c9a66b", 0, 5, 0, 13, 2.5, 12);        // rim under the shell
-  ball(p, shell, 0, 7, 0, 12, 8, 11);              // shell
-  for (const [x, z] of [[0, 0], [-5, 5], [5, 5], [-5, -5], [5, -5]]) {
-    ball(p, "#3f8a45", x, 13.5 - Math.abs(x) * 0.25, z, 3.6, 1.6, 3.6, { flat: true }); // plates on top
+  const shell = "#3fae5a", plate = "#5fcf73", skin = "#8fdc8a";
+  ball(p, "#f4d58d", 0, 5.5, 0, 13, 2.6, 12);         // rim under the shell
+  ball(p, shell, 0, 9, 0, 12, 9, 11);                 // round shell
+  for (const [x, z] of [[0, 0], [-6, 5], [6, 5], [-6, -5], [6, -5]]) {
+    ball(p, plate, x, 16.5 - Math.abs(x) * 0.35, z, 3.6, 1.6, 3.6); // plates on top
   }
   const head = group(p);
-  ball(head, skin, 14, 7, 0, 4.5, 4, 4);
-  ball(head, "#000000", 17.3, 8.5, 2, 0.9);
-  ball(head, "#000000", 17.3, 8.5, -2, 0.9);
+  ball(head, skin, 13.5, 9.5, 0, 5.8, 5.4, 5.4);      // big head
+  cuteEye(head, 17.4, 11.2, 2.6, 1.9);
+  cuteEye(head, 17.4, 11.2, -2.6, 1.9);
+  blush(head, 17.2, 8.2, 4.2, 1.6);
+  blush(head, 17.2, 8.2, -4.2, 1.6);
+  smile(head, 19.1, 8.4, 0.7);
   const legs = group(p);
-  turn(ball(legs, skin, 7, 3, 11, 5, 1.5, 3), 0, 0.5, 0);
-  turn(ball(legs, skin, 7, 3, -11, 5, 1.5, 3), 0, -0.5, 0);
-  ball(legs, skin, -7, 3, 10, 3.5, 1.5, 2.5);
-  ball(legs, skin, -7, 3, -10, 3.5, 1.5, 2.5);
-  turn(spike(legs, skin, -14, 4, 0, 1.5, 4), 0, 0, Math.PI / 2); // tail
+  ball(legs, skin, 7, 3, 11, 4, 2.4, 3.2);            // chubby legs
+  ball(legs, skin, 7, 3, -11, 4, 2.4, 3.2);
+  ball(legs, skin, -7, 3, 10, 3.4, 2.2, 3);
+  ball(legs, skin, -7, 3, -10, 3.4, 2.2, 3);
+  turn(spike(legs, skin, -14, 5, 0, 1.6, 4), 0, 0, Math.PI / 2); // tail
   return { head, legs };
 }
 
 function buildOrca3D(p) {
-  const black = "#1c1c24", white = "#ffffff";
-  ball(p, black, 0, 9, 0, 15, 8, 8);               // body
-  ball(p, white, 3, 6, 0, 11, 4.5, 6);             // belly
-  ball(p, white, 9, 12, 5.6, 3.2, 1.8, 1.2);       // eye patches
-  ball(p, white, 9, 12, -5.6, 3.2, 1.8, 1.2);
-  const fin = turn(spike(p, black, -1, 19, 0, 3.5, 10), 0, 0, 0.35); // tall dorsal fin...
-  fin.scale.z = 1.1; // ...and thin
-  turn(ball(p, black, 5, 3, 8, 4, 1.2, 3), 0, 0.4, 0); // side fins
-  turn(ball(p, black, 5, 3, -8, 4, 1.2, 3), 0, -0.4, 0);
+  const black = "#22263a", white = "#ffffff";
+  ball(p, black, 0, 9.5, 0, 14, 9, 9);                // chubby body
+  ball(p, white, 3, 6.5, 0, 11, 5.5, 7);              // tummy
+  ball(p, white, 7, 13.5, 6.3, 3.6, 2.2, 1.4);        // eye patches
+  ball(p, white, 7, 13.5, -6.3, 3.6, 2.2, 1.4);
+  cuteEye(p, 12, 12.5, 3.8, 1.9);
+  cuteEye(p, 12, 12.5, -3.8, 1.9);
+  blush(p, 12.7, 8.8, 5.6);
+  blush(p, 12.7, 8.8, -5.6);
+  smile(p, 14.2, 8.9, 0.8);
+  const fin = turn(spike(p, black, -2, 20, 0, 3.6, 9), 0, 0, 0.35); // dorsal fin...
+  fin.scale.z = 1.3; // ...thin
+  turn(ball(p, black, 4, 3.5, 9, 3.6, 1.2, 3), 0, 0.4, 0); // round side fins
+  turn(ball(p, black, 4, 3.5, -9, 3.6, 1.2, 3), 0, -0.4, 0);
   const tail = group(p);
-  tail.position.set(-13, 9, 0);
-  ball(tail, black, -3, 0, 0, 6, 4, 4);
-  turn(ball(tail, black, -9, 1, 4.5, 3, 1, 5), 0, 0.5, 0); // flukes
-  turn(ball(tail, black, -9, 1, -4.5, 3, 1, 5), 0, -0.5, 0);
+  tail.position.set(-12, 9.5, 0);
+  ball(tail, black, -3, 0, 0, 5, 3.6, 3.6);
+  turn(ball(tail, black, -8.5, 1, 4.5, 2.6, 1, 4.6), 0, 0.5, 0); // flukes
+  turn(ball(tail, black, -8.5, 1, -4.5, 2.6, 1, 4.6), 0, -0.5, 0);
   return { tail };
 }
 

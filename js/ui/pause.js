@@ -19,7 +19,7 @@ const PAUSE_OPTIONS = [
   { label: () => (stage >= 2 ? "Save & quit" : "Quit to title"), pick: () => saveAndQuit() }, // core/save.js
   { label: () => "Start over", pick: () => restartGame() },                                  // ui/screens.js
   { label: () => "Sound: " + (muted ? "OFF" : "ON"), pick: () => toggleMute() },              // shared/sound.js
-  { label: () => "View: " + (using3D() ? "3D" : "2D"), pick: () => toggleView() },             // view3d/view-mode.js
+  { label: () => "View: " + viewName(), pick: () => toggleView() },                         // view3d/view-mode.js
 ];
 
 let pauseChoice = 0; // which button is highlighted
