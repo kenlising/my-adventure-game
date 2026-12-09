@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  PLAYER DRAWING: draws you, whichever animal you are.
 //  Each animal draws ITSELF facing right, centered on (0, 0) (see

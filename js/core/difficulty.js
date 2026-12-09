@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  DIFFICULTY: the game gets harder slowly, stage by stage.
 //    Stages 1-5   EASY    (stage 1 is the easiest of all)

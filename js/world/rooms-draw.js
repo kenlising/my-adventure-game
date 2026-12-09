@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SPECIAL ROOMS DRAWING: nests, cracked walls, trap bars, gifts, and
 //  the darkness in dark rooms. (How they work: world/rooms.js.)

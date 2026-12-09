@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SHARED: SHAPES - small drawing helpers used everywhere.
 //  They use the current fillStyle / strokeStyle / lineWidth.

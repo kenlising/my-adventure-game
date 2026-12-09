@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  OCTOPUS DRAWING: the octopus, its gobbling tentacle, and what its
 //  copied power looks like. (How it works: player/octopus.js.)

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SCREENS: the score, starting and ending a game, and the game-over
 //  screen. (The title screen is ui/title.js, the pause menu ui/pause.js,

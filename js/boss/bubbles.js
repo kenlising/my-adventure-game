@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  BUBBLES: the bosses' bubble sprays, the Jellyfish Queen's baby
 //  jellyfish (which drift after you), and pistol shrimp shots.

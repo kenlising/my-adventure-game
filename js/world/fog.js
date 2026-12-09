@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  FOG OF WAR: the minimap starts empty and fills in as you explore.
 //  Everything within FOG_REVEAL_RADIUS tiles of the penguin gets

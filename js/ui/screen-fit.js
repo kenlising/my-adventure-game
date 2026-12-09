@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SCREEN FIT: make the game fit whatever screen it's on, from a small
 //  phone to a big monitor, and re-fit when the window changes size or

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  MINIMAP: a tiny version of the map in the top-right corner. Only
 //  shows places you've explored (see world/fog.js).

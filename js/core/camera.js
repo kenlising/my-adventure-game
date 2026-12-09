@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  CAMERA: always keeps the player in the middle of the screen. Near the
 //  map's edge, you see solid rock past it (drawn by world/map-draw.js).

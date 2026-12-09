@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  MINI BOSSES: GIANT shrimp that guard a big room on some stages
 //    Stage 8  - the GIANT MANTIS SHRIMP: charges faster and harder (and

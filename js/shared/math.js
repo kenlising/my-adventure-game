@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SHARED: MATH - small number and list helpers used all over the game.
 //    randInt(min, max)    a random whole number from min to max

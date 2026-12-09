@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SAVE: everything the game keeps in the browser between visits
 //  ("localStorage"):

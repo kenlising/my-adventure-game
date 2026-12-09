@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  OCTOPUS (free it from the Jellyfish Queen's cage, stage 10)
 //  SKILL - GOBBLE: a tentacle shoots out and EATS a shrimp (or a sea

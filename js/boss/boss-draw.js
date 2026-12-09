@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  DRAWING THE BOSSES: the Prawn King, the Jellyfish Queen and the
 //  Lobster Emperor, their attack warnings (circles, "!", glows,

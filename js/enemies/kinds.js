@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  ENEMY KINDS: every kind of enemy describes itself here, in one place.
 //  The rest of the code asks "what does this kind do?" instead of

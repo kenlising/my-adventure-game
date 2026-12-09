@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  BOSSES: one on every 5th stage (see world/map.js), each different:
 //    Stage 5  - the PRAWN KING

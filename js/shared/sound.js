@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SHARED: SOUND - sound effects
 //    playSound("ice")  plays one of the sound files in the sounds folder

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  HOW TO PLAY (drawing): one page of the guide, and the little pictures
 //  next to each item. (The pages themselves are in ui/tutorial.js.)

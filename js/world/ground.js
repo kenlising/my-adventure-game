@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  GROUND: patches of special ground, depending on the stage's theme
 //  (world/themes.js):

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SHRIMP: making shrimp, and the main update that runs every shrimp.
 //  Put them on the map with:  H = swims left/right,  V = swims up/down

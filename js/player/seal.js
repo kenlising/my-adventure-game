@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SEAL (free it from the Prawn King's cage, stage 5): lots of health, but slower.
 //  SKILL - BOUNCE: a big hop forward. Nothing can hurt you in the air,

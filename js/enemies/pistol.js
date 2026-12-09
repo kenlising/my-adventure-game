@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  PISTOL SHRIMP (blue-violet, from stage 3): its giant claw glows, then
 //  SNAPS to shoot a fast bubble. A buttered one shoots enemies instead.

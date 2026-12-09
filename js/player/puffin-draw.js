@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  PUFFIN DRAWING: the puffin, and its flying pose.
 //  (Where and which way it's drawn: player/player-draw.js.)

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SEA URCHINS (from stage 2): purple spiky balls stuck to the floor
 //  (tile "U" on the map). Nobody can walk through one (like a wall),

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SHARED: COLLISION - helpers for checking tiles, walls, and touching
 //  Any "thing" here (player, shrimp, ice cube...) is an object with

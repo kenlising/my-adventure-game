@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  MANTIS SHRIMP (teal, from stage 2): spots you, winds up, then CHARGES
 //  in a straight line for 2 damage. Dazed (and harmless) if it crashes

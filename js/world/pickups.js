@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  PICKUPS: ice cubes, chili peppers, and butter.
 //  They appear at random spots the penguin can walk to, and come back

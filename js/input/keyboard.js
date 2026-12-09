@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  INPUT: keep track of the keyboard
 //    keys["a"]         is true the whole time A is HELD down

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  HUD ("heads-up display"): the info panel in the top-left corner,
 //  and the message bar along the bottom.

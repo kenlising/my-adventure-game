@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  PLAYER: you! Position, health, what you're carrying, walking, using
 //  your animal's special skill, and getting hurt.

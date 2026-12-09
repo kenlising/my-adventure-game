@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  HINTS: helpful tips that show up ONCE, the first time something
 //  happens (like the first time you see a mantis shrimp).

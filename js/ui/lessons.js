@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  LESSONS: at the START of a stage (never in the middle of the action),
 //  the game pauses and shows short pages about the new things on THIS

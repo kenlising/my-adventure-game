@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  CONFIG: basic setup and shared game state
 //  Loaded FIRST, because every other file uses these.
@@ -30,6 +31,7 @@ const skipTitle = typeof location !== "undefined" && String(location.search).inc
 let gameState = skipTitle ? "playing" : "title";
 
 const GAME_TITLE = "My Adventure Game"; // shown on the title screen
+const GAME_AUTHOR = "kenlising";         // who made it (see LICENSE)
 let frameCount = 0; // goes up by 1 every frame (about 60 per second); handy for animations
 
 // The camera: which part of the (big) map is on screen.

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  MAP DRAWING: the map itself: floor, special ground, walls, the door,
 //  the key, the treasure chest, the stairs, sea urchins, and the special

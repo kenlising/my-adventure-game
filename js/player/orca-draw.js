@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  ORCA DRAWING: the orca and its waves (how it works: player/orca.js)
 // =====================================================================

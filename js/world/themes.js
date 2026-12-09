@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  THEMES: every stage has its own look, and its own special ground
 //  (see world/ground.js):

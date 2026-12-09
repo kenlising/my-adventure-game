@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  BANNER: a wide band across the screen with a big title and a smaller
 //  line under it, like "TRAP ROOM!!!" / "Kill all enemies to escape".

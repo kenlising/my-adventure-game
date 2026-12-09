@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SHARED: MOTION - moving things around the map.
 //  Used by the penguin, shrimp and the boss alike.

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  ENEMY MOVEMENT: how shrimp get around
 //    patrol  - swim back and forth along a line (H or V)

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  PENGUIN (you start with it): balanced health and speed.
 //  SKILL - BELLY DIVE: flop onto your belly and slide super fast in the

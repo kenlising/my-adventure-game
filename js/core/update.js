@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  UPDATE: game logic, runs about 60 times per second.
 //  This file decides the ORDER things happen in each frame; each part

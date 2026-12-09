@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  TOUCH CONTROLS (drawing): the joystick and the buttons on phones and
 //  tablets, and the "please turn your phone sideways" screen.

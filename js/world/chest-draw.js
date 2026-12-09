@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  TREASURE CHEST (drawing): the HEAL / UPGRADE choice, the spinning
 //  wheel, and the opened chest on the map. (How they work: world/chest.js.)

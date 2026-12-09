@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  WEAPONS: ice cubes and chili fire breath
 //    They appear randomly on the map (see world/pickups.js)

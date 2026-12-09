@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  HERMIT CRAB (from stage 4): hides in a shell. Ice bounces off it, and
 //  the shell halves damage from shrimp attacks. Use fire!

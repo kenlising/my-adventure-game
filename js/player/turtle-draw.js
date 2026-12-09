@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SEA TURTLE DRAWING (how it works: player/turtle.js)
 // =====================================================================

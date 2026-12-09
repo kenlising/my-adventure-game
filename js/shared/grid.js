@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SHARED: GRID - working with map tiles.
 //    makeGrid(cols, rows, fn)       a new grid, each tile = fn(col, row)

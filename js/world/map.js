@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  MAP: a brand-new random level every game!
 //  Each character is one tile (square):

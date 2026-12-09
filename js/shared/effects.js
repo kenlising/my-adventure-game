@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SHARED: EFFECTS - "game feel": little things that make actions feel good
 //    shake(strength, frames)      - wobble the screen

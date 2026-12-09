@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  ORCA (beat the final boss to unlock it): the champion. Fast and strong.
 //  SKILL - TIDAL WAVE: a slap of the tail sends a big wave the way you aim.

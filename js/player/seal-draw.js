@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SEAL DRAWING: the seal, and its bounce pose.
 //  (Where and which way it's drawn: player/player-draw.js.)

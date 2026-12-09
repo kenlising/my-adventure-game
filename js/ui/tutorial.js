@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  HOW TO PLAY: a picture guide to everything in the game, page by page.
 //  Open it from the title screen (H, or the HOW TO PLAY button) or from

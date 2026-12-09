@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  DRAW: paint everything on the screen, ~60 times per second.
 //  This file decides the ORDER things are drawn in (later things are

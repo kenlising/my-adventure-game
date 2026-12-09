@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  STAGE: the staircase, and going to the next stage
 //    - After you take an upgrade from the chest (world/chest.js), a staircase

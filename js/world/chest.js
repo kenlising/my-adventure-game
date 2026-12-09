@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  TREASURE CHEST: open it (tile "T") and the game pauses so you can
 //  choose your reward:

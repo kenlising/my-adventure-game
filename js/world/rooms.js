@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SPECIAL ROOMS (from stage 2): some rooms on each map are different.
 //    SHRIMP NEST (tile "N") - hatches a shrimp every few seconds until

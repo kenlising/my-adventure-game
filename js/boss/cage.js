@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  THE CAGE: an animal is locked in a cage (tile "Z"), guarded by a boss:
 //    Stage 5  - the SEAL     (the Prawn King, in the corner of his arena)

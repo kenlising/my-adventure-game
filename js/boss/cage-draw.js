@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  THE CAGE (drawing): the caged animal behind bars with a padlock, and
 //  the cage key. (How they work: boss/cage.js.) Drawn by drawTile in

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  PAUSE MENU: P, Esc, or the II button on phones.
 //    UP / DOWN to choose, ENTER to pick. P or Esc keeps playing.

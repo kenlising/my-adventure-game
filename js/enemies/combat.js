@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  ENEMY COMBAT: hurting, freezing, cooking and shattering shrimp,
 //  and buttered shrimp fighting for you.

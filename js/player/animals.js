@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  ANIMALS: who you can play as. Each animal has its own health, speed
 //  and SPECIAL SKILL (SHIFT, or the skill button on phones), and new

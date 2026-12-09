@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  PUFFIN (free it from the Giant Mantis Shrimp's cage, stage 8): fast, but not much health.
 //  SKILL - FLUTTER: fly for a moment, steering wherever you like (or

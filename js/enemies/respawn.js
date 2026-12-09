@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  RESPAWNING: every time a shrimp dies, a new one of the same kind
 //  shows up later, far from the penguin and off-screen.

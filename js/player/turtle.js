@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SEA TURTLE (free it from the Giant Pistol Shrimp's cage, stage 13):
 //  the toughest animal, but slow.

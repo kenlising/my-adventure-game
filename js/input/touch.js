@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  TOUCH: play on a phone or tablet!
 //    Left thumb  - drag anywhere on the left half to move (a joystick

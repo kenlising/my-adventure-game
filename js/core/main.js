@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  MAIN: the game loop. Update, draw, repeat forever.
 //  This is the heartbeat of every video game. It never stops: even if a

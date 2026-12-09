@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  SHARED: PROJECTILES - things that fly: ice cubes, flames, bubbles.
 //  A projectile is { x, y, size, dx, dy } plus, optionally:

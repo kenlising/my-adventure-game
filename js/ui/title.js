@@ -1,3 +1,4 @@
+// Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
 //  TITLE SCREEN: pick your animal, then start a new game, or continue
 //  your saved game (core/save.js).
@@ -102,6 +103,7 @@ function drawTitleScreen() {
     drawMenuButton(buttons.continue, "CONTINUE: Stage " + save.stage + " · " + ANIMALS[save.animal].name, false);
   }
   drawMenuButton(buttons.howTo, "HOW TO PLAY", false);
+  centerText("© 2026 " + GAME_AUTHOR + "  ·  All rights reserved", view.height - 14, 12, "#888888");
 }
 
 // One animal's card: the animal and its name. Locked animals are just a
