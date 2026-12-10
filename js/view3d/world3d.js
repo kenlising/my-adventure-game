@@ -56,7 +56,7 @@ function buildWorld3D(scene) {
   world3D.kelpSpots = [];
 
   const rows = map.length, cols = map[0].length;
-  const floors = [], walls = [], darks = [];
+  const floors = [], walls = [], darks = [], plainFloor = [];
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const tile = map[row][col];
@@ -80,6 +80,7 @@ function buildWorld3D(scene) {
         if (inDarkRoom(col, row)) darks.push({ col, row, color: floor });
         else floors.push({ col, row, color: floor, glow: ground === "lava" });
       }
+      if (tile === "." && !ground && !inDarkRoom(col, row)) plainFloor.push({ col, row });
       if (tile !== "." && tile !== "P" && tile !== "H" && tile !== "V") addSpecialTile3D(root, tile, col, row);
     }
   }
@@ -93,6 +94,9 @@ function buildWorld3D(scene) {
 
   // Walls: blocks.
   addTiles3D(root, walls, WALL_HEIGHT, WALL_HEIGHT / 2, paint("#ffffff", { flat: true }));
+
+  // Little things on the floor, to make it pretty (view3d/decor3d.js).
+  addDecorations3D(root, plainFloor);
 
   // Past the map's edge: a big slab of rock, so it looks like more cave.
   const w = cols * TILE, h = rows * TILE, edge = 40 * TILE;
@@ -120,7 +124,8 @@ function addTiles3D(root, tiles, height, y, material) {
     m.makeScale(1, height * PX, 1);
     m.setPosition(t.col + 0.5, y * PX, t.row + 0.5);
     mesh.setMatrixAt(i, m);
-    mesh.setColorAt(i, color.set(t.color));
+    const shade = 0.93 + tileNoise(t.col, t.row, 7) * 0.12; // a tiny bit lighter or darker
+    mesh.setColorAt(i, color.set(t.color).multiplyScalar(shade));
   });
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -264,9 +269,13 @@ function addSpecialTile3D(root, tile, col, row) {
       inside.scale.setScalar(0.8);
       inside.rotation.y = -Math.PI / 2;
       outer.add(inside);
-      world3D.animated.push({ object: inside, step: o => { o.position.y = Math.abs(Math.sin(frameCount * 0.12)) * 3 * PX; } });
+      world3D.animated.push({ object: inside, step: o => {
+        o.position.y = Math.abs(Math.sin(frameCount * 0.12)) * 3 * PX; // hopping: let me out!
+        blinkEyes(o); // view3d/animals3d.js
+      } });
     }
     if (!player.hasCageKey) block(p, "#ffd700", 0, 10, 15, 8, 7, 2); // padlock
   }
+  if (tile !== "S" && tile !== "C") cartoonize(p, 0.8); // view3d/kit3d.js: cartoon outlines (not on holes and cracks)
   root.add(outer);
 }

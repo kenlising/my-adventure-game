@@ -30,7 +30,18 @@ function makeAnimal3D(id) {
   outer.userData.parts = build(pose);
   cartoonize(pose); // view3d/kit3d.js: cartoon shading and outlines
   outer.userData.animal = id;
+  outer.userData.eyes = [];
+  pose.traverse(o => { if (o.userData.isEye) outer.userData.eyes.push(o); });
+  outer.userData.nextBlink = frameCount + 60 + Math.random() * 120;
   return outer;
+}
+
+// Blink now and then (every 2 to 5 seconds, for about a tenth of a second).
+function blinkEyes(object) {
+  const d = object.userData;
+  if (frameCount > d.nextBlink + 7) d.nextBlink = frameCount + 120 + Math.random() * 180;
+  const closed = frameCount >= d.nextBlink;
+  for (const eye of d.eyes) eye.scale.y = closed ? 0.12 : 1;
 }
 
 function buildPenguin3D(p) {
@@ -222,5 +233,13 @@ function poseAnimal3D(object, usingSkill) {
     parts.wings[0].rotation.x = 0.15;
     parts.wings[1].rotation.x = -0.15;
   }
+
+  // Squash and stretch: a bouncy walk, gentle breathing when standing
+  // still, and the seal squashes down to jump and when it lands.
+  let squash = 0;
+  if (!usingSkill) squash = walk ? Math.sin(walk * 0.6) * 0.05 : Math.sin(frameCount * 0.06) * 0.025;
+  else if (id === "seal") squash = progress < 0.15 || progress > 0.85 ? -0.12 : 0.08;
+  if (!(usingSkill && id === "octopus")) pose.scale.set(1 - squash * 0.6, 1 + squash, 1 - squash * 0.6);
+  blinkEyes(object);
   return height;
 }

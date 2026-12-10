@@ -30,6 +30,7 @@ function setUpThings3D(scene) {
   things3D.aim = makeAimArrow3D();
   things3D.tentacle = makeTentacle3D();
   things3D.warnings = makeBossWarnings3D();
+  things3D.air = setUpAir3D(things3D.root); // view3d/decor3d.js: bubbles, snow or sparks
 }
 
 // Keep one 3D object for each thing in a list.
@@ -108,6 +109,7 @@ function updateThings3D() {
     o.material.opacity = r.life / RING_TIME;
   });
   updateParticles3D();
+  updateAir3D(things3D.air);
   updateAimArrow3D();
   updateTentacle3D();
   updateBossWarnings3D();
@@ -129,6 +131,7 @@ function makePickup3D(item) {
     block(p, "#f7dc6f", 0, 1.5, 0, 12, 7, 8);
     block(p, "#fff3b0", 0, 5.2, 0, 11, 0.6, 7);
   }
+  cartoonize(p, 0.7);
   o.add(makeShadow(8));
   return o;
 }

@@ -1,51 +1,72 @@
 // Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
-//  3D SHRIMP AND BOSSES, built from simple shapes (view3d/kit3d.js),
-//  facing right (+x), in game pixels.
+//  3D SHRIMP AND BOSSES, as cartoon characters (like the animals: big
+//  shiny eyes, rosy cheeks, cartoon shading and outlines). The ones to
+//  watch out for (mantis shrimp, mini bosses, bosses) have grumpy
+//  eyebrows; your buttered friends smile. Built from simple shapes
+//  (view3d/kit3d.js), facing right (+x), in game pixels.
 //    makeShrimp3D   every kind of shrimp (and the mini bosses, bigger),
 //                   in its colors for normal / frozen / buttered, or
 //                   cooked on a plate
 //    makeBoss3D     the Prawn King, the Jellyfish Queen, the Lobster Emperor
 // =====================================================================
 
-// A shrimp's body: an arched row of round segments, a tail fan, legs,
-// eyes and long antennae. Hands back the tail (it wags) and the legs.
-function shrimpBody3D(p, body, outline) {
-  for (const [x, y, r] of [[-9, 5, 3.5], [-5.5, 7, 4.2], [-1.5, 8, 4.8], [3, 8, 5.2], [8, 7, 5.6]]) {
+// A shrimp's body: an arched row of round segments with a big round
+// head, a tail fan, legs, big eyes and long antennae.
+// mood: "grumpy" (eyebrows), "happy" (a smile), "cooked" (eyes shut) or nothing.
+// Hands back the tail (it wags) and the legs.
+function shrimpBody3D(p, body, outline, mood) {
+  for (const [x, y, r] of [[-9.5, 5, 3.8], [-6, 7, 4.6], [-1.8, 8, 5.2], [2.8, 8.4, 5.7], [8.5, 8, 6.6]]) {
     ball(p, body, x, y, 0, r, r * 0.95, r * 0.9);
   }
   const tail = group(p);
-  tail.position.set(-12, 4.5, 0);
+  tail.position.set(-12.5, 4.5, 0);
   ball(tail, body, -1.5, 0, 0, 3.5, 1, 4.5);       // tail fan
   ball(tail, outline, -3, 0, 0, 1.5, 1.1, 3.5);
   const legs = [];
   for (const x of [-4, 0, 4]) {
     for (const side of [1, -1]) {
       const leg = turn(rod(p, outline, x, 2.5, side * 3.5, 0.6, 5), side * 0.5, 0, 0);
+      leg.userData.noOutline = true;
       legs.push(leg);
     }
   }
-  ball(p, "#000000", 11, 10, 3, 1.4);              // eyes
-  ball(p, "#000000", 11, 10, -3, 1.4);
-  for (const side of [1, -1]) {                    // antennae, up and forward
-    const antenna = turn(rod(p, outline, 17, 12, side * 1.8, 0.5, 13), side * 0.25, 0, -1.0);
+  for (const side of [1, -1]) {
+    if (mood === "cooked") {                       // eyes shut: - -
+      block(p, "#1d1a2b", 14, 10.5, side * 3.1, 1, 0.6, 2.4).userData.noOutline = true;
+    } else {
+      cuteEye(p, 13.6, 10.5, side * 3.1, 2);       // view3d/kit3d.js
+      blush(p, 13, 6.8, side * 5.2, 1.6);
+      if (mood === "grumpy") brow(p, 14.2, 13.4, side * 3.1, 2, side);
+    }
+    const antenna = turn(rod(p, outline, 19, 13, side * 1.8, 0.5, 13), side * 0.25, 0, -1.0); // up and forward
     antenna.position.z = side * 3;
+    antenna.userData.noOutline = true;
   }
+  if (mood === "happy") smile(p, 15, 6.4, 0.7);
   return { tail, legs };
 }
 
 // Extra parts some kinds have.
 function shrimpExtras3D(p, kindName, body, outline) {
   if (/mantis/i.test(kindName)) {         // two folded claws at the front, ready to strike
-    for (const side of [1, -1]) turn(ball(p, outline, 12.5, 5.5, side * 4, 4.5, 1.6, 1.6), 0, side * 0.3, 0.5);
-    ball(p, "#7dff7d", 11, 11.5, 0, 1.6, 1.2, 1.2); // a bright crest
+    for (const side of [1, -1]) turn(ball(p, outline, 13, 4.5, side * 4.5, 4.5, 1.6, 1.6), 0, side * 0.3, 0.5);
+    ball(p, "#7dff7d", 7, 14.5, 0, 1.8, 1.3, 1.3); // a bright crest
   } else if (/pistol/i.test(kindName)) {  // one big snapping claw
-    ball(p, outline, 13, 6, 5, 6, 3.6, 3.6);
-    turn(spike(p, outline, 19, 6, 5, 1.8, 5), 0, 0, -Math.PI / 2);
-  } else if (/hermit/i.test(kindName)) {  // a spiral shell on its back
-    turn(spike(p, "#d7a86e", -4, 13, 0, 7, 13, { flat: true }), 0, 0, 1.1);
-    ball(p, "#b9874d", -1, 10, 0, 6, 5, 6, { flat: true });
+    ball(p, outline, 13, 5, 6, 6, 3.6, 3.6);
+    turn(spike(p, outline, 19.5, 5, 6, 1.8, 5), 0, 0, -Math.PI / 2);
+  } else if (/hermit/i.test(kindName)) {  // a swirly shell on its back
+    turn(spike(p, "#f0c27b", -4, 13, 0, 7, 13), 0, 0, 1.1);
+    ball(p, "#d9a05b", -1, 10, 0, 6, 5, 6);
+    ball(p, "#ffe0a8", -6.5, 16.5, 0, 2.2);
   }
+}
+
+// Who looks grumpy: the dangerous ones.
+function shrimpMood(shrimp) {
+  if (shrimp.state === "cooked") return "cooked";
+  if (shrimp.state === "buttered") return "happy";
+  return /mantis|giant/i.test(shrimp.kind) ? "grumpy" : null;
 }
 
 // A new 3D shrimp, for a shrimp's current kind and state.
@@ -59,23 +80,25 @@ function makeShrimp3D(shrimp) {
 
   if (shrimp.state === "cooked") {        // served on a plate, in chili sauce
     rod(holder, "#ecf0f1", 0, 1, 0, 14, 2);
-    rod(holder, "#d35400", 0, 2.2, 0, 10, 0.6);
+    rod(holder, "#e8623a", 0, 2.2, 0, 10, 0.6);
     const small = group(holder);
     small.scale.setScalar(0.65);
     small.position.y = 1.5;
-    shrimpBody3D(small, ...COOKED_COLORS);
-    for (const [x, z] of [[-6, 4], [2, -3], [5, 5]]) block(holder, "#58d68d", x, 3, z, 2, 1, 2);
+    shrimpBody3D(small, ...COOKED_COLORS, "cooked");
+    for (const [x, z] of [[-6, 4], [2, -3], [5, 5]]) block(holder, "#58d68d", x, 3, z, 2, 1, 2).userData.noOutline = true;
     outer.userData.parts = {};
+    cartoonize(holder); // view3d/kit3d.js
     return outer;
   }
   const [body, outline] = kind.colors[shrimp.state] || kind.colors.normal;
-  outer.userData.parts = shrimpBody3D(holder, body, outline);
+  outer.userData.parts = shrimpBody3D(holder, body, outline, shrimpMood(shrimp));
   if (shrimp.state !== "buttered") shrimpExtras3D(holder, shrimp.kind, body, outline);
   if (shrimp.state === "frozen") {        // a block of ice around it
-    const ice = block(holder, "#aadcff", 0, 9, 0, 28, 20, 20, { see: 0.45 });
+    const ice = block(holder, "#aadcff", 0, 9, 0, 30, 21, 20, { see: 0.45 });
     ice.userData.noFlash = true;
     outer.userData.ice = ice;
   }
+  cartoonize(holder);
   return outer;
 }
 
@@ -86,6 +109,8 @@ function animateShrimp3D(object, shrimp) {
   const swim = shrimp.state === "frozen" ? 0 : shrimp.walkTime;
   parts.tail.rotation.y = Math.sin(swim * 0.4) * 0.35;
   parts.legs.forEach((leg, i) => { leg.rotation.z = Math.sin(swim * 0.5 + i) * 0.4; });
+  // A little bounce as it scuttles along.
+  object.userData.holder.position.y = shrimp.state === "frozen" ? 0 : Math.abs(Math.sin(swim * 0.25)) * 1.5;
   if (object.userData.ice) { // blinks in its last second before thawing
     object.userData.ice.visible = !(shrimp.frozenTime <= 60 && frameCount % 10 >= 5);
   }
@@ -106,9 +131,10 @@ function makeBoss3D(type, angry) {
   else {
     const king = group(holder);
     king.scale.setScalar(2.6);
-    outer.userData.parts = shrimpBody3D(king, angry ? "#d63031" : "#e8603c", "#7b241c");
-    crown3D(king, 8, 13.5, 0, 0.55);
+    outer.userData.parts = shrimpBody3D(king, angry ? "#d63031" : "#e8603c", "#7b241c", "grumpy");
+    crown3D(king, 8, 14.6, 0, 0.55);
   }
+  cartoonize(holder, 1.2);
   return outer;
 }
 
@@ -117,11 +143,12 @@ function crown3D(p, x, y, z, size) {
   const crown = group(p);
   crown.position.set(x, y, z);
   crown.scale.setScalar(size * 10);
-  rod(crown, "#ffd700", 0, 0.5, 0, 0.6, 0.5, { flat: true });
+  rod(crown, "#ffd700", 0, 0.5, 0, 0.6, 0.5);
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2;
-    spike(crown, "#ffd700", Math.cos(a) * 0.5, 1.05, Math.sin(a) * 0.5, 0.16, 0.6, { flat: true });
+    spike(crown, "#ffd700", Math.cos(a) * 0.5, 1.05, Math.sin(a) * 0.5, 0.16, 0.6);
     ball(crown, "#e74c3c", Math.cos(a) * 0.6, 0.5, Math.sin(a) * 0.6, 0.1);
+    ball(crown, "#fff3a0", Math.cos(a) * 0.5, 1.4, Math.sin(a) * 0.5, 0.09, 0.09, 0.09, { glow: true }); // shiny tips
   }
   return crown;
 }
@@ -131,8 +158,11 @@ function buildJellyQueen3D(p) {
   bell.position.y = 40;
   ball(bell, "#f78fe0", 0, 0, 0, 27, 21, 27, { see: 0.8 });   // the bell
   ball(bell, "#ffc8f0", 0, -3, 0, 18, 13, 18, { see: 0.6 });  // inside
-  ball(bell, "#4a235a", 16, 2, 8, 2.6);                       // eyes
-  ball(bell, "#4a235a", 16, 2, -8, 2.6);
+  for (const side of [1, -1]) {
+    cuteEye(bell, 24, 2, side * 8, 4.2);
+    brow(bell, 25, 7.5, side * 8, 4.2, side);
+    blush(bell, 23, -5, side * 14, 3);
+  }
   crown3D(bell, 0, 18, 0, 1.1);
   const tentacles = [];
   for (let i = 0; i < 10; i++) {
@@ -140,6 +170,7 @@ function buildJellyQueen3D(p) {
     const t = group(bell);
     t.position.set(Math.cos(a) * 16, -10, Math.sin(a) * 16);
     rod(t, "#ff8fd8", 0, -14, 0, 1.8, 28, { see: 0.85 });
+    ball(t, "#ffd6f5", 0, -28, 0, 2.6, 2.6, 2.6, { see: 0.9 }); // a round tip
     tentacles.push(t);
   }
   return { bell, tentacles };
@@ -152,13 +183,16 @@ function buildLobsterEmperor3D(p, angry) {
   const tail = group(p);
   tail.position.set(-38, 8, 0);
   ball(tail, red, -2, 0, 0, 4, 1.6, 10);                  // tail fan
-  ball(p, red, 22, 17, 0, 9);                             // head
+  ball(p, red, 22, 17, 0, 9.5);                           // head
   for (const side of [1, -1]) {
-    turn(rod(p, dark, 27, 25, side * 4, 0.8, 7), side * 0.2, 0, 0); // eye stalks
-    ball(p, "#000000", 27.5, 28.5, side * 4.6, 1.8);
+    turn(rod(p, dark, 25.5, 25, side * 4, 0.9, 7), side * 0.2, 0, 0); // eye stalks
+    cuteEye(p, 27, 29.5, side * 4.6, 3.2);                // big eyes on top
+    brow(p, 28, 33.5, side * 4.6, 3.2, side);
+    blush(p, 29, 14.5, side * 7.5, 2.2);
     const antenna = turn(rod(p, dark, 40, 22, side * 6, 0.7, 34), side * 0.35, 0, -1.25);
     antenna.position.z = side * 9;
-    for (const x of [-6, 2, 10]) turn(rod(p, dark, x, 5, side * 13, 1.1, 12), side * 0.9, 0, 0); // legs
+    antenna.userData.noOutline = true;
+    for (const x of [-6, 2, 10]) turn(rod(p, dark, x, 5, side * 13, 1.1, 12), side * 0.9, 0, 0).userData.noOutline = true; // legs
   }
   const claws = [];
   for (const side of [1, -1]) {
@@ -170,7 +204,7 @@ function buildLobsterEmperor3D(p, angry) {
     turn(spike(claw, red, 27, -1.5, side * 2 - side * 2.5, 2.2, 8), 0, 0, -Math.PI / 2);
     claws.push(claw);
   }
-  crown3D(p, 22, 25, 0, 0.9);
+  crown3D(p, 14, 26.5, 0, 0.9); // (behind the eyes, so you can see them)
   return { tail, claws };
 }
 

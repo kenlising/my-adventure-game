@@ -185,11 +185,20 @@ function forget3D(object) {
 function cuteEye(parent, x, y, z, r) {
   const eye = group(parent);
   eye.position.set(x, y, z);
+  eye.userData.isEye = true; // (so it can blink: view3d/animals3d.js)
   ball(eye, "#ffffff", 0, 0, 0, r * 0.75, r, r * 0.85);
   ball(eye, "#1d1a2b", r * 0.42, -r * 0.08, 0, r * 0.5, r * 0.72, r * 0.62);
   const sparkle = ball(eye, "#ffffff", r * 0.8, r * 0.28, -Math.sign(z || 1) * r * 0.1, r * 0.2, r * 0.24, r * 0.2, { glow: true });
   sparkle.userData.noOutline = true;
   return eye;
+}
+
+// A grumpy eyebrow over an eye (bad guys). side = 1 or -1 (which eye).
+function brow(parent, x, y, z, r, side) {
+  const b = block(parent, "#1d1a2b", x, y, z, r * 0.5, r * 0.45, r * 1.8);
+  b.rotation.x = side * 0.5; // slanting down toward the middle: grrr
+  b.userData.noOutline = true;
+  return b;
 }
 
 // Rosy cheeks.
@@ -217,7 +226,8 @@ function cartoonize(root, thickness = 0.9) {
     const m = mesh.material;
     if (m.isMeshLambertMaterial && !m.transparent) mesh.material = paint("#" + m.color.getHexString(), { toon: true });
     const s = mesh.scale;
-    if (mesh.userData.noOutline || Math.max(s.x, s.y, s.z) < 1.2) continue;
+    // (No outline on tiny bits, or on see-through things: you'd see the ink inside.)
+    if (mesh.userData.noOutline || m.transparent || Math.max(s.x, s.y, s.z) < 1.2) continue;
     const line = new THREE.Mesh(mesh.geometry, kit.materials.get("ink"));
     line.scale.set((s.x + thickness) / s.x, (s.y + thickness) / s.y, (s.z + thickness) / s.z);
     line.userData.noFlash = true;

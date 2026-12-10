@@ -35,8 +35,8 @@ function setUp3D() {
   const camera = new THREE.PerspectiveCamera(CAMERA_FOV, view.width / view.height, 0.1, 120);
 
   // Light: a soft sky light from above and below, and a sun for highlights.
-  scene.add(new THREE.HemisphereLight("#ffffff", "#3a3a4a", 2.4));
-  const sun = new THREE.DirectionalLight("#fff4e0", 1.8);
+  scene.add(new THREE.HemisphereLight("#eaf7ff", "#4a3f5c", 2.6)); // soft, a little blue from above
+  const sun = new THREE.DirectionalLight("#fff1d6", 1.7);            // warm sunshine
   scene.add(sun, sun.target);
   scene.fog = new THREE.Fog("#000000", 14, 30); // far away fades into the dark
 
