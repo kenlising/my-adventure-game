@@ -51,6 +51,19 @@ function drawWorld2D() {
   drawWaves();    // player/orca-draw.js
   drawEffects();  // shared/effects.js (particles and floating numbers on top of everything)
   ctx.restore();
+  drawVignette();
+}
+
+// A soft darkening around the edges of the screen, so the middle (where
+// you are) stands out. (The 3D view's fog does the same job.)
+function drawVignette() {
+  const cx = view.width / 2, cy = view.height / 2;
+  const far = Math.hypot(cx, cy);
+  const shade = ctx.createRadialGradient(cx, cy, far * 0.5, cx, cy, far);
+  shade.addColorStop(0, "rgba(0, 0, 0, 0)");
+  shade.addColorStop(1, "rgba(0, 0, 0, 0.38)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, view.width, view.height);
 }
 
 // SCREEN: things stuck to the screen, which don't move with the camera.

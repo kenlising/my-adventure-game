@@ -42,10 +42,6 @@ function updateWorld3D(scene) {
   swayKelp3D();
 }
 
-function inDarkRoom(col, row) {
-  return darkRooms.some(r => col >= r.x && col < r.x + r.w && row >= r.y && row < r.y + r.h);
-}
-
 function buildWorld3D(scene) {
   if (world3D.root) {
     scene.remove(world3D.root);
@@ -78,24 +74,41 @@ function buildWorld3D(scene) {
       if (ground === "kelp") floor = "#1f4a3a";
       if (ground === "lava") floor = "#ff7a1a";
       if (ground === "kelp") world3D.kelpSpots.push({ col, row });
+      // Floor in corners and narrow corridors is a bit darker (soft shadows: world/decor.js).
+      const shade = ground === "lava" ? 1 : Math.max(0.62, 1 - wallsAround(col, row) * 0.06);
       if (tile !== "S") {
         if (inDarkRoom(col, row)) darks.push({ col, row, color: floor });
-        else floors.push({ col, row, color: floor, glow: ground === "lava" });
+        else floors.push({ col, row, color: floor, glow: ground === "lava", shade });
       }
       if (tile === "." && !ground && !inDarkRoom(col, row)) plainFloor.push({ col, row });
       if (tile !== "." && tile !== "P" && tile !== "H" && tile !== "V") addSpecialTile3D(root, tile, col, row);
     }
   }
 
-  // Floor: thin tiles. Lava glows (it isn't lit by the lights).
+  // Floor: thin tiles with a little gap between them (the dark "grout"
+  // underneath shows through), like a stone floor. Lava glows (it isn't lit by the lights).
   const plain = floors.filter(f => !f.glow), lava = floors.filter(f => f.glow);
-  addTiles3D(root, plain, 2, -1, paint("#ffffff", { flat: true }));
-  if (lava.length) addTiles3D(root, lava, 2, -1, paint("#ffffff", { glow: true }));
+  addTiles3D(root, plain, 2, -1, paint("#ffffff", { flat: true }), 0.95);
+  if (lava.length) addTiles3D(root, lava, 2, -1, paint("#ffffff", { glow: true }), 0.95);
+  const grout = "#" + new THREE.Color(theme.floor[0]).multiplyScalar(0.55).getHexString();
+  block(root, grout, cols / 2, -1.5 * PX, rows / 2, cols, PX, rows, { flat: true });
   world3D.darkFloor = darks.length ? addTiles3D(root, darks, 2, -1, paint("#ffffff", { flat: true })) : null;
   world3D.darkTiles = darks.map((d, index) => ({ index, col: d.col, row: d.row, color: new THREE.Color(d.color) }));
 
-  // Walls: blocks.
+  // Walls: blocks, with moss, snow or a dark crust on top (the theme's "cap"),
+  // and the odd lump of it here and there.
   addTiles3D(root, walls, WALL_HEIGHT, WALL_HEIGHT / 2, paint("#ffffff", { flat: true }));
+  const tops = walls.filter(w => w.color === theme.wall).map(w => ({ ...w, color: theme.cap }));
+  addTiles3D(root, tops, 3, WALL_HEIGHT + 1.5, paint("#ffffff", { flat: true }), 1.02);
+  const lumps = [];
+  for (const t of tops) {
+    if (tileNoise(t.col, t.row, 21) > 0.45) continue;
+    lumps.push({ x: t.col + 0.25 + tileNoise(t.col, t.row, 22) * 0.5, y: WALL_HEIGHT + 3, z: t.row + 0.25 + tileNoise(t.col, t.row, 23) * 0.5,
+                 sx: 6 + tileNoise(t.col, t.row, 24) * 5, sy: 3, sz: 5 + tileNoise(t.col, t.row, 25) * 5, color: theme.lump });
+  }
+  if (theme.ground === "lava") addInstanced3D(root, kit.sphere, paint("#ffffff", { glow: true }), // glowing embers on the volcano's walls
+    lumps.map(l => ({ ...l, sx: 2.5, sy: 1.5, sz: 2.5 })));
+  else addInstanced3D(root, kit.sphere, paint("#ffffff", { flat: true }), lumps); // view3d/decor3d.js
 
   // Little things on the floor, to make it pretty (view3d/decor3d.js).
   addDecorations3D(root, plainFloor);
@@ -116,17 +129,18 @@ function buildWorld3D(scene) {
   }
 }
 
-// Many same-shaped boxes in one go: tiles = [{ col, row, color }].
-function addTiles3D(root, tiles, height, y, material) {
+// Many same-shaped boxes in one go: tiles = [{ col, row, color, shade }].
+// size = how much of the tile each one covers (1 = all of it).
+function addTiles3D(root, tiles, height, y, material, size = 1) {
   if (!tiles.length) return null;
   const mesh = new THREE.InstancedMesh(kit.box, material, tiles.length);
   const m = new THREE.Matrix4();
   const color = new THREE.Color();
   tiles.forEach((t, i) => {
-    m.makeScale(1, height * PX, 1);
+    m.makeScale(size, height * PX, size);
     m.setPosition(t.col + 0.5, y * PX, t.row + 0.5);
     mesh.setMatrixAt(i, m);
-    const shade = 0.93 + tileNoise(t.col, t.row, 7) * 0.12; // a tiny bit lighter or darker
+    const shade = (0.93 + tileNoise(t.col, t.row, 7) * 0.12) * (t.shade || 1); // a tiny bit lighter or darker
     mesh.setColorAt(i, color.set(t.color).multiplyScalar(shade));
   });
   mesh.instanceMatrix.needsUpdate = true;

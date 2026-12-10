@@ -36,10 +36,7 @@ function drawNest(x, y, col, row) {
 
 // A cracked wall: a normal wall with cracks across it. (Look closely!)
 function drawCrack(x, y) {
-  ctx.fillStyle = theme.wall;
-  ctx.fillRect(x, y, TILE, TILE);
-  ctx.strokeStyle = theme.wallLine;
-  ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+  drawWall(x / TILE, y / TILE); // world/map-draw.js: it looks like any other wall...
   ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
   ctx.lineWidth = 1.5;
   ctx.beginPath();

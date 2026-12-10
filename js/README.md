@@ -30,7 +30,8 @@ Files that only draw something end in `-draw.js` (like `penguin-draw.js`).
 | Change how big the maps are         | `world/map.js` (the numbers at the top) |
 | Make the game easier or harder      | `core/difficulty.js` (the `DIFFICULTY` table; Endless mode: `ENDLESS_RAMP`) |
 | Change Endless mode                 | `core/endless.js` (bosses get tougher: `ENDLESS_TOUGHER`) |
-| Change a stage theme's colors       | `world/themes.js` (the `THEMES` table) |
+| Change a stage theme's colors       | `world/themes.js` (the `THEMES` table: also the wall tops `cap` / `lump` and floor `speck`) |
+| Change the floor decorations        | `world/decor.js` (what goes where, for 2D and 3D) |
 | Change how ice, kelp or lava work   | `world/ground.js` |
 | Change nests, traps, secret rooms   | `world/rooms.js` |
 | Add a tip                           | `ui/hints.js` (the `HINTS` list) |
