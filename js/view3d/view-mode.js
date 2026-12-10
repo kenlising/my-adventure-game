@@ -55,6 +55,7 @@ function toggleView() {
 function setView(choice, quietly = false) {
   if (!VIEWS.includes(choice)) choice = "2d";
   viewChoice = choice;
+  if (choice !== "fp" && mouseLooking()) document.exitPointerLock(); // view3d/first-person.js: give the mouse back
   writeStorage(VIEW_KEY, choice === "2d" ? null : choice); // core/save.js
   if (choice === "2d") {
     show3DCanvas(false);
@@ -67,8 +68,8 @@ function setView(choice, quietly = false) {
 // What to say when a 3D view starts.
 function announceView() {
   message = viewChoice === "fp"
-    ? (isTouch ? "First person! Joystick up / down: walk. Left / right: turn. You shoot straight ahead."
-               : "First person! UP / DOWN: walk. LEFT / RIGHT: turn. You shoot straight ahead.")
+    ? (isTouch ? "First person! Joystick: walk and turn. Drag on the right side to look around. Shots lock onto shrimp near the middle."
+               : "First person! Click the game to look with the mouse, or use the arrow keys. Shots lock onto shrimp near the middle.")
     : "3D view! Same game, new look.";
 }
 

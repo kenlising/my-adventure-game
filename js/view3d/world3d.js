@@ -20,6 +20,7 @@ const world3D = {
   darkTiles: [],       // { index, col, row, color } for darkFloor
   kelp: null,          // kelp fronds (they sway)
   kelpSpots: [],
+  tallDecor: [],       // coral and crystals (hidden in first person)
 };
 
 // What the map looks like, as one string (if it changes, rebuild).
@@ -36,6 +37,7 @@ function updateWorld3D(scene) {
     buildWorld3D(scene);
   }
   for (const a of world3D.animated) a.step(a.object);
+  for (const mesh of world3D.tallDecor) mesh.visible = !usingFirstPerson(); // view3d/decor3d.js
   lightDarkRooms3D();
   swayKelp3D();
 }

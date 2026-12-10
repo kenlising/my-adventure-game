@@ -293,9 +293,11 @@ function screenSpot3D(x, y, height = 0) {
 function drawOverlay3D() {
   if (!scene3D.camera) return;
   const sizeUp = 1.3; // labels are a bit bigger than in the world
+  // First person: only label what you can actually see (not things behind walls).
+  const seen = thing => !usingFirstPerson() || canSee(player, thing); // shared/collision.js
   for (const shrimp of enemies) {
     const c = centerOf(shrimp);
-    if (hiddenInDark3D(c.x, c.y)) continue;
+    if (hiddenInDark3D(c.x, c.y) || !seen(shrimp)) continue;
     const big = kindOf(shrimp).drawScale || 1;
     const s = screenSpot3D(c.x, c.y, 26 * big);
     if (!s) continue;
@@ -307,11 +309,11 @@ function drawOverlay3D() {
     if (shrimp.state === "normal" && player.butterTime > 0) drawWarningMark(s.x + 14, s.y + 8, 16, "#ffffff"); // scared!
   }
   for (const nest of nests.values()) {
-    if (nest.hp >= NEST_HP) continue;
+    if (nest.hp >= NEST_HP || !seen({ x: nest.col * TILE, y: nest.row * TILE, size: TILE })) continue;
     const s = screenSpot3D((nest.col + 0.5) * TILE, (nest.row + 0.5) * TILE, 26);
     if (s) drawHealthBar(s.x, s.y, 24 * sizeUp, nest.hp / NEST_HP);
   }
-  if (boss.alive) {
+  if (boss.alive && seen(boss)) {
     const c = centerOf(boss);
     const s = screenSpot3D(c.x, c.y, boss.type === "jelly" ? 80 : 60);
     if (s && boss.state === "windup" && boss.attack === "charge") drawWarningMark(s.x, s.y, 36);
@@ -320,7 +322,7 @@ function drawOverlay3D() {
   const p = centerOf(player);
   const me = usingFirstPerson() ? null : screenSpot3D(p.x, p.y, 34); // (first person: your health is in the corner)
   if (me) drawHealthBar(me.x, me.y, 24 * sizeUp, player.hp / player.maxHp);
-  if (usingFirstPerson() && gameState === "playing") drawCrosshair(); // view3d/first-person.js
+  if (usingFirstPerson() && gameState === "playing") drawFirstPersonAim(); // view3d/first-person.js: the crosshair and target
 
   ctx.font = "bold 18px sans-serif";
   ctx.textAlign = "center";

@@ -60,6 +60,11 @@ function drawMinimap() {
 
   // The penguin: a blinking white dot, a bit bigger
   if (frameCount % 30 < 20) dot(player, "#ffffff", 5);
+  // First person: an arrow showing which way you're looking (view3d/first-person.js).
+  if (usingFirstPerson()) {
+    const c = centerOf(player);
+    drawFacingArrow(left + (c.x / TILE) * MINI, top + (c.y / TILE) * MINI, 7);
+  }
 
   // A box showing what part of the map is on screen (only the part that's
   // on the map: the camera can look past its edge).

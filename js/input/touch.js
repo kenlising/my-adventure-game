@@ -9,6 +9,10 @@
 //                  thrown when you let go; fire breath turns as you slide.)
 //    Top middle  - II (pause) and the sound button
 //    Menus       - just tap
+//  FIRST PERSON (view3d/first-person.js): the joystick walks (up / down)
+//  and turns (sideways: a small push turns slowly), and dragging on the
+//  right half (off the buttons) looks around. The buttons shoot where
+//  you look (no flicking needed).
 //
 //  The buttons press the same "keys" as the keyboard (see input/keyboard.js),
 //  so the rest of the game works exactly the same.
@@ -36,8 +40,12 @@ const TOUCH_BUTTONS = [
   { key: "m",     label: "",      r: 39, pos: () => ({ x: view.width / 2 + 55, y: 50 }) },
 ];
 
-// The joystick: which finger is on it, where it started, and where the knob is.
-const joystick = { touchId: null, baseX: 0, baseY: 0, knobX: 0, knobY: 0 };
+// The joystick: which finger is on it, where it started, where the knob is,
+// and how far it's pushed (nx, ny: each -1 to 1).
+const joystick = { touchId: null, baseX: 0, baseY: 0, knobX: 0, knobY: 0, nx: 0, ny: 0 };
+
+// First person: a finger dragging on the right half to look around.
+const lookTouch = { touchId: null, x: 0 };
 
 // Which finger is holding which button: finger id -> { button, startX,
 // startY } (where the finger first touched, to see which way it flicks).
@@ -161,6 +169,11 @@ function handleTouchStart(e) {
       joystick.baseY = p.y;
       joystick.knobX = p.x;
       joystick.knobY = p.y;
+      joystick.nx = joystick.ny = 0;
+    } else if (p.x >= view.width / 2 && lookTouch.touchId === null && usingFirstPerson()) {
+      // First person, right half: drag to look around (view3d/first-person.js).
+      lookTouch.touchId = touch.identifier;
+      lookTouch.x = p.x;
     }
   }
 }
@@ -178,6 +191,11 @@ function handleTouchMove(e) {
       const p = touchToCanvas(touch);
       moveJoystick(p.x, p.y);
     }
+    if (touch.identifier === lookTouch.touchId) {
+      const p = touchToCanvas(touch);
+      lookByDrag(p.x - lookTouch.x); // view3d/first-person.js
+      lookTouch.x = p.x;
+    }
   }
 }
 
@@ -186,8 +204,10 @@ function handleTouchEnd(e) {
   for (const touch of e.changedTouches) {
     if (touch.identifier === joystick.touchId) {
       joystick.touchId = null;
+      joystick.nx = joystick.ny = 0;
       setJoystickKeys(0, 0); // let go: stop moving
     }
+    if (touch.identifier === lookTouch.touchId) lookTouch.touchId = null;
     const hold = buttonTouches.get(touch.identifier);
     if (hold) {
       if (hold.button.key === " " && player.throwAiming) {
@@ -216,6 +236,7 @@ function tapTitle(p) {
 // A flick: turn your aim the way the finger slid (8 directions, like the
 // arrow keys), once it has slid far enough.
 function aimByFlick(dx, dy) {
+  if (usingFirstPerson()) return; // first person: you aim where you look (view3d/first-person.js)
   const dist = Math.hypot(dx, dy);
   if (dist < FLICK_DISTANCE) return;
   const nx = dx / dist;
@@ -252,7 +273,9 @@ function moveJoystick(x, y) {
   }
   joystick.knobX = joystick.baseX + dx;
   joystick.knobY = joystick.baseY + dy;
-  setJoystickKeys(dx / JOYSTICK_RADIUS, dy / JOYSTICK_RADIUS);
+  joystick.nx = dx / JOYSTICK_RADIUS;
+  joystick.ny = dy / JOYSTICK_RADIUS;
+  setJoystickKeys(joystick.nx, joystick.ny);
 }
 
 // Turn a joystick direction (each from -1 to 1) into arrow "keys".
@@ -268,6 +291,8 @@ function setJoystickKeys(nx, ny) {
 // The window lost focus: let go of the joystick and the buttons.
 function releaseAllTouches() {
   joystick.touchId = null;
+  joystick.nx = joystick.ny = 0;
+  lookTouch.touchId = null;
   buttonTouches.clear();
   player.throwAiming = false;
 }

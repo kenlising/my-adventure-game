@@ -102,8 +102,10 @@ function addDecorations3D(root, spots) {
   }
   const solid = paint("#ffffff");
   addInstanced3D(root, kit.sphere, solid, balls);
-  addInstanced3D(root, kit.cone, solid, cones);
-  addInstanced3D(root, kit.cylinder, solid, rods);
+  // Tall things (coral, crystals, starfish arms share the cones) would block
+  // your view in first person, right at your feet: those hide then (updateWorld3D).
+  const tall = [addInstanced3D(root, kit.cone, solid, cones), addInstanced3D(root, kit.cylinder, solid, rods)];
+  world3D.tallDecor = tall.filter(Boolean);
   addInstanced3D(root, kit.sphere, paint("#ffffff", { glow: true }), glowing);
 }
 
@@ -137,7 +139,9 @@ function updateAir3D(air) {
     const t = (frameCount * speed + tileNoise(i, 4)) % 1;     // 0 -> 1, over and over
     const height = kind === "snow" ? (1 - t) * 2.2 : t * 2.2;
     const sway = Math.sin(frameCount * 0.03 + i) * 0.15;
-    const size = look[2] * (0.6 + tileNoise(i, 5) * 0.8) * (kind === "snow" ? 1 : Math.sin(t * Math.PI) + 0.2) * PX;
+    let size = look[2] * (0.6 + tileNoise(i, 5) * 0.8) * (kind === "snow" ? 1 : Math.sin(t * Math.PI) + 0.2) * PX;
+    // First person: one right in front of your eyes would look huge, so it fades away.
+    if (usingFirstPerson()) size *= clamp((Math.hypot(x - px, z - pz) - 0.8) / 1.2, 0, 1);
     m.makeScale(size, size, size);
     m.setPosition(x + sway, height, z);
     air.setMatrixAt(i, m);
