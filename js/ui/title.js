@@ -5,6 +5,7 @@
 //    LEFT / RIGHT  pick an animal       ENTER / SPACE  new game
 //    C             continue your saved game
 //    H             how to play (ui/tutorial.js)
+//    E             Endless mode, once you've won (core/endless.js)
 //    V             2D or 3D view (view3d/view-mode.js; V works any time)
 //  On phones: tap an animal, then tap NEW GAME, CONTINUE, HOW TO PLAY or VIEW.
 //  Locked animals show how to unlock them (player/animals.js).
@@ -24,6 +25,10 @@ function updateTitle() {
   if (justPressed("arrowright") || justPressed("d")) moveTitleChoice(1);
   if (justPressed("h")) {
     openTutorial(); // ui/tutorial.js
+    return;
+  }
+  if (justPressed("e") && hasWon()) {
+    startEndless(ANIMAL_ORDER[titleChoice]); // core/endless.js
     return;
   }
   if (justPressed("c") && savedGame()) {
@@ -56,7 +61,10 @@ function titleCardRects() {
 }
 const ANIMAL_DETAILS_Y = 302; // where the chosen animal's details go, under the cards
 function titleButtonRects() {
-  const names = savedGame() ? ["newGame", "continue", "howTo", "view"] : ["newGame", "howTo", "view"];
+  const names = ["newGame"];
+  if (savedGame()) names.push("continue");
+  if (hasWon()) names.push("endless"); // core/endless.js: unlocked by winning
+  names.push("howTo", "view");
   const gap = 16;
   const h = 48;
   const y = 462;
@@ -86,12 +94,13 @@ function drawTitleScreen() {
     "Tap an animal, then NEW GAME" + (save ? " or CONTINUE" : ""),
   ] : [
     "Arrows/WASD: move  ·  SPACE: weapon  ·  Q: switch  ·  SHIFT: skill (hold to aim)  ·  P: pause  ·  M: sound",
-    "LEFT / RIGHT: choose an animal  ·  ENTER: new game" + (save ? "  ·  C: continue" : "") + "  ·  H: how to play  ·  V: 3D",
+    "LEFT / RIGHT: choose an animal  ·  ENTER: new game" + (save ? "  ·  C: continue" : "") + (hasWon() ? "  ·  E: endless" : "") + "  ·  H: how to play  ·  V: 3D",
   ];
   controls.forEach((line, i) => centerText(line, 368 + i * 24, 15, "#ffffff"));
 
   if (highScore > 0) {
-    centerText("High score: " + highScore + "   (best stage: " + bestStage + ")", 432, 17, "#f7dc6f");
+    centerText("High score: " + highScore + "   (best stage: " + bestStage + ")" +
+               (bestEndless > 0 ? "   ·   Endless best: stage " + bestEndless : ""), 432, 17, "#f7dc6f");
   } else if (frameCount % 90 < 70) {
     // A brand-new player: point them to the guide.
     centerText("New here? " + (isTouch ? "Tap HOW TO PLAY" : "Press H") + " to learn the game!", 432, 18, "#aee6ff", true);
@@ -101,8 +110,9 @@ function drawTitleScreen() {
   const chosen = ANIMAL_ORDER[titleChoice];
   drawMenuButton(buttons.newGame, isUnlocked(chosen) ? "NEW GAME" : "LOCKED", frameCount % 60 < 40);
   if (buttons.continue) {
-    drawMenuButton(buttons.continue, "CONTINUE: Stage " + save.stage + " · " + ANIMALS[save.animal].name, false);
+    drawMenuButton(buttons.continue, "CONTINUE: Stage " + save.stage + (save.endless ? " Endless" : "") + " · " + ANIMALS[save.animal].name, false);
   }
+  if (buttons.endless) drawMenuButton(buttons.endless, "ENDLESS", false);
   drawMenuButton(buttons.howTo, "HOW TO PLAY", false);
   drawMenuButton(buttons.view, viewButtonLabel(), false);
   centerText("© 2026 " + GAME_AUTHOR + "  ·  All rights reserved", view.height - 14, 12, "#888888");

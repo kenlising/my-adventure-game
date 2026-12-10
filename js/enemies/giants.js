@@ -60,7 +60,7 @@ function liveMiniBoss() {
 // Put this stage's mini boss in the middle of its room (world/map.js picked
 // the room). Called at the start of every stage (world/stage.js).
 function spawnMiniBoss() {
-  const kind = MINI_BOSS_STAGES[stage];
+  const kind = miniBossFor(stage); // world/map.js
   if (!kind || !miniBossRoom) return;
   // Clear any sea urchins where it stands: it's big (and they'd pop its bubbles).
   for (let row = miniBossRoom.cy - 1; row <= miniBossRoom.cy + 2; row++) {

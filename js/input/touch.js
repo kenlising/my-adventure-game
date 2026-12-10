@@ -101,8 +101,14 @@ function handleTouchStart(e) {
       tapTitle(p);
       continue;
     }
-    if (gameState === "gameover" || gameState === "won") {
-      tapKey("enter"); // play again, or back to the title screen
+    if (gameState === "won") { // ui/screens.js: KEEP GOING (Endless) or TITLE SCREEN
+      const b = victoryButtonRects();
+      if (pointInRect(p, b.endless)) tapKey("enter");
+      else if (pointInRect(p, b.title)) tapKey("escape");
+      continue;
+    }
+    if (gameState === "gameover") {
+      tapKey("enter"); // play again
       continue;
     }
     if (gameState === "tutorial") {
@@ -230,6 +236,7 @@ function tapTitle(p) {
   if (pointInRect(p, buttons.newGame)) tapKey("enter");
   if (buttons.continue && pointInRect(p, buttons.continue)) tapKey("c");
   if (pointInRect(p, buttons.howTo)) tapKey("h");
+  if (buttons.endless && pointInRect(p, buttons.endless)) tapKey("e");
   if (pointInRect(p, buttons.view)) tapKey("v");
 }
 

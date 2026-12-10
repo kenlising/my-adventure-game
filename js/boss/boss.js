@@ -55,6 +55,7 @@ const BOSS_TYPES = {
 
 // Which boss is on a stage.
 function bossTypeFor(stageNumber) {
+  if (stageNumber > 15) return endlessBossFor(stageNumber);
   if (stageNumber >= 15) return "lobster";
   if (stageNumber >= 10) return "jelly";
   return "prawn";
@@ -89,10 +90,21 @@ function bossType() {
   return BOSS_TYPES[boss.type];
 }
 
+// Endless mode (past stage 15): a boss picked at random, never the same
+// one twice in a row. (Remembered, so each stage keeps its boss.)
+const endlessBosses = {}; // stage -> boss type
+function endlessBossFor(stageNumber) {
+  if (!endlessBosses[stageNumber]) {
+    const last = endlessBosses[stageNumber - BOSS_EVERY] || "lobster"; // stage 15's was the Lobster Emperor
+    endlessBosses[stageNumber] = randomItem(Object.keys(BOSS_TYPES).filter(type => type !== last));
+  }
+  return endlessBosses[stageNumber];
+}
+
 // Put this stage's boss near the top middle of the arena (called by world/stage.js).
 function spawnBoss() {
   boss.type = bossTypeFor(stage);
-  boss.maxHp = bossType().hp;
+  boss.maxHp = Math.round(bossType().hp * bossToughness(stage)); // core/endless.js: tougher in Endless mode
   boss.hp = boss.maxHp;
   boss.x = (map[0].length / 2) * TILE - BOSS_SIZE / 2;
   boss.y = 3 * TILE;
@@ -452,7 +464,7 @@ function defeatBoss() {
 
   const name = bossType().name;
   // The final boss: a moment to enjoy it, then YOU WIN.
-  if (stage >= FINAL_STAGE) { // world/stage.js
+  if (isFinalStage()) { // world/stage.js (never in Endless mode)
     boss.winTimer = 150;
     showBanner("VICTORY!", "You beat the " + titleCase(name) + "!", "#ffd700", { now: true });
     message = "You defeated the " + name + "! The shrimp caves are safe!";

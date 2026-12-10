@@ -47,6 +47,7 @@ function winGame() {
   // Beating the final boss unlocks the champion: the orca.
   wonAnimal = ANIMAL_ORDER.find(id => ANIMALS[id].winReward && !isUnlocked(id)) || null; // player/animals.js
   if (wonAnimal) freeAnimal(wonAnimal); // core/save.js
+  rememberWin();   // core/endless.js: Endless mode is unlocked
   saveHighScore(); // core/save.js
   deleteSave();    // this run is complete
   setFireSound(false);
@@ -57,7 +58,7 @@ function winGame() {
 // Start over: reload the page (which builds a fresh stage 1),
 // with "?play" added so we skip the title screen.
 function restartGame() {
-  reloadPage("?play");
+  reloadPage(endlessMode ? "?play&endless" : "?play"); // (an Endless game stays Endless: core/endless.js)
 }
 
 // Reload this same page, with "query" on the end of the address.
@@ -138,7 +139,17 @@ function drawVictoryScreen() {
   if (wonAnimal) {
     centerText("You unlocked the " + ANIMALS[wonAnimal].name.toUpperCase() + "! Pick it on the title screen.", 455, 20, "#aee6ff", true);
   }
-  if (frameCount % 60 < 40) centerText(isTouch ? "Tap to go back to the title screen" : "Press ENTER to go back to the title screen", 495, 22, "#ffd700", true);
+  const buttons = victoryButtonRects();
+  drawMenuButton(buttons.endless, "KEEP GOING: ENDLESS", frameCount % 60 < 40);
+  drawMenuButton(buttons.title, "TITLE SCREEN", false);
+  if (!isTouch) centerText("ENTER: keep going in Endless mode  ·  ESC: back to the title screen", 545, 16, "#cccccc");
+}
+
+// The victory screen's two buttons (also for input/touch.js).
+function victoryButtonRects() {
+  const w = 280, h = 46, gap = 24, y = 478;
+  const left = (view.width - (w * 2 + gap)) / 2;
+  return { endless: { x: left, y, w, h }, title: { x: left + w + gap, y, w, h } };
 }
 
 
@@ -158,7 +169,7 @@ function drawGameOverScreen() {
   }
 
   const lines = [
-    "Reached stage " + stage + " as the " + animal().name +
+    (endlessMode ? "Endless mode: reached stage " + stage + " (your best: " + bestEndless + ") as the " : "Reached stage " + stage + " as the ") + animal().name +
       (stats.bosses > 0 ? "      Bosses defeated: " + stats.bosses : ""),
     "Shrimp cooked: " + stats.cooked,
     "Shrimp buttered: " + stats.buttered,

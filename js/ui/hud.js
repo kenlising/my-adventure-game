@@ -42,7 +42,7 @@ function drawHUD() {
   // Inventory panel (top-left corner). We build a list of lines,
   // then draw them all inside one dark box.
   const lines = [];
-  lines.push({ text: "Stage " + stage + "   Score " + score, color: "#ffd700" });
+  lines.push({ text: "Stage " + stage + (endlessMode ? " (Endless)" : "") + "   Score " + score, color: "#ffd700" });
   lines.push({ text: "Health: " + player.hp + " / " + player.maxHp, color: "#2ecc71", bar: player.hp / player.maxHp });
   const skill = animal().skillName + (isTouch ? "" : " [Shift]"); // player/animals.js
   if (player.aiming) {

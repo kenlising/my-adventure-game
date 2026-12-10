@@ -5,7 +5,7 @@ Each file starts with a comment saying what it does.
 
 | Folder     | What's in it |
 |------------|--------------|
-| `core/`    | The basics: settings and game state (`config.js`), how hard each stage is (`difficulty.js`), what's saved in the browser (`save.js`: high score, freed animals, your saved game), the camera, what happens each frame (`update.js`, `draw.js`), and the game loop (`main.js`). |
+| `core/`    | The basics: settings and game state (`config.js`), how hard each stage is (`difficulty.js`), Endless mode after you win (`endless.js`), what's saved in the browser (`save.js`: high score, freed animals, your saved game), the camera, what happens each frame (`update.js`, `draw.js`), and the game loop (`main.js`). |
 | `shared/`  | Small tools that every part of the game uses: math, sound, effects, shapes, the grid, collision, movement, flying things. |
 | `world/`   | The map and everything in it: building the map, stage themes and their special ground (ice, kelp, lava), special rooms (nests, secret rooms, traps, dark rooms), fog, sea urchins, pickups (ice, chili, butter), the treasure chest, and the stairs to the next stage. |
 | `player/`  | You: moving, getting hurt, weapons, and the animals you can be (`animals.js`, then one file per animal: `penguin.js`, `seal.js`, `puffin.js`, `octopus.js`, `turtle.js`, `orca.js`, each with its special skill; switching animals mid-game is `switchAnimal`, from the pause menu). |
@@ -28,7 +28,8 @@ Files that only draw something end in `-draw.js` (like `penguin-draw.js`).
 | Add a new pickup                    | `world/pickups.js` (the `ITEM_TYPES` table) |
 | Add a new kind of shrimp            | a new file in `enemies/` that calls `defineKind()` (copy `pistol.js`) |
 | Change how big the maps are         | `world/map.js` (the numbers at the top) |
-| Make the game easier or harder      | `core/difficulty.js` (the `DIFFICULTY` table) |
+| Make the game easier or harder      | `core/difficulty.js` (the `DIFFICULTY` table; Endless mode: `ENDLESS_RAMP`) |
+| Change Endless mode                 | `core/endless.js` (bosses get tougher: `ENDLESS_TOUGHER`) |
 | Change a stage theme's colors       | `world/themes.js` (the `THEMES` table) |
 | Change how ice, kelp or lava work   | `world/ground.js` |
 | Change nests, traps, secret rooms   | `world/rooms.js` |

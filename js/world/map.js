@@ -62,6 +62,14 @@ const ARENA_ROWS = 20;
 // MINI BOSSES: a giant shrimp guards a big room on these stages (enemies/giants.js).
 const MINI_BOSS_STAGES = { 8: "giantMantis", 13: "giantPistol" };
 
+// Which giant (if any) is on a stage. Endless mode (past stage 15): one
+// on every stage ending in 3 or 8, taking turns.
+function miniBossFor(stageNumber) {
+  if (MINI_BOSS_STAGES[stageNumber]) return MINI_BOSS_STAGES[stageNumber];
+  if (stageNumber <= 15 || stageNumber % 5 !== 3) return null;
+  return stageNumber % 10 === 3 ? "giantMantis" : "giantPistol";
+}
+
 function isBossStage(stageNumber) {
   return stageNumber % BOSS_EVERY === 0;
 }
@@ -316,7 +324,7 @@ function buildMap() {
     MAP_COLS = size.cols;
     MAP_ROWS = size.rows;
     const result = generateMap(shrimpCountFor(stage), urchinCountFor(stage), specialRoomPlan(stage),
-                               !!MINI_BOSS_STAGES[stage]); // enemies/giants.js
+                               !!miniBossFor(stage)); // enemies/giants.js
     rows = result.rows;
     startRoom = result.startRoom;
     miniBossRoom = result.bossRoom;

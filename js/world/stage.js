@@ -31,6 +31,11 @@ function placeStairs() {
 
 const FINAL_STAGE = 15; // beat the boss here (the Lobster Emperor) and you WIN
 
+// Is this the last stage? (Not in Endless mode: core/endless.js.)
+function isFinalStage(stageNumber = stage) {
+  return !endlessMode && stageNumber >= FINAL_STAGE;
+}
+
 // Called from core/update.js when the penguin steps on the stairs.
 function goToNextStage() {
   addScore(500);
@@ -43,6 +48,7 @@ function goToNextStage() {
 function startStage(stageNumber) {
   stage = stageNumber;
   recordStage(stage);    // core/save.js: your best stage
+  recordEndless(stage);  // core/endless.js: your best Endless stage
 
   buildMap();            // world/map.js: brand-new level (a little bigger each stage)
   placePlayerAtStart();  // player/player.js
@@ -71,7 +77,7 @@ function startStage(stageNumber) {
   startStageLessons(); // ui/lessons.js: explain what's new on this stage
   if (isBossStage(stage)) {
     spawnBoss(); // boss/boss.js
-    message = (stage >= FINAL_STAGE ? "FINAL BOSS! " : "BOSS STAGE! ") + "The " + titleCase(bossType().name) + // boss/boss.js
+    message = (isFinalStage() ? "FINAL BOSS! " : "BOSS STAGE! ") + "The " + titleCase(bossType().name) + // boss/boss.js
       " appears! Watch for the warnings..." +
       (cagedAnimal ? " There's a " + ANIMALS[cagedAnimal].name.toUpperCase() + " locked in a cage!" : ""); // boss/cage.js
   } else {
@@ -96,7 +102,7 @@ function startStage(stageNumber) {
 function showStageBanner() {
   const bossStage = isBossStage(stage);
   clearBanners();
-  showBanner("STAGE " + stage + (stage >= FINAL_STAGE ? ": FINAL BOSS!" : bossStage ? ": BOSS!" : MINI_BOSS_STAGES[stage] ? ": MINI BOSS!" : ""),
+  showBanner("STAGE " + stage + (isFinalStage() ? ": FINAL BOSS!" : bossStage ? ": BOSS!" : miniBossFor(stage) ? ": MINI BOSS!" : ""),
              theme.name + "  ·  " + difficultyName(),       // world/themes.js, core/difficulty.js
              bossStage ? "#ff5555" : "#ffd700", { now: true });
 }

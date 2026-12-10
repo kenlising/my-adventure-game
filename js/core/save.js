@@ -146,6 +146,7 @@ function saveCheckpoint() {
     chiliDuration: player.chiliDuration, butterDuration: player.butterDuration,
     iceCubes: player.iceCubes,
     stats: { ...stats },
+    endless: endlessMode, // core/endless.js
   };
   writeStorage(SAVE_KEY, JSON.stringify(checkpoint));
   saveIsFromThisGame = true;
@@ -196,6 +197,7 @@ function readSavedGame() {
     butterDuration: safeNumber(data.butterDuration, 60, 6000, 600),
     iceCubes: Math.min(999, safeWholeNumber(data.iceCubes)),
     stats,
+    endless: data.endless === true,
   };
 }
 
@@ -210,6 +212,7 @@ function continueSavedGame() {
   }
   score = save.score;
   Object.assign(stats, save.stats);
+  endlessMode = save.endless; // core/endless.js
   saveIsFromThisGame = true;
   startStage(save.stage); // world/stage.js
   gameState = "playing";

@@ -51,7 +51,8 @@ function updateScreens() {
     return false;
   }
   if (gameState === "won") {
-    if (justPressed("enter") || justPressed(" ")) reloadPage(); // ui/screens.js: back to the title screen
+    if (justPressed("enter") || justPressed(" ")) keepGoingEndless(); // core/endless.js: on to stage 16!
+    else if (justPressed("escape") || justPressed("backspace")) reloadPage(); // ui/screens.js: back to the title screen
     return false;
   }
   if (gameState === "gameover") {

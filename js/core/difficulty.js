@@ -4,6 +4,8 @@
 //    Stages 1-5   EASY    (stage 1 is the easiest of all)
 //    Stages 6-10  MEDIUM  (after you beat the first boss, on stage 5)
 //    Stages 11-15 HARD    (after you beat the second boss, on stage 10)
+//    Stage 16+    ENDLESS (core/endless.js): a little harder every stage,
+//                 up to a limit (ENDLESS_RAMP)
 //  Every setting below has three numbers: [easy, medium, hard]. Stage 1
 //  uses the easy number, stage 6 the medium one, stage 11 (and later)
 //  the hard one. The stages in between get a number part-way between,
@@ -24,6 +26,19 @@ const DIFFICULTY = {
   itemWait:      [0.75, 1, 1.3],   // how long items take to come back (1 = normal)
 };
 
+// ENDLESS (past stage 15): each stage adds "step" to the hard number,
+// but never past "limit". [step, limit] for each setting.
+const ENDLESS_AFTER = 15;
+const ENDLESS_RAMP = {
+  shrimpCount:   [1, 30],      // one more shrimp each stage (world/map.js allows 30 at most)
+  shrimpSpeed:   [0.03, 1.6],
+  mantisWarning: [-1, 15],     // shorter warnings...
+  mantisSpeed:   [0.15, 10],
+  pistolWarning: [-1, 15],
+  respawnWait:   [-15, 240],   // ...and shrimp come back sooner
+  itemWait:      [0.03, 1.7],
+};
+
 // How far along we are: 0 = easy (stage 1), 1 = medium (stage 6),
 // 2 = hard (stage 11 and later). Stage 3, say, is 0.4: part-way to medium.
 function difficultyLevel(stageNumber = stage) {
@@ -37,11 +52,15 @@ function difficulty(name, stageNumber = stage) {
   const [easy, medium, hard] = DIFFICULTY[name];
   const level = difficultyLevel(stageNumber);
   if (level <= 1) return easy + (medium - easy) * level;
-  return medium + (hard - medium) * (level - 1);
+  if (stageNumber <= ENDLESS_AFTER) return medium + (hard - medium) * (level - 1);
+  const [step, limit] = ENDLESS_RAMP[name];
+  const value = hard + step * (stageNumber - ENDLESS_AFTER);
+  return step > 0 ? Math.min(limit, value) : Math.max(limit, value);
 }
 
 // "Easy", "Medium" or "Hard" (for the stage banner).
 function difficultyName(stageNumber = stage) {
+  if (stageNumber > ENDLESS_AFTER) return "Endless";
   if (stageNumber >= HARD_STAGE) return "Hard";
   if (stageNumber >= MEDIUM_STAGE) return "Medium";
   return "Easy";
