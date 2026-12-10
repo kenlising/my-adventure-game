@@ -3,44 +3,40 @@
 //  ORCA DRAWING: the orca and its waves (how it works: player/orca.js)
 // =====================================================================
 
-// The orca, facing right, centered on (0, 0): black and white, with a
-// tall fin on its back.
+// The orca, facing right, centered on (0, 0): a chubby black-and-white
+// cartoon orca with a tall fin, a bead eye, a rosy cheek and a smile.
 function drawOrcaShape() {
+  const black = "#22263a";
   const swish = Math.sin(frameCount * 0.15 + player.walkTime * 0.3) * 0.25;
-  ctx.strokeStyle = "#000000";
-  ctx.lineWidth = 1;
-  // Tail
-  ctx.fillStyle = "#1c1c24";
-  ctx.save();
-  ctx.translate(-14, 0);
+  ctx.fillStyle = black;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.3;
+  ctx.save();                                    // tail
+  ctx.translate(-13, 0);
   ctx.rotate(swish);
   ctx.beginPath();
   ctx.moveTo(2, 0);
-  ctx.lineTo(-7, -6);
-  ctx.lineTo(-4, 0);
-  ctx.lineTo(-7, 6);
-  ctx.closePath();
+  ctx.quadraticCurveTo(-5, -7, -8, -6);
+  ctx.lineTo(-4.5, 0);
+  ctx.lineTo(-8, 6);
+  ctx.quadraticCurveTo(-5, 7, 2, 0);
   ctx.fill();
+  ctx.stroke();
   ctx.restore();
-  // Fin on the back
-  ctx.beginPath();
-  ctx.moveTo(-4, -7);
-  ctx.lineTo(-1, -17);
-  ctx.lineTo(4, -7);
-  ctx.closePath();
+  ctx.beginPath();                               // rounded fin on the back
+  ctx.moveTo(-5, -6);
+  ctx.quadraticCurveTo(-3, -16, 0, -16);
+  ctx.quadraticCurveTo(1, -10, 4, -6.5);
   ctx.fill();
-  // Body, and the white belly
-  outlinedEllipse(0, 0, 16, 8.5);
+  ctx.stroke();
+  inkEllipse(0, 0, 15, 8.5, black);              // chubby body
   ctx.fillStyle = "#ffffff";
-  drawEllipse(2, 4, 11, 3.5);
-  // Flipper
-  ctx.fillStyle = "#1c1c24";
-  drawEllipse(2, 6, 5, 2, 0.5);
-  // The white patch behind the eye, and the eye
-  ctx.fillStyle = "#ffffff";
-  drawEllipse(7, -3, 3.5, 1.8, -0.2);
-  ctx.fillStyle = "#000000";
-  drawEllipse(10.5, -1.5, 1, 1);
+  drawEllipse(2, 4, 10.5, 3.4);                  // white tummy
+  drawEllipse(6.5, -3.6, 3.4, 1.8, -0.2);        // eye patch
+  inkEllipse(2, 6.5, 4.5, 2, black, 0.5);        // flipper
+  cuteEye2D(10.8, -1.4, 1.4);
+  blush2D(11, 2, 1.5);
+  smile2D(13.4, 2, 1.2);
 }
 
 // Slapping its tail: a quick tilt.

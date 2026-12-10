@@ -3,38 +3,32 @@
 //  SEA TURTLE DRAWING (how it works: player/turtle.js)
 // =====================================================================
 
-// The turtle, facing right, centered on (0, 0): a domed shell, flippers,
-// and a little head. Spinning, it's just the shell (head tucked in).
+// The turtle, facing right, centered on (0, 0): a round green shell, chubby
+// flippers, and a big cute head with a bead eye, rosy cheek and smile.
+// Spinning, it's just the shell (head tucked in).
 function drawTurtleShape(spinning) {
+  const skin = "#8fdc8a";
   const paddle = Math.sin(frameCount * 0.2 + player.walkTime * 0.3) * 0.4;
   if (!spinning) {
-    // Flippers (back ones first), paddling as it walks
-    ctx.fillStyle = "#58a65c";
-    ctx.strokeStyle = "#2e6b33";
-    ctx.lineWidth = 1;
-    outlinedEllipse(-9, 8, 5, 2.5, 0.6 + paddle);
-    outlinedEllipse(8, 9, 6, 2.5, -0.5 - paddle);
-    // Head
-    outlinedEllipse(14, -1, 5.5, 4.5);
-    ctx.fillStyle = "#000000";
-    drawEllipse(16, -2, 1.3, 1.5);
-    ctx.strokeStyle = "#2e6b33";
-    ctx.beginPath();
-    ctx.moveTo(17, 1.5);
-    ctx.lineTo(19, 1);
-    ctx.stroke();
+    inkEllipse(-9, 8, 5, 2.6, skin, 0.6 + paddle); // flippers, paddling as it walks
+    inkEllipse(8, 9, 5.5, 2.6, skin, -0.5 - paddle);
+    inkEllipse(14, -1, 5.8, 5.2, skin);          // big head
+    cuteEye2D(16, -2.6, 1.5);
+    blush2D(16.2, 1.2, 1.4);
+    smile2D(18.2, 1, 1.1);
   }
-  // The shell: a dome with a pattern of plates
-  ctx.fillStyle = "#8d6e3f";
-  ctx.strokeStyle = "#5d4523";
-  ctx.lineWidth = 1.5;
-  outlinedEllipse(0, 0, 12, 9.5);
-  ctx.fillStyle = "#a9864f";
-  for (const [x, y] of [[0, -1], [-6, 2], [6, 2], [-5, -5], [5, -5]]) drawEllipse(x, y, 3, 2.4);
-  ctx.strokeStyle = "#c9a66b";
+  inkEllipse(0, 0, 12, 9.5, "#3fae5a");          // the shell
+  ctx.fillStyle = "#5fcf73";
+  for (const [x, y] of [[0, -1], [-6, 2], [6, 2], [-5, -5], [5, -5]]) drawEllipse(x, y, 2.8, 2.2); // plates
+  ctx.strokeStyle = "#f4d58d";                   // a creamy rim along the bottom
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.ellipse(0, 1, 11, 7.5, 0, Math.PI * 0.1, Math.PI * 0.9);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";  // a shine along the top
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.ellipse(0, 0, 9.5, 7, 0, Math.PI * 1.1, Math.PI * 1.9); // a shine along the top
+  ctx.ellipse(0, 0, 9.5, 7, 0, Math.PI * 1.15, Math.PI * 1.5);
   ctx.stroke();
 }
 

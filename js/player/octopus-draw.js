@@ -4,38 +4,44 @@
 //  copied power looks like. (How it works: player/octopus.js.)
 // =====================================================================
 
-// The octopus itself, facing right, centered on (0, 0): a round purple
-// head with big eyes, and wavy legs underneath.
+// The octopus itself, facing right, centered on (0, 0): a real octopus
+// shape (not a jellyfish!): a long soft body sac leaning back, a round
+// head with a big golden eye on its side, and long curling arms with
+// pale suckers.
 function drawOctopusShape() {
-  const wave = frameCount * 0.15 + player.walkTime * 0.2;
-  // Legs
-  ctx.strokeStyle = "#8e44ad";
-  ctx.lineWidth = 2.5;
+  const purple = "#b26bd8", light = "#e3c1f5";
+  const wave = frameCount * 0.12 + player.walkTime * 0.2;
+  // Long arms curling out in front and behind (an outline, then the arm).
+  const arms = [[-2, -16, 6], [0, -9, 11], [3, 6, 12], [5, 15, 6]]; // [start x, reach x, drop]
   ctx.lineCap = "round";
-  for (let i = 0; i < 6; i++) {
-    const x = -8 + i * 3.2;
-    ctx.beginPath();
-    ctx.moveTo(x, 4);
-    ctx.quadraticCurveTo(x + Math.sin(wave + i) * 3, 9, x + Math.sin(wave + i + 1) * 4, 13);
-    ctx.stroke();
+  for (const [color, width] of [[INK, 5.4], [purple, 3.6]]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    arms.forEach(([x, reach, drop], i) => {
+      const sway = Math.sin(wave + i) * 1.5;
+      const ex = x + reach, ey = 6 + drop * 0.4 + sway;
+      ctx.beginPath();
+      ctx.moveTo(x, 4);
+      ctx.quadraticCurveTo(x + reach * 0.5, 4 + drop + sway, ex, ey);                     // out along the ground...
+      ctx.quadraticCurveTo(ex + Math.sign(reach) * 3, ey - 2, ex + Math.sign(reach) * 1.5, ey - 4.5); // ...curling up at the tip
+      ctx.stroke();
+    });
   }
   ctx.lineCap = "butt";
-  // Head
-  ctx.fillStyle = "#a569bd";
-  ctx.strokeStyle = "#6c3483";
-  ctx.lineWidth = 1.2;
-  outlinedEllipse(0, -2, 10, 9);
-  // Spots
-  ctx.fillStyle = "#d2b4de";
-  drawEllipse(-5, -6, 1.6, 1.6);
-  drawEllipse(-2, -9, 1.2, 1.2);
-  // Big eyes, looking forward
-  ctx.fillStyle = "#ffffff";
-  drawEllipse(3, -2, 3, 3);
-  drawEllipse(8, -2, 2.4, 2.8);
-  ctx.fillStyle = "#000000";
-  drawEllipse(4, -2, 1.4, 1.6);
-  drawEllipse(8.6, -2, 1.2, 1.5);
+  ctx.fillStyle = light;                         // pale suckers under the arms
+  arms.forEach(([x, reach, drop], i) => {
+    const sway = Math.sin(wave + i) * 1.5;
+    for (const t of [0.35, 0.6]) drawEllipse(x + reach * t, 4 + (drop + sway) * (t * 1.3) + 1.6, 0.9, 0.7);
+  });
+  inkEllipse(-5.5, -8, 6.5, 9, purple, -0.6);    // the mantle (body sac), leaning back
+  ctx.fillStyle = light;
+  drawEllipse(-8, -11, 1.4, 1.1);                // spots
+  drawEllipse(-5, -14, 1, 0.8);
+  inkEllipse(3, -1, 7, 6, purple);               // the head
+  inkEllipse(5, -4, 3.4, 3.2, purple);           // the eye bump on its side
+  octopusEye2D(5.6, -4, 2.2);                    // a golden eye with a bar-shaped pupil
+  blush2D(7.2, 1, 1.7);
+  inkEllipse(-2.5, 2.2, 1.6, 1, purple, 0.6);    // the siphon (its breathing tube)
   drawPowerLook();
 }
 

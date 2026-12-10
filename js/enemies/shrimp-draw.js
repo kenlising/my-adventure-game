@@ -23,7 +23,8 @@ function drawEnemies() {
 
 // The shrimp's body, facing right, centered on (0, 0).
 // It's a curled "C" shape made of overlapping ovals (the segments).
-function drawShrimpBody(body, outline, swim) {
+// eyeColor = the eye's color (a mantis shrimp's are green).
+function drawShrimpBody(body, outline, swim, eyeColor = "#111111") {
   ctx.fillStyle = body;
   ctx.strokeStyle = outline;
   ctx.lineWidth = 1;
@@ -67,9 +68,14 @@ function drawShrimpBody(body, outline, swim) {
   ctx.quadraticCurveTo(13, -12, 12, -17);
   ctx.stroke();
 
-  // Eye
-  ctx.fillStyle = "#000000";
-  drawEllipse(9, -4, 1.5, 1.5);
+  // A shiny eye on a short stalk, like a real shrimp's (shared/shapes.js)
+  ctx.strokeStyle = outline;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(8, -5);
+  ctx.lineTo(10, -7.5);
+  ctx.stroke();
+  shinyEye2D(10.5, -8, 1.7, eyeColor);
 }
 
 function drawLiveShrimp(shrimp) {
@@ -84,8 +90,9 @@ function drawLiveShrimp(shrimp) {
   ctx.scale(shrimp.facing, 1); // flip to face left when needed
   if (shrimp.charge === "charging") drawSpeedStreaks();
 
+  const eyeColor = /mantis/i.test(shrimp.kind) && shrimp.state !== "buttered" ? "#2f6f4f" : "#111111"; // a mantis shrimp's green eyes
   if (kind.drawBody) kind.drawBody(shrimp, body, outline, swim);
-  else drawShrimpBody(body, outline, swim);
+  else drawShrimpBody(body, outline, swim, eyeColor);
   if (kind.drawExtras) kind.drawExtras(shrimp);
   if (shrimp.state === "buttered") {
     ctx.fillStyle = "rgba(255, 255, 255, 0.7)"; // shiny highlight

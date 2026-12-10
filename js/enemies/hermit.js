@@ -49,9 +49,8 @@ function drawHermitCrab(body, outline, walk, buttered) {
   ctx.moveTo(9, -4); ctx.lineTo(9, -8);
   ctx.moveTo(11, -3); ctx.lineTo(12, -7);
   ctx.stroke();
-  ctx.fillStyle = "#000000";
-  drawEllipse(9, -8.5, 1.3, 1.3);
-  drawEllipse(12, -7.5, 1.3, 1.3);
+  shinyEye2D(9, -8.5, 1.4); // shared/shapes.js
+  shinyEye2D(12, -7.5, 1.4);
 
   drawHermitShell(...(buttered ? GOLD_SHELL_COLORS : SHELL_COLORS));
 }

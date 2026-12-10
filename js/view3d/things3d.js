@@ -141,8 +141,6 @@ function makeBubble3D(b) {
   const p = o.userData.body;
   if (b.jelly) { // a baby jellyfish
     ball(p, "#f78fe0", 0, 4, 0, 7, 5, 7, { see: 0.85 });
-    ball(p, "#4a235a", 5.5, 5, 2, 1);
-    ball(p, "#4a235a", 5.5, 5, -2, 1);
     for (const [x, z] of [[-3, 0], [2, 3], [2, -3]]) rod(p, "#ff8fd8", x, -2, z, 0.8, 9);
     return o;
   }

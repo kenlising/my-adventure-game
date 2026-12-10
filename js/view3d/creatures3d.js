@@ -1,10 +1,10 @@
 // Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
-//  3D SHRIMP AND BOSSES, as cartoon characters (like the animals: big
-//  shiny eyes, rosy cheeks, cartoon shading and outlines). The ones to
-//  watch out for (mantis shrimp, mini bosses, bosses) have grumpy
-//  eyebrows; your buttered friends smile. Built from simple shapes
-//  (view3d/kit3d.js), facing right (+x), in game pixels.
+//  3D SHRIMP AND BOSSES, with cartoon shading and outlines (like the
+//  animals), and their REAL eyes: shrimp and lobsters have shiny eyes
+//  on short stalks (a mantis shrimp's are green), and jellyfish have no
+//  eyes you can see. Built from simple shapes (view3d/kit3d.js), facing
+//  right (+x), in game pixels.
 //    makeShrimp3D   every kind of shrimp (and the mini bosses, bigger),
 //                   in its colors for normal / frozen / buttered, or
 //                   cooked on a plate
@@ -12,10 +12,10 @@
 // =====================================================================
 
 // A shrimp's body: an arched row of round segments with a big round
-// head, a tail fan, legs, big eyes and long antennae.
-// mood: "grumpy" (eyebrows), "happy" (a smile), "cooked" (eyes shut) or nothing.
+// head, a tail fan, legs, eyes on stalks and long antennae.
+// eyeColor = the eyes' color (a mantis shrimp's are green).
 // Hands back the tail (it wags) and the legs.
-function shrimpBody3D(p, body, outline, mood) {
+function shrimpBody3D(p, body, outline, eyeColor = "#111111") {
   for (const [x, y, r] of [[-9.5, 5, 3.8], [-6, 7, 4.6], [-1.8, 8, 5.2], [2.8, 8.4, 5.7], [8.5, 8, 6.6]]) {
     ball(p, body, x, y, 0, r, r * 0.95, r * 0.9);
   }
@@ -32,18 +32,11 @@ function shrimpBody3D(p, body, outline, mood) {
     }
   }
   for (const side of [1, -1]) {
-    if (mood === "cooked") {                       // eyes shut: - -
-      block(p, "#1d1a2b", 14, 10.5, side * 3.1, 1, 0.6, 2.4).userData.noOutline = true;
-    } else {
-      cuteEye(p, 13.6, 10.5, side * 3.1, 2);       // view3d/kit3d.js
-      blush(p, 13, 6.8, side * 5.2, 1.6);
-      if (mood === "grumpy") brow(p, 14.2, 13.4, side * 3.1, 2, side);
-    }
+    stalkEye(p, 11.5, 12, side * 2.2, 1.9, outline, 3.5, eyeColor); // view3d/kit3d.js: eyes on stalks
     const antenna = turn(rod(p, outline, 19, 13, side * 1.8, 0.5, 13), side * 0.25, 0, -1.0); // up and forward
     antenna.position.z = side * 3;
     antenna.userData.noOutline = true;
   }
-  if (mood === "happy") smile(p, 15, 6.4, 0.7);
   return { tail, legs };
 }
 
@@ -62,11 +55,9 @@ function shrimpExtras3D(p, kindName, body, outline) {
   }
 }
 
-// Who looks grumpy: the dangerous ones.
-function shrimpMood(shrimp) {
-  if (shrimp.state === "cooked") return "cooked";
-  if (shrimp.state === "buttered") return "happy";
-  return /mantis|giant/i.test(shrimp.kind) ? "grumpy" : null;
+// A mantis shrimp's eyes are green (real ones have amazing colorful eyes).
+function shrimpEyeColor(shrimp) {
+  return /mantis/i.test(shrimp.kind) && shrimp.state !== "cooked" && shrimp.state !== "buttered" ? "#2f6f4f" : "#111111";
 }
 
 // A new 3D shrimp, for a shrimp's current kind and state.
@@ -84,14 +75,14 @@ function makeShrimp3D(shrimp) {
     const small = group(holder);
     small.scale.setScalar(0.65);
     small.position.y = 1.5;
-    shrimpBody3D(small, ...COOKED_COLORS, "cooked");
+    shrimpBody3D(small, ...COOKED_COLORS);
     for (const [x, z] of [[-6, 4], [2, -3], [5, 5]]) block(holder, "#58d68d", x, 3, z, 2, 1, 2).userData.noOutline = true;
     outer.userData.parts = {};
     cartoonize(holder); // view3d/kit3d.js
     return outer;
   }
   const [body, outline] = kind.colors[shrimp.state] || kind.colors.normal;
-  outer.userData.parts = shrimpBody3D(holder, body, outline, shrimpMood(shrimp));
+  outer.userData.parts = shrimpBody3D(holder, body, outline, shrimpEyeColor(shrimp));
   if (shrimp.state !== "buttered") shrimpExtras3D(holder, shrimp.kind, body, outline);
   if (shrimp.state === "frozen") {        // a block of ice around it
     const ice = block(holder, "#aadcff", 0, 9, 0, 30, 21, 20, { see: 0.45 });
@@ -131,7 +122,7 @@ function makeBoss3D(type, angry) {
   else {
     const king = group(holder);
     king.scale.setScalar(2.6);
-    outer.userData.parts = shrimpBody3D(king, angry ? "#d63031" : "#e8603c", "#7b241c", "grumpy");
+    outer.userData.parts = shrimpBody3D(king, angry ? "#d63031" : "#e8603c", "#7b241c");
     crown3D(king, 8, 14.6, 0, 0.55);
   }
   cartoonize(holder, 1.2);
@@ -158,11 +149,7 @@ function buildJellyQueen3D(p) {
   bell.position.y = 40;
   ball(bell, "#f78fe0", 0, 0, 0, 27, 21, 27, { see: 0.8 });   // the bell
   ball(bell, "#ffc8f0", 0, -3, 0, 18, 13, 18, { see: 0.6 });  // inside
-  for (const side of [1, -1]) {
-    cuteEye(bell, 24, 2, side * 8, 4.2);
-    brow(bell, 25, 7.5, side * 8, 4.2, side);
-    blush(bell, 23, -5, side * 14, 3);
-  }
+  // (No eyes: real jellyfish don't have eyes you can see.)
   crown3D(bell, 0, 18, 0, 1.1);
   const tentacles = [];
   for (let i = 0; i < 10; i++) {
@@ -185,10 +172,7 @@ function buildLobsterEmperor3D(p, angry) {
   ball(tail, red, -2, 0, 0, 4, 1.6, 10);                  // tail fan
   ball(p, red, 22, 17, 0, 9.5);                           // head
   for (const side of [1, -1]) {
-    turn(rod(p, dark, 25.5, 25, side * 4, 0.9, 7), side * 0.2, 0, 0); // eye stalks
-    cuteEye(p, 27, 29.5, side * 4.6, 3.2);                // big eyes on top
-    brow(p, 28, 33.5, side * 4.6, 3.2, side);
-    blush(p, 29, 14.5, side * 7.5, 2.2);
+    stalkEye(p, 25, 23, side * 3.5, 2.6, dark, 6);       // shiny eyes on stalks
     const antenna = turn(rod(p, dark, 40, 22, side * 6, 0.7, 34), side * 0.35, 0, -1.25);
     antenna.position.z = side * 9;
     antenna.userData.noOutline = true;

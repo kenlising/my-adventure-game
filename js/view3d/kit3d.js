@@ -180,30 +180,52 @@ function forget3D(object) {
 // CARTOON LOOK (the animals)
 // ---------------------------------------------------------------------
 
-// A big shiny cartoon eye looking forward (+x): white, a big dark pupil,
-// and a little sparkle. r = how big.
-function cuteEye(parent, x, y, z, r) {
+// A natural cute eye: a shiny black bead, set INTO the face (only a little
+// bit shows), with a white sparkle. (The animals use these: big white
+// cartoon eyes looked like they were popping out of their heads.)
+// Put it just inside the head's surface, facing forward (+x). r = how big.
+// ring (optional) = a colored ring around the eye (like a puffin's).
+function beadEye(parent, x, y, z, r, ring = null) {
   const eye = group(parent);
   eye.position.set(x, y, z);
   eye.userData.isEye = true; // (so it can blink: view3d/animals3d.js)
-  ball(eye, "#ffffff", 0, 0, 0, r * 0.75, r, r * 0.85);
-  ball(eye, "#1d1a2b", r * 0.42, -r * 0.08, 0, r * 0.5, r * 0.72, r * 0.62);
-  const sparkle = ball(eye, "#ffffff", r * 0.8, r * 0.28, -Math.sign(z || 1) * r * 0.1, r * 0.2, r * 0.24, r * 0.2, { glow: true });
-  sparkle.userData.noOutline = true;
+  if (ring) ball(eye, ring, -r * 0.12, 0, 0, r * 0.4, r * 1.35, r * 1.1).userData.noOutline = true;
+  ball(eye, "#1d1a2b", 0, 0, 0, r * 0.45, r, r * 0.8).userData.noOutline = true;
+  ball(eye, "#ffffff", r * 0.38, r * 0.38, 0, r * 0.2, r * 0.26, r * 0.22, { glow: true }).userData.noOutline = true;
   return eye;
 }
 
-// A grumpy eyebrow over an eye (bad guys). side = 1 or -1 (which eye).
-function brow(parent, x, y, z, r, side) {
-  const b = block(parent, "#1d1a2b", x, y, z, r * 0.5, r * 0.45, r * 1.8);
-  b.rotation.x = side * 0.5; // slanting down toward the middle: grrr
-  b.userData.noOutline = true;
-  return b;
+// A real octopus eye: golden, with a sideways bar-shaped pupil.
+function octopusEye(parent, x, y, z, r) {
+  const eye = group(parent);
+  eye.position.set(x, y, z);
+  eye.userData.isEye = true;
+  ball(eye, "#e8c547", 0, 0, 0, r * 0.45, r, r * 0.85).userData.noOutline = true;   // golden
+  block(eye, "#1d1a2b", r * 0.36, -r * 0.05, 0, r * 0.2, r * 0.32, r * 1.05).userData.noOutline = true; // the bar pupil
+  ball(eye, "#ffffff", r * 0.4, r * 0.45, 0, r * 0.16, r * 0.2, r * 0.18, { glow: true }).userData.noOutline = true;
+  return eye;
 }
 
-// Rosy cheeks.
-function blush(parent, x, y, z, r = 2) {
+// A real shrimp (or lobster) eye: a shiny round eye on a short stalk.
+// (x, y, z) = where the stalk starts on the head; it leans forward,
+// up and out. color = the eye's color (black, or a mantis shrimp's green).
+function stalkEye(parent, x, y, z, r, stalkColor, length = 4, color = "#111111") {
+  const side = Math.sign(z) || 1;
+  const tip = { x: x + length * 0.6, y: y + length * 0.6, z: z + side * length * 0.5 };
+  const stalk = rodBetween(rod(parent, stalkColor, 0, 0, 0, r * 0.4, 1), { x, y, z }, tip);
+  stalk.userData.noOutline = true;
+  const eye = group(parent);
+  eye.position.set(tip.x, tip.y, tip.z);
+  ball(eye, color, 0, 0, 0, r).userData.noOutline = true;
+  ball(eye, "#ffffff", r * 0.55, r * 0.5, side * r * 0.2, r * 0.3, r * 0.3, r * 0.3, { glow: true }).userData.noOutline = true;
+  return eye;
+}
+
+// Rosy cheeks. headX (optional) = the middle of the head it's on: the
+// cheek turns to lie flat on the side of the face.
+function blush(parent, x, y, z, r = 2, headX = null) {
   const cheek = ball(parent, "#ff8fab", x, y, z, r * 0.35, r * 0.6, r);
+  if (headX !== null) cheek.rotation.y = -Math.atan2(z, x - headX);
   cheek.userData.noOutline = true;
   return cheek;
 }

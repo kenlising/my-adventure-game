@@ -4,56 +4,45 @@
 //  (Where and which way it's drawn: player/player-draw.js.)
 // =====================================================================
 
-// The puffin itself, facing right, centered on (0, 0): black back, white
-// face and belly, orange feet, and a big striped orange beak.
-// flying = true spreads its wings and flaps them.
+// The puffin itself, facing right, centered on (0, 0): a round cartoon
+// puffin with a white face, a big colorful beak, a ringed eye and
+// rosy cheeks. flying = true spreads its wings and flaps them.
 function drawPuffinShape(flying = false) {
-  // Feet (tucked up when flying)
-  if (!flying) {
-    ctx.fillStyle = "#ff7f27";
-    drawEllipse(-4, 11, 3.5, 2);
-    drawEllipse(4, 11, 3.5, 2);
+  const black = "#2b2b33", orange = "#ff8a3d";
+  if (!flying) {                                 // feet (tucked up when flying)
+    inkEllipse(-4, 11, 3.3, 2, orange);
+    inkEllipse(4, 11, 3.3, 2, orange);
   }
-
-  // Body (black) and belly (white)
-  ctx.fillStyle = "#1c1c1c";
-  drawEllipse(0, 1, 9, 11);
+  inkEllipse(0, 3, 9, 9.5, black);               // round body
   ctx.fillStyle = "#ffffff";
-  drawEllipse(2, 4, 5.5, 7);
-
-  // Wing: folded at the side, or spread out and flapping
-  ctx.fillStyle = "#2b2b2b";
-  if (flying) {
-    const flap = Math.sin(frameCount * 0.6) * 0.9; // fast flapping
+  drawEllipse(2.5, 5, 5.8, 6.6);                 // tummy
+  if (flying) {                                  // wing: spread and flapping...
+    const flap = Math.sin(frameCount * 0.6) * 0.9;
     ctx.save();
-    ctx.translate(-2, -2);
+    ctx.translate(-2, 0);
     ctx.rotate(-0.4 + flap);
-    drawEllipse(-9, 0, 10, 3.5);
+    inkEllipse(-9, 0, 10, 3.5, black);
     ctx.restore();
   } else {
-    drawEllipse(-7, 2, 3, 7);
+    inkEllipse(-6.5, 3, 3, 6.5, black);          // ...or folded at the side
   }
-
-  // Head (black cap) with a white face
-  ctx.fillStyle = "#1c1c1c";
-  drawEllipse(3, -8, 6, 5);
-  ctx.fillStyle = "#f2f2f2";
-  drawEllipse(4, -6, 4.5, 3.5);
-
-  // Eye
-  ctx.fillStyle = "#000000";
-  drawEllipse(5, -7, 1.3, 1.3);
-
-  // Big beak: orange-red, with a yellow stripe near the face
-  ctx.fillStyle = "#e8492c";
+  inkEllipse(2.5, -7, 7.5, 7, black);            // big round head
+  ctx.fillStyle = "#fbfbfb";
+  drawEllipse(4.6, -6, 5, 5);                    // white face
+  // Big rounded beak: red-orange, with a yellow band near the face
+  ctx.fillStyle = "#ff5a36";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.3;
   ctx.beginPath();
-  ctx.moveTo(7, -9);
-  ctx.lineTo(14, -5);
-  ctx.lineTo(7, -2);
+  ctx.moveTo(8.5, -9.5);
+  ctx.quadraticCurveTo(16, -6, 8.5, -1.5);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = "#f7c948";
-  ctx.fillRect(7, -8, 1.8, 5.5);
+  ctx.stroke();
+  ctx.fillStyle = "#ffd23f";
+  ctx.fillRect(8.4, -8.6, 1.8, 6.2);
+  cuteEye2D(6.2, -7.6, 1.6, "#ff7043"); // a dark eye with a red-orange ring
+  blush2D(6.2, -3.6, 1.6);
 }
 
 // Flying: a shadow on the ground, and the puffin bobbing up above it.

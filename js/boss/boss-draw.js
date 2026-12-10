@@ -162,9 +162,7 @@ function drawJellyQueen(flash, walk) {
   // Shine and eyes
   ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
   drawEllipse(-4, -6, 3, 2);
-  ctx.fillStyle = "#4a235a";
-  drawEllipse(-3, -3, 1.2, 1.4);
-  drawEllipse(3, -3, 1.2, 1.4);
+  // (No eyes: real jellyfish don't have eyes you can see.)
   drawCrown(-8, -2);
 }
 
@@ -203,8 +201,9 @@ function drawLobsterEmperor(flash, walk) {
     ctx.restore();
   }
   // Eyes on stalks, and long feelers
-  ctx.fillStyle = "#000000";
-  drawEllipse(8, -6, 1.2, 1.2);
+  shinyEye2D(8, -6, 1.4); // shared/shapes.js
+  ctx.strokeStyle = "#641e16";
+  ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(9, -5); ctx.quadraticCurveTo(18, -14, 26, -8 + wave * 10);
   ctx.moveTo(9, -4); ctx.quadraticCurveTo(16, -10, 24, -2 + wave * 10);

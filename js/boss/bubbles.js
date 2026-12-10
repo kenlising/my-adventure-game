@@ -62,9 +62,6 @@ function drawBabyJelly(x, y) {
   ctx.arc(x, y + 2, 7, Math.PI, 0);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = "#4a235a";
-  drawEllipse(x - 2, y - 1, 1, 1);
-  drawEllipse(x + 2, y - 1, 1, 1);
 }
 
 // Friendly bubbles (from your buttered pistol shrimp) are golden.

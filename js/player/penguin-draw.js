@@ -4,38 +4,29 @@
 //  (Where and which way it's drawn: player/player-draw.js.)
 // =====================================================================
 
-// The penguin itself, facing right, centered on (0, 0).
+// The penguin itself, facing right, centered on (0, 0): a chubby cartoon
+// penguin with a big round head, a heart-shaped face, a shiny bead eye,
+// rosy cheeks and a little round beak (like the 3D one).
 // (The title screen uses this too, to draw a big one.)
 function drawPenguinShape() {
-  // Feet (orange)
-  ctx.fillStyle = "#f39c12";
-  drawEllipse(-5, 11, 4, 2);
-  drawEllipse(5, 11, 4, 2);
-
-  // Body (black)
-  ctx.fillStyle = "#1a1a1a";
-  drawEllipse(0, 0, 10, 12);
-
-  // Flipper (black, sticking out the back side)
-  drawEllipse(-9, 2, 3, 6);
-
-  // Belly and face (white)
-  ctx.fillStyle = "#ffffff";
-  drawEllipse(2, 3, 6, 8);   // belly
-  drawEllipse(3, -5, 5, 4);  // face patch
-
-  // Eye (black dot, on the side we're facing)
-  ctx.fillStyle = "#000000";
-  drawEllipse(4, -6, 1.5, 1.5);
-
-  // Beak (orange triangle pointing forward)
-  ctx.fillStyle = "#f39c12";
+  const navy = "#2a2f45", cream = "#fffaf0", orange = "#ffb347";
+  inkEllipse(-4, 11, 3.5, 2, orange);            // feet
+  inkEllipse(4, 11, 3.5, 2, orange);
+  inkEllipse(-8.5, 4, 2.8, 5.5, navy, 0.3);      // flipper (the far side)
+  inkEllipse(0, 3, 10, 9.5, navy);               // round body
+  ctx.fillStyle = cream;
+  drawEllipse(2.5, 5, 6.5, 6.5);                 // tummy
+  ctx.fillStyle = navy;                          // a tuft on top
   ctx.beginPath();
-  ctx.moveTo(7, -5);
-  ctx.lineTo(13, -3);
-  ctx.lineTo(7, -1);
-  ctx.closePath();
+  ctx.moveTo(-3, -13); ctx.lineTo(-1, -17.5); ctx.lineTo(1.5, -13.5);
   ctx.fill();
+  inkEllipse(1, -6, 9, 8.5, navy);               // big round head
+  ctx.fillStyle = cream;
+  drawEllipse(3.6, -5.2, 4.2, 4.8);              // heart-shaped face
+  drawEllipse(6.8, -5.2, 3, 4.4);
+  cuteEye2D(6, -6.8, 1.9);                       // shared/shapes.js
+  blush2D(6.4, -2.6, 1.8);
+  inkEllipse(10.2, -3.6, 2.6, 1.7, orange);      // little round beak
 }
 
 // Mid-dive: tip over so the head points the way we're sliding, with

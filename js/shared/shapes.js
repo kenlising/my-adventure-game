@@ -10,6 +10,8 @@
 //    drawWarningMark(x, y, size, color)  a "!" warning
 //    drawHealthBar(...)                  a health bar
 //    wrapText(text, maxWidth)            split text into lines that fit
+//    inkEllipse, cuteEye2D, blush2D,     cute cartoon faces (real animal eyes:
+//    smile2D, octopusEye2D, shinyEye2D   bead eyes that blink, rosy cheeks, smiles)
 // =====================================================================
 
 // A filled oval centered at (x, y). rx = how wide (radius), ry = how
@@ -96,4 +98,79 @@ function wrapText(text, maxWidth) {
   }
   if (line) lines.push(line);
   return lines;
+}
+
+
+// ---------------------------------------------------------------------
+// CARTOON FACES: cute faces for the animals, to match the 3D ones
+// (view3d/kit3d.js), with each animal's REAL kind of eye.
+// ---------------------------------------------------------------------
+
+const INK = "#1d1a2b"; // the dark outline color
+
+// An oval with a dark cartoon outline.
+function inkEllipse(x, y, rx, ry, fill, rotation = 0) {
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.3;
+  outlinedEllipse(x, y, rx, ry, rotation);
+}
+
+// A shiny black bead eye with a little white sparkle (r = how big).
+// ring (optional) = a colored ring around it (like a puffin's).
+// Every few seconds it blinks: a short curved line instead.
+function cuteEye2D(x, y, r, ring = null) {
+  if (frameCount % 210 < 6) {
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(x, y - r * 0.4, r, 0.2 * Math.PI, 0.8 * Math.PI);
+    ctx.stroke();
+    return;
+  }
+  if (ring) {
+    ctx.fillStyle = ring;
+    drawEllipse(x, y, r * 1.3, r * 1.35);
+  }
+  ctx.fillStyle = INK;
+  drawEllipse(x, y, r * 0.85, r);
+  ctx.fillStyle = "#ffffff";
+  drawEllipse(x + r * 0.3, y - r * 0.4, r * 0.35, r * 0.35);
+  drawEllipse(x - r * 0.25, y + r * 0.42, r * 0.16, r * 0.16);
+}
+
+// A real octopus eye: golden, with a sideways bar-shaped pupil.
+function octopusEye2D(x, y, r) {
+  if (frameCount % 210 < 6) return cuteEye2D(x, y, r); // (blinks like the others)
+  ctx.fillStyle = "#e8c547";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 0.8;
+  outlinedEllipse(x, y, r * 0.9, r);
+  ctx.fillStyle = INK;
+  ctx.fillRect(x - r * 0.7, y - r * 0.18, r * 1.4, r * 0.36);
+  ctx.fillStyle = "#ffffff";
+  drawEllipse(x + r * 0.3, y - r * 0.5, r * 0.22, r * 0.22);
+}
+
+// A shrimp's (or crab's, or lobster's) eye: just a shiny dark dot.
+function shinyEye2D(x, y, r, color = "#111111") {
+  ctx.fillStyle = color;
+  drawEllipse(x, y, r, r);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+  drawEllipse(x + r * 0.35, y - r * 0.35, r * 0.32, r * 0.32);
+}
+
+// Rosy cheeks.
+function blush2D(x, y, r = 2) {
+  ctx.fillStyle = "rgba(255, 143, 171, 0.75)";
+  drawEllipse(x, y, r, r * 0.6);
+}
+
+// A little smile.
+function smile2D(x, y, r = 1.5) {
+  ctx.strokeStyle = "#3b1f2b";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(x, y - r * 0.5, r, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
 }
