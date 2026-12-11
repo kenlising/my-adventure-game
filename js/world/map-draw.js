@@ -18,6 +18,29 @@ function touchesFloor(col, row) {
   return false;
 }
 
+// Soft patches of light drifting slowly over the floor, like sunlight
+// shining down through water (in the Volcano: warm glows from the lava).
+// They stay put in the world as you walk (only for looks).
+const RIPPLE_COUNT = 7;
+function drawLightRipples() {
+  const warm = theme.ground === "lava";
+  const span = 12 * TILE; // the pattern repeats every 12 tiles
+  for (let i = 0; i < RIPPLE_COUNT; i++) {
+    // Each ripple drifts slowly, and the copy nearest the middle of the screen is drawn.
+    const home = { x: tileNoise(i, 60) * span + frameCount * 0.15, y: tileNoise(i, 61) * span + Math.sin(frameCount * 0.004 + i) * 40 };
+    const cx = camera.x + camera.w / 2, cy = camera.y + camera.h / 2;
+    const x = home.x + span * Math.round((cx - home.x) / span) + (tileNoise(i, 62) - 0.5) * camera.w;
+    const y = home.y + span * Math.round((cy - home.y) / span) + (tileNoise(i, 63) - 0.5) * camera.h;
+    const r = 60 + tileNoise(i, 64) * 70;
+    const glow = 0.05 + 0.035 * Math.sin(frameCount * 0.02 + i * 1.9);
+    const light = ctx.createRadialGradient(x, y, 0, x, y, r);
+    light.addColorStop(0, warm ? "rgba(255, 140, 60, " + glow + ")" : "rgba(220, 245, 255, " + glow + ")");
+    light.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = light;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+}
+
 // Draw the tiles of the map that are on screen. (No point drawing the
 // ones the camera can't see!)
 function drawMap() {
@@ -129,14 +152,31 @@ function drawWall(col, row) {
   }
 }
 
-// Deep rock, inside the walls: dark, with a few faint specks.
+// Deep rock, inside the walls: rugged, darker rock, with lumps and cracks
+// (like the 3D view's rock), so it doesn't look like an empty black hole.
 function drawRock(col, row) {
   const x = col * TILE, y = row * TILE;
   ctx.fillStyle = theme.rock;
   ctx.fillRect(x, y, TILE, TILE);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+  ctx.fillStyle = theme.wallLine;                // big rounded lumps of rock
   for (let i = 0; i < 2; i++) {
-    ctx.fillRect(x + tileNoise(col, row, 40 + i) * 28, y + tileNoise(col, row, 42 + i) * 28, 3, 2);
+    if (tileNoise(col, row, 44 + i) > 0.7) continue;
+    drawEllipse(x + 6 + tileNoise(col, row, 46 + i) * 20, y + 6 + tileNoise(col, row, 48 + i) * 20,
+                5 + tileNoise(col, row, 50 + i) * 6, 4 + tileNoise(col, row, 52 + i) * 4);
+  }
+  ctx.fillStyle = "rgba(255, 255, 255, 0.06)";   // light catching the tops of the lumps
+  for (let i = 0; i < 2; i++) {
+    if (tileNoise(col, row, 44 + i) > 0.7) continue;
+    drawEllipse(x + 5 + tileNoise(col, row, 46 + i) * 20, y + 4 + tileNoise(col, row, 48 + i) * 20, 3, 1.5);
+  }
+  if (tileNoise(col, row, 54) < 0.25) {          // a crack
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.4)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + 4, y + 8 + tileNoise(col, row, 55) * 16);
+    ctx.lineTo(x + 16, y + 12 + tileNoise(col, row, 56) * 10);
+    ctx.lineTo(x + 28, y + 6 + tileNoise(col, row, 57) * 20);
+    ctx.stroke();
   }
 }
 

@@ -9,10 +9,10 @@
 //                  thrown when you let go; fire breath turns as you slide.)
 //    Top middle  - II (pause) and the sound button
 //    Menus       - just tap
-//  FIRST PERSON (view3d/first-person.js): the joystick walks (up / down)
-//  and turns (sideways: a small push turns slowly), and dragging on the
-//  right half (off the buttons) looks around. The buttons shoot where
-//  you look (no flicking needed).
+//  FIRST PERSON (view3d/first-person.js): the left thumb only moves (the
+//  joystick walks and steps sideways); the right thumb does the looking:
+//  drag on the right half, or slide your finger while holding USE or
+//  SKILL, to aim and shoot with one thumb.
 //
 //  The buttons press the same "keys" as the keyboard (see input/keyboard.js),
 //  so the rest of the game works exactly the same.
@@ -157,7 +157,7 @@ function handleTouchStart(e) {
     // Did we hit a button?
     const button = buttonAt(p);
     if (button) {
-      buttonTouches.set(touch.identifier, { button, startX: p.x, startY: p.y });
+      buttonTouches.set(touch.identifier, { button, startX: p.x, startY: p.y, lastX: p.x });
       if (button.key === " " && player.weapon === "ice" && !powerUsesWeaponButton()) {
         player.throwAiming = true; // ice: thrown when you let go, the way you flicked
       } else {
@@ -191,7 +191,9 @@ function handleTouchMove(e) {
     const hold = buttonTouches.get(touch.identifier);
     if (hold && (hold.button.key === " " || hold.button.key === "shift")) {
       const p = touchToCanvas(touch);
-      aimByFlick(p.x - hold.startX, p.y - hold.startY);
+      if (usingFirstPerson()) lookByDrag(p.x - hold.lastX); // first person: slide on the button to aim
+      else aimByFlick(p.x - hold.startX, p.y - hold.startY);
+      hold.lastX = p.x;
     }
     if (touch.identifier === joystick.touchId) {
       const p = touchToCanvas(touch);

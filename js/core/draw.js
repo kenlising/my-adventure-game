@@ -40,6 +40,7 @@ function drawWorld2D() {
   ctx.scale(camera.zoom, camera.zoom); // phones: draw the world a bit bigger
   ctx.translate(-Math.round(camera.x - wobble.x), -Math.round(camera.y - wobble.y));
   drawMap();      // world/map-draw.js
+  drawLightRipples(); // world/map-draw.js (soft light drifting over the floor)
   drawPickups();  // world/pickups.js
   drawEnemies();  // enemies/shrimp-draw.js
   drawBoss();     // boss/boss-draw.js

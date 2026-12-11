@@ -42,6 +42,7 @@ function setUp3D() {
 
   Object.assign(scene3D, { renderer, scene, camera, sun, size: "" });
   setUpThings3D(scene);                 // view3d/things3d.js
+  setUpSky3D(scene);                    // view3d/sky3d.js
   scene3D.creatures = group(scene);
   scene3D.bossHolder = group(scene);
   scene3D.playerShadow = makeShadow(12);
@@ -98,15 +99,13 @@ function fit3DCanvas() {
 function draw3D() {
   fit3DCanvas();
   const { scene, renderer, camera } = scene3D;
-  if (!scene.background) scene.background = new THREE.Color();
-  scene.background.set(theme.rock);
-  scene.fog.color.set(theme.rock);
   updateWorld3D(scene);    // view3d/world3d.js
   updatePlayer3D();
   updateCreatures3D();
   updateBoss3D();
   updateThings3D();        // view3d/things3d.js
   updateCamera3D();
+  updateSky3D(camera, scene); // view3d/sky3d.js: the sky follows the camera
   renderer.render(scene, camera);
 }
 

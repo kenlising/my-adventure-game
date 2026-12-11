@@ -4,29 +4,48 @@
 //  (Where and which way it's drawn: player/player-draw.js.)
 // =====================================================================
 
-// The penguin itself, facing right, centered on (0, 0): a chubby cartoon
-// penguin with a big round head, a heart-shaped face, a shiny bead eye,
-// rosy cheeks and a little round beak (like the 3D one).
+// The penguin itself, facing right, centered on (0, 0): one smooth
+// pear-shaped body with its head flowing into it (like a real penguin),
+// a white tummy and face, a golden patch on the side of its head, a shiny
+// bead eye, a rosy cheek, a small beak and orange feet (like the 3D one).
 // (The title screen uses this too, to draw a big one.)
 function drawPenguinShape() {
-  const navy = "#2a2f45", cream = "#fffaf0", orange = "#ffb347";
-  inkEllipse(-4, 11, 3.5, 2, orange);            // feet
-  inkEllipse(4, 11, 3.5, 2, orange);
-  inkEllipse(-8.5, 4, 2.8, 5.5, navy, 0.3);      // flipper (the far side)
-  inkEllipse(0, 3, 10, 9.5, navy);               // round body
-  ctx.fillStyle = cream;
-  drawEllipse(2.5, 5, 6.5, 6.5);                 // tummy
-  ctx.fillStyle = navy;                          // a tuft on top
+  const black = "#232838", white = "#fbf7ef", orange = "#f5a142";
+  inkEllipse(-3.5, 11.5, 3.6, 1.8, orange);      // feet
+  inkEllipse(3.5, 11.5, 3.6, 1.8, orange);
+  ctx.fillStyle = black;                         // one smooth body, head and all
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.3;
   ctx.beginPath();
-  ctx.moveTo(-3, -13); ctx.lineTo(-1, -17.5); ctx.lineTo(1.5, -13.5);
+  ctx.moveTo(0, 12);
+  ctx.bezierCurveTo(-11, 12, -11.5, 2, -9, -3);  // the back...
+  ctx.bezierCurveTo(-8.2, -6, -8.6, -9, -7.8, -12);
+  ctx.bezierCurveTo(-6, -18.5, 6, -18.5, 7.8, -12); // ...a round head...
+  ctx.bezierCurveTo(8.6, -9, 8.2, -6, 9, -3);
+  ctx.bezierCurveTo(11.5, 2, 11, 12, 0, 12);     // ...and a round tummy
+  ctx.closePath();
   ctx.fill();
-  inkEllipse(1, -6, 9, 8.5, navy);               // big round head
-  ctx.fillStyle = cream;
-  drawEllipse(3.6, -5.2, 4.2, 4.8);              // heart-shaped face
-  drawEllipse(6.8, -5.2, 3, 4.4);
-  cuteEye2D(6, -6.8, 1.9);                       // shared/shapes.js
-  blush2D(6.4, -2.6, 1.8);
-  inkEllipse(10.2, -3.6, 2.6, 1.7, orange);      // little round beak
+  ctx.stroke();
+  ctx.fillStyle = white;                         // the white tummy, up to the face
+  ctx.beginPath();
+  ctx.moveTo(1.5, -12.5);
+  ctx.bezierCurveTo(6.5, -14, 9, -8, 8.2, -3.5);
+  ctx.bezierCurveTo(10.5, 2, 10, 10.5, 1, 11);
+  ctx.bezierCurveTo(-2.5, 6, -2, -4, 1.5, -12.5);
+  ctx.fill();
+  ctx.fillStyle = "#ffd27a";                     // a golden patch on the side of the head
+  drawEllipse(0, -9.5, 1.8, 3, 0.3);
+  inkEllipse(-3.5, 1, 2.4, 6.5, black, 0.25);    // flipper
+  cuteEye2D(5, -10.3, 1.6);                      // shared/shapes.js
+  blush2D(6.2, -6.4, 1.6);
+  ctx.fillStyle = orange;                        // a small beak
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(7.6, -9.4); ctx.lineTo(12, -8.2); ctx.lineTo(7.6, -7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
 }
 
 // Mid-dive: tip over so the head points the way we're sliding, with

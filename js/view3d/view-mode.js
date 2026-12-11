@@ -68,7 +68,7 @@ function setView(choice, quietly = false) {
 // What to say when a 3D view starts.
 function announceView() {
   message = viewChoice === "fp"
-    ? (isTouch ? "First person! Joystick: walk and turn. Drag on the right side to look around. Shots lock onto shrimp near the middle."
+    ? (isTouch ? "First person! Left thumb: walk. Right thumb: drag to look (or slide on USE / SKILL to aim and shoot). Shots lock onto shrimp near the middle."
                : "First person! Click the game to look with the mouse, or use the arrow keys. Shots lock onto shrimp near the middle.")
     : "3D view! Same game, new look.";
 }

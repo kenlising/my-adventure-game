@@ -89,6 +89,28 @@ const rod = (parent, color, x, y, z, r, length, options) => // standing up
 const spike = (parent, color, x, y, z, r, height, options) => // pointing up
   part(parent, kit.cone, color, x, y, z, r, height, r, options);
 
+// A smooth round shape made by spinning an outline around (like a pot on a
+// potter's wheel). profile = [[radius, height], ...] from the bottom up, in
+// pixels. phiStart / phiLength (optional) = only part of the way round
+// (+x, the front, is at PI / 2), for markings like a white tummy.
+function lathe(parent, color, profile, phiStart = 0, phiLength = Math.PI * 2, options) {
+  const points = profile.map(([r, y]) => new THREE.Vector2(r, y));
+  const mesh = new THREE.Mesh(new THREE.LatheGeometry(points, 28, phiStart, phiLength),
+                              typeof color === "string" ? paint(color, options) : color);
+  if (phiLength < Math.PI * 2) mesh.material.side = THREE.FrontSide;
+  if (parent) parent.add(mesh);
+  return mesh;
+}
+
+// How wide a profile is at a height (for putting things on its surface).
+function profileRadius(profile, y) {
+  for (let i = 1; i < profile.length; i++) {
+    const [r0, y0] = profile[i - 1], [r1, y1] = profile[i];
+    if (y <= y1) return r0 + (r1 - r0) * ((y - y0) / (y1 - y0 || 1));
+  }
+  return 0;
+}
+
 // Turn a shape (angles in radians) and hand it back.
 function turn(mesh, x, y, z) {
   mesh.rotation.set(x, y, z);
@@ -247,11 +269,14 @@ function cartoonize(root, thickness = 0.9) {
   for (const mesh of meshes) {
     const m = mesh.material;
     if (m.isMeshLambertMaterial && !m.transparent) mesh.material = paint("#" + m.color.getHexString(), { toon: true });
-    const s = mesh.scale;
+    if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+    const box = mesh.geometry.boundingBox;
+    const half = { x: (box.max.x - box.min.x) / 2 * mesh.scale.x, y: (box.max.y - box.min.y) / 2 * mesh.scale.y,
+                   z: (box.max.z - box.min.z) / 2 * mesh.scale.z }; // how big it really is (pixels)
     // (No outline on tiny bits, or on see-through things: you'd see the ink inside.)
-    if (mesh.userData.noOutline || m.transparent || Math.max(s.x, s.y, s.z) < 1.2) continue;
+    if (mesh.userData.noOutline || m.transparent || Math.max(half.x, half.y, half.z) < 1.2) continue;
     const line = new THREE.Mesh(mesh.geometry, kit.materials.get("ink"));
-    line.scale.set((s.x + thickness) / s.x, (s.y + thickness) / s.y, (s.z + thickness) / s.z);
+    line.scale.set((half.x + thickness) / half.x, (half.y + thickness) / half.y, (half.z + thickness) / half.z);
     line.userData.noFlash = true;
     mesh.add(line);
   }

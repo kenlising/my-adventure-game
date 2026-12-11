@@ -5,9 +5,13 @@
 //    UP / DOWN, W / S (or the joystick)   walk forward / back
 //    LEFT / RIGHT (A / D too)             turn: a tap turns a little,
 //                                         holding turns faster
-//  On phones: the joystick walks (up / down) and turns (sideways: a
-//    small push turns slowly, a big one fast), and dragging on the right
-//    half of the screen looks around. The buttons shoot where you look.
+//  On phones (like most phone shooting games):
+//    LEFT THUMB only MOVES: the joystick walks (up / down) and steps
+//      sideways. It never turns you, so a thumb drifting a little to the
+//      side while you walk can't spoil your aim.
+//    RIGHT THUMB does all the LOOKING: drag on the right half, or slide
+//      your finger while holding USE or SKILL (aim and shoot with one
+//      thumb). The buttons shoot where you look.
 //  With a mouse: click the game to look around with the mouse.
 //    Then A / D step sideways, left-click shoots, right-click is your
 //    skill, the wheel switches weapon. (ESC lets go of the mouse.)
@@ -26,7 +30,7 @@ const FP_TURN_SLOW = 0.02;    // turning: a quick tap turns this much (radians p
 const FP_TURN_FAST = 0.065;   // ...holding speeds up to this (a full turn in about 1.6 seconds)
 const FP_TURN_GROW = 0.003;   // how quickly it speeds up
 const FP_MOUSE_TURN = 0.0028; // mouse look: radians per pixel the mouse moves
-const FP_DRAG_TURN = 0.009;   // phones: radians per game pixel a finger drags (half a turn across the right half)
+const FP_DRAG_TURN = 0.006;   // phones: radians per game pixel a finger drags (a third of a turn across the right half)
 const FP_STICK_DEADZONE = 0.18; // phones: ignore a tiny push on the joystick
 const FP_BACK_SPEED = 0.7;    // walking backwards (and sideways) is a bit slower
 const FP_ASSIST_ANGLE = 0.32; // aim help: grabs targets this close to where you look (radians, about 18 degrees)
@@ -76,21 +80,26 @@ function firstPersonWalk(speed) {
   };
 }
 
-// Phones: the joystick, pushed a little or a lot. Up / down walks (faster
-// the further you push), sideways turns (slowly for a small push, so it's
-// easy to line up, fast for a big one).
+// Phones: the joystick only MOVES you (the right thumb does the looking,
+// so the two never fight). Up / down walks, sideways steps sideways;
+// the further you push, the faster you go.
 function firstPersonStick(speed) {
   const soft = v => Math.sign(v) * Math.max(0, (Math.abs(v) - FP_STICK_DEADZONE) / (1 - FP_STICK_DEADZONE));
-  const turn = soft(joystick.nx);
-  firstPerson.heading += Math.sign(turn) * turn * turn * FP_TURN_FAST; // squared: gentle near the middle
   let forward = clamp(-soft(joystick.ny) * 1.25, -1, 1);
   if (forward < 0) forward *= FP_BACK_SPEED;
+  let side = clamp(soft(joystick.nx) * 1.25, -1, 1) * FP_BACK_SPEED;
+  const length = Math.hypot(forward, side);
+  if (length > 1) { forward /= length; side /= length; } // diagonals aren't faster
   const h = firstPerson.heading;
-  return { dx: Math.cos(h) * forward * speed, dy: Math.sin(h) * forward * speed };
+  return {
+    dx: (Math.cos(h) * forward - Math.sin(h) * side) * speed,
+    dy: (Math.sin(h) * forward + Math.cos(h) * side) * speed,
+  };
 }
 
-// Phones: a finger dragging on the right half of the screen turns you
-// (from input/touch.js). dx = how far it moved sideways (game pixels).
+// Phones: a finger dragging on the right half of the screen (or sliding
+// while it holds USE or SKILL) turns you (from input/touch.js).
+// dx = how far it moved sideways (game pixels).
 function lookByDrag(dx) {
   if (gameState === "playing") firstPerson.heading += dx * FP_DRAG_TURN;
 }

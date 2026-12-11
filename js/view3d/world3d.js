@@ -54,13 +54,15 @@ function buildWorld3D(scene) {
   world3D.kelpSpots = [];
 
   const rows = map.length, cols = map[0].length;
-  const floors = [], walls = [], darks = [], plainFloor = [];
+  const floors = [], walls = [], rocks = [], darks = [], plainFloor = [];
+  const rockColor = "#" + new THREE.Color(theme.wall).multiplyScalar(0.55).getHexString();
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const tile = map[row][col];
       const hidden = isHidden(col, row); // world/rooms.js: a secret room looks like rock
       if (tile === "#" || hidden) {
-        walls.push({ col, row, color: touchesFloor(col, row) && !hidden ? theme.wall : theme.rock });
+        if (touchesFloor(col, row) && !hidden) walls.push({ col, row, color: theme.wall });
+        else rocks.push({ col, row, color: rockColor, height: WALL_HEIGHT * (1.1 + tileNoise(col, row, 26) * 0.8) }); // rugged rock, some higher
         continue;
       }
       if (tile === "C") {
@@ -98,12 +100,15 @@ function buildWorld3D(scene) {
   // Walls: blocks, with moss, snow or a dark crust on top (the theme's "cap"),
   // and the odd lump of it here and there.
   addTiles3D(root, walls, WALL_HEIGHT, WALL_HEIGHT / 2, paint("#ffffff", { flat: true }));
-  const tops = walls.filter(w => w.color === theme.wall).map(w => ({ ...w, color: theme.cap }));
-  addTiles3D(root, tops, 3, WALL_HEIGHT + 1.5, paint("#ffffff", { flat: true }), 1.02);
+  addTiles3D(root, rocks, WALL_HEIGHT, WALL_HEIGHT / 2, paint("#ffffff", { flat: true })); // (each has its own height)
+  const capDark = "#" + new THREE.Color(theme.cap).multiplyScalar(0.7).getHexString();
+  const tops = walls.map(w => ({ ...w, color: theme.cap, top: WALL_HEIGHT }))
+    .concat(rocks.map(r => ({ ...r, color: capDark, top: r.height })));
+  addTiles3D(root, tops.map(t => ({ ...t, height: 3, y: t.top + 1.5 })), 3, WALL_HEIGHT + 1.5, paint("#ffffff", { flat: true }), 1.02);
   const lumps = [];
   for (const t of tops) {
     if (tileNoise(t.col, t.row, 21) > 0.45) continue;
-    lumps.push({ x: t.col + 0.25 + tileNoise(t.col, t.row, 22) * 0.5, y: WALL_HEIGHT + 3, z: t.row + 0.25 + tileNoise(t.col, t.row, 23) * 0.5,
+    lumps.push({ x: t.col + 0.25 + tileNoise(t.col, t.row, 22) * 0.5, y: t.top + 3, z: t.row + 0.25 + tileNoise(t.col, t.row, 23) * 0.5,
                  sx: 6 + tileNoise(t.col, t.row, 24) * 5, sy: 3, sz: 5 + tileNoise(t.col, t.row, 25) * 5, color: theme.lump });
   }
   if (theme.ground === "lava") addInstanced3D(root, kit.sphere, paint("#ffffff", { glow: true }), // glowing embers on the volcano's walls
@@ -113,12 +118,11 @@ function buildWorld3D(scene) {
   // Little things on the floor, to make it pretty (view3d/decor3d.js).
   addDecorations3D(root, plainFloor);
 
-  // Past the map's edge: a big slab of rock, so it looks like more cave.
-  const w = cols * TILE, h = rows * TILE, edge = 40 * TILE;
-  for (const [x, z, sx, sz] of [[w / 2, -edge / 2, w + edge * 2, edge], [w / 2, h + edge / 2, w + edge * 2, edge],
-                                [-edge / 2, h / 2, edge, h], [w + edge / 2, h / 2, edge, h]]) {
-    block(root, theme.rock, x * PX, WALL_HEIGHT * PX / 2, z * PX, sx * PX, WALL_HEIGHT * PX, sz * PX, { flat: true });
-  }
+  // Past the map's edge: the sea floor, with rock spires, ice, kelp or
+  // smoking peaks standing on it (view3d/sky3d.js).
+  const seabed = "#" + new THREE.Color(theme.floor[0]).multiplyScalar(0.7).getHexString();
+  block(root, seabed, cols / 2, -2.5 * PX, rows / 2, cols + 120, PX, rows + 120, { flat: true });
+  addScenery3D(root, cols, rows);
 
   // Kelp fronds: three tall swaying blades on each kelp tile.
   world3D.kelp = null;
@@ -137,8 +141,10 @@ function addTiles3D(root, tiles, height, y, material, size = 1) {
   const m = new THREE.Matrix4();
   const color = new THREE.Color();
   tiles.forEach((t, i) => {
-    m.makeScale(size, height * PX, size);
-    m.setPosition(t.col + 0.5, y * PX, t.row + 0.5);
+    const h = t.height || height;                      // (rocks have their own height...)
+    const middle = t.y !== undefined ? t.y : t.height ? h / 2 : y; // (...and stand on the ground)
+    m.makeScale(size, h * PX, size);
+    m.setPosition(t.col + 0.5, middle * PX, t.row + 0.5);
     mesh.setMatrixAt(i, m);
     const shade = (0.93 + tileNoise(t.col, t.row, 7) * 0.12) * (t.shade || 1); // a tiny bit lighter or darker
     mesh.setColorAt(i, color.set(t.color).multiplyScalar(shade));
@@ -177,12 +183,16 @@ function swayKelp3D() {
   if (!fronds) return;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   const s = new THREE.Vector3(2 * PX, 30 * PX, 2 * PX), at = new THREE.Vector3();
+  const eyes = usingFirstPerson(), me = centerOf(player);
   let i = 0;
   for (const { col, row } of world3D.kelpSpots) {
     for (let k = 0; k < 3; k++) {
       const sway = Math.sin(frameCount * 0.04 + col + row + k) * 0.18;
       e.set(sway, 0, sway * 0.6);
       at.set(col + 0.2 + k * 0.3, 15 * PX, row + 0.25 + ((k * 7) % 3) * 0.25);
+      // First person: a frond right in front of your eyes would block the view, so it shrinks away.
+      const near = eyes ? clamp((Math.hypot(at.x - me.x * PX, at.z - me.y * PX) - 0.5) / 0.8, 0, 1) : 1;
+      s.set(2 * PX * near, 30 * PX * near, 2 * PX * near);
       m.compose(at, q.setFromEuler(e), s);
       fronds.setMatrixAt(i++, m);
     }

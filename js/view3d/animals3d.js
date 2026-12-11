@@ -44,23 +44,46 @@ function blinkEyes(object) {
   for (const eye of d.eyes) eye.scale.y = closed ? 0.12 : 1;
 }
 
+// The penguin: ONE smooth pear-shaped body, its head flowing into it (like
+// a real penguin), spun around like a pot on a potter's wheel (lathe). The
+// white tummy and face follow the body's shape exactly, with little golden
+// patches on the sides of its head. Shiny bead eyes sit INTO the face (not
+// sticking out), with a small beak, rosy cheeks, flat flippers, a little
+// tail and orange feet.
+const PENGUIN_PROFILE = [ // [how wide, how high] from the bottom up (pixels)
+  [0, 0], [5, 0.6], [8.2, 2], [10, 5], [10.6, 9], [10, 13], [8.6, 16.5],
+  [7.6, 19], [7.9, 21.5], [7.6, 24.5], [6.2, 27.5], [3.8, 29.8], [0, 31],
+];
 function buildPenguin3D(p) {
-  const black = "#2a2f45", cream = "#fffaf0", orange = "#ffb347";
-  ball(p, black, 0, 9, 0, 10, 10, 10);                // round body
-  ball(p, cream, 3.8, 8.5, 0, 7, 8, 8);               // tummy
-  ball(p, black, 0.5, 21, 0, 9.5, 9, 9.5);            // big head
-  ball(p, cream, 4.6, 21, 2.7, 5.4, 6, 4.8);          // heart-shaped face
-  ball(p, cream, 4.6, 21, -2.7, 5.4, 6, 4.8);
-  beadEye(p, 9.3, 22.5, 3.2, 1.9);                    // shiny bead eyes, set into the face
-  beadEye(p, 9.3, 22.5, -3.2, 1.9);
-  ball(p, orange, 10.8, 19.3, 0, 2.6, 1.7, 2.3);      // round little beak
-  blush(p, 7.7, 19.6, 5.4, 2, 0.5);                    // rosy cheeks, on the face
-  blush(p, 7.7, 19.6, -5.4, 2, 0.5);
-  turn(spike(p, black, -1.5, 30.5, 0, 1.6, 4), 0, 0, 0.5); // a tuft on top
-  ball(p, orange, 4, 1, 4.2, 3.8, 1.6, 2.8);          // feet
-  ball(p, orange, 4, 1, -4.2, 3.8, 1.6, 2.8);
-  const left = ball(p, black, 0.5, 10, 9.6, 2.6, 6, 1.6);  // flippers
-  const right = ball(p, black, 0.5, 10, -9.6, 2.6, 6, 1.6);
+  const black = "#232838", white = "#fbf7ef", orange = "#f5a142";
+  const body = PENGUIN_PROFILE;
+  lathe(p, black, body);                                        // the body and head, all one shape
+  const layer = (from, to, grow = 0.25) => body.filter(([, y]) => y >= from && y <= to).map(([r, y]) => [r + grow, y]);
+  const front = Math.PI / 2;                                    // (+x, where it's looking)
+  for (const piece of [lathe(p, white, layer(1.5, 19.5), front - 1.15, 2.3),   // white tummy...
+                       lathe(p, white, layer(16.5, 27.5), front - 0.8, 1.6)]) { // ...up to a heart-shaped face
+    piece.userData.noOutline = true;
+  }
+  for (const side of [1, -1]) {                                 // golden patches on the sides of the head
+    lathe(p, "#ffd27a", layer(19, 24.5, 0.3), front + side * 1.25 - 0.2, 0.4).userData.noOutline = true;
+  }
+  // Eyes: on the face, sunk in so only a little shows.
+  for (const side of [1, -1]) {
+    const angle = 0.42, y = 23.6, r = profileRadius(body, y) + 0.25 - 0.45;
+    beadEye(p, Math.cos(angle) * r, y, side * Math.sin(angle) * r, 1.7).rotation.y = -side * angle;
+    const cheekAngle = 0.78, cy = 20.6, cr = profileRadius(body, cy) + 0.15;
+    blush(p, Math.cos(cheekAngle) * cr, cy, side * Math.sin(cheekAngle) * cr, 1.8, 0);
+  }
+  const beakAt = profileRadius(body, 21.2);
+  turn(spike(p, orange, beakAt + 1.9, 21, 0, 1.5, 4.4), 0, 0, -Math.PI / 2 - 0.15); // a small beak
+  ball(p, orange, 3.5, 0.9, 4.2, 3.8, 1.1, 2.6);               // orange feet...
+  ball(p, orange, 3.5, 0.9, -4.2, 3.8, 1.1, 2.6);
+  for (const side of [1, -1]) for (const t of [-1.6, 0, 1.6]) {
+    ball(p, orange, 6.8, 0.8, side * 4.2 + t, 1, 0.8, 0.9).userData.noOutline = true; // ...with little toes
+  }
+  turn(spike(p, black, -10.2, 2.6, 0, 2, 4), 0, 0, Math.PI / 2 + 0.5); // a little tail
+  const left = turn(ball(p, black, -0.5, 11.5, 10.7, 3, 7.4, 1.2), 0.18, 0, 0.12);  // flat flippers along the sides
+  const right = turn(ball(p, black, -0.5, 11.5, -10.7, 3, 7.4, 1.2), -0.18, 0, 0.12);
   return { flippers: [left, right] };
 }
 
