@@ -11,6 +11,11 @@
 const HINTS = [
   { id: "start", when: () => true,
     text: "Find the key somewhere far away! The minimap fills in as you explore." },
+  { id: "noticed", when: () => enemies.some(s => isNoticing(s)), // enemies/notice.js
+    text: "A yellow \"!\" means a shrimp SPOTTED you: it'll chase you for a bit! Fight back, or lose it behind walls or in kelp." },
+  { id: "bop", when: () => player.weapon === "none" && !powerUsesWeaponButton() &&
+                           enemies.some(s => isBadShrimp(s) && directionTo(player, s).distance < 90),
+    text: () => "No weapon? " + (isTouch ? "Tap BOP" : "Press SPACE") + " to BOP a shrimp right in front of you!" },
   { id: "mantis", when: () => shrimpVisible({ kind: "mantis", state: "normal" }),
     text: "Teal MANTIS shrimp charge when they see you! Step sideways, or use your special skill (SHIFT) to be safe." },
   { id: "urchin", when: () => urchinOnScreen(),

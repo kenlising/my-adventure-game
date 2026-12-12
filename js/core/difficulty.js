@@ -24,6 +24,12 @@ const DIFFICULTY = {
   pistolWarning: [55, 35, 25],     // frames a pistol shrimp's claw glows before it shoots
   respawnWait:   [900, 600, 420],  // frames before a beaten shrimp comes back (15s, 10s, 7s)
   itemWait:      [0.75, 1, 1.3],   // how long items take to come back (1 = normal)
+  // Shrimp noticing and chasing you (enemies/notice.js): gentle at first.
+  noticeRange:   [80, 112, 150],   // how close you can get before a shrimp notices you (pixels: 2.5, 3.5, almost 5 tiles)
+  noticeWarning: [50, 38, 28],     // frames its "!" shows before it chases (your warning)
+  chaseTime:     [120, 210, 300],  // the longest a chase lasts (2s, 3.5s, 5s)
+  chaseBoost:    [1, 1.1, 1.2],    // how much faster than patrolling it chases (easy: no faster)
+  noticeRest:    [360, 240, 150],  // frames of calm after a chase before it can notice you again (6s, 4s, 2.5s)
 };
 
 // ENDLESS (past stage 15): each stage adds "step" to the hard number,
@@ -37,6 +43,11 @@ const ENDLESS_RAMP = {
   pistolWarning: [-1, 15],
   respawnWait:   [-15, 240],   // ...and shrimp come back sooner
   itemWait:      [0.03, 1.7],
+  noticeRange:   [2, 192],     // shrimp notice you from further away,
+  noticeWarning: [-0.5, 20],   // warn you a little quicker,
+  chaseTime:     [6, 420],     // chase you for longer,
+  chaseBoost:    [0.01, 1.35], // a little faster (never faster than CHASE_SPEED_MAX, though),
+  noticeRest:    [-5, 90],     // and calm down for less time
 };
 
 // How far along we are: 0 = easy (stage 1), 1 = medium (stage 6),

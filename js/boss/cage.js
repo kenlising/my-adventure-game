@@ -27,19 +27,25 @@ function setUpCage() {
   cagedAnimal = cagedAnimalFor(stage);
   player.hasCageKey = false;
   if (!cagedAnimal) return;
-  const spot = isBossStage(stage) ? CAGE_SPOT : cageSpotIn(miniBossRoom); // world/map.js
+  const spot = isBossStage(stage) ? CAGE_SPOT
+             : cageSpotIn(miniBossRoom) || clearUrchinsAround(cageSpotIn(miniBossRoom, true)); // world/map.js
   if (spot) map[spot.row][spot.col] = "Z";
   else cagedAnimal = null; // (no room for a cage: it'll be on a later run)
 }
 
 // A spot for the cage in the mini boss's room: open floor all around it
 // (so it never blocks the way), as far from the middle as possible.
-function cageSpotIn(room) {
+// urchinsOk = sea urchins may be in the way (then clearUrchinsAround moves
+// them: in a small room, an urchin can sit in the only good spot).
+function cageSpotIn(room, urchinsOk = false) {
   if (!room) return null;
+  const open = (col, row) => map[row] && (map[row][col] === "." || (urchinsOk && map[row][col] === "U"));
   let best = null;
   for (let row = room.y + 1; row < room.y + room.h - 1; row++) {
     for (let col = room.x + 1; col < room.x + room.w - 1; col++) {
-      if (map[row][col] !== "." || !surroundedByFloor(map, col, row)) continue; // world/urchins.js
+      let roomy = true;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (!open(col + dc, row + dr)) roomy = false;
+      if (!roomy) continue; // open floor all around
       // (not under the giant: it covers the tiles right around the middle)
       if (Math.abs(col - room.cx) < 2 && Math.abs(row - room.cy) < 2) continue;
       const far = manhattan(col, row, room.cx, room.cy);
@@ -47,6 +53,17 @@ function cageSpotIn(room) {
     }
   }
   return best;
+}
+
+// Take away any sea urchins on and around this spot (so the cage has room).
+function clearUrchinsAround(spot) {
+  if (!spot) return null;
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (map[spot.row + dr][spot.col + dc] === "U") map[spot.row + dr][spot.col + dc] = ".";
+    }
+  }
+  return spot;
 }
 
 // The guard was beaten (a boss, or a mini boss): it drops the cage key

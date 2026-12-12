@@ -118,6 +118,43 @@ function burnShrimp(shrimp) {
   }
 }
 
+// YOU hit a shrimp (a bop: player/weapons.js, or the belly dive): it
+// loses health (its armor may soak some up), flashes, and gets knocked
+// back (dirX, dirY = which way, push = how many pixels). Beaten = +points.
+function hitShrimp(shrimp, damage, dirX, dirY, push, points = 30) {
+  if (isMiniBoss(shrimp)) return hurtMiniBoss(shrimp, damage); // enemies/giants.js
+  if (!isBadShrimp(shrimp)) return;
+  shrimp.hp -= damage * kindOf(shrimp).armor;
+  shrimp.hitFlash = 12;
+  pushAway(shrimp, dirX, dirY, push); // shared/motion.js (stops at walls)
+  if (urchinTouching(shrimp.x, shrimp.y, shrimp.size, 1)) spikeShrimp(shrimp); // world/urchins.js: COMBO, into the spikes!
+  if (shrimp.gone || shrimp.hp > 0) return;
+  shrimp.gone = true;
+  shrimpDied(shrimp);
+  const c = centerOf(shrimp);
+  celebrate(c.x, c.y, { color: "#ff8f70", particles: 14, beep: "defeat", text: "+" + points, textColor: "#f7dc6f", score: points });
+  message = "You beat a shrimp!";
+}
+
+// The belly dive slams into a shrimp: it's knocked flying and sees stars
+// (once per dive, so sliding through it doesn't hit it every frame).
+const DIVE_SHRIMP_DAMAGE = 1;
+const DIVE_SHRIMP_PUSH = 40;
+const DIVE_STUN_TIME = 45;   // frames of dizzy stars
+function diveIntoShrimp(shrimp) {
+  if (player.skillShrimpHits.has(shrimp)) return;
+  player.skillShrimpHits.add(shrimp);
+  resetSkills(shrimp); // knocks a mantis out of its charge
+  const dir = directionTo(player, shrimp);
+  const c = centerOf(shrimp);
+  celebrate(c.x, c.y, { color: "#ffffff", particles: 10, speed: 3, shake: [3, 6], beep: "bonk" });
+  hitShrimp(shrimp, DIVE_SHRIMP_DAMAGE, dir.x, dir.y, DIVE_SHRIMP_PUSH, 40);
+  if (!shrimp.gone) {
+    shrimp.stunTime = DIVE_STUN_TIME;
+    message = "BONK! Your dive knocked the shrimp silly!";
+  }
+}
+
 // COMBO: belly-diving into a frozen shrimp smashes it to pieces!
 function shatterShrimp(shrimp) {
   shrimp.gone = true;

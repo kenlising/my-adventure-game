@@ -6,6 +6,7 @@
 //  Every shrimp has a "state" that decides how it behaves:
 //    "normal"   - patrols, pokes the penguin, attacks buttered shrimp nearby.
 //                 Scatters and hides if the penguin is buttery!
+//                 Spots you if you get close, then chases you (enemies/notice.js)!
 //    "frozen"   - hit by an ice cube. Can't move or poke. Thaws later.
 //    "cooked"   - burned by fire breath: CHILI SHRIMP. Eat it to heal.
 //    "buttered" - on YOUR side: hunts other shrimp, never hurts you,
@@ -65,6 +66,11 @@ function makeShrimp(col, row, axis, kind = "normal") {
     scatterTarget: null, // the hiding spot it's heading to
     repickTime: 0,     // frames before it may pick a new hiding spot
     repathTime: 0,     // frames before a chasing shrimp re-plans its route
+    // Noticing you (enemies/notice.js)
+    noticeTime: 0,     // frames left of its "!" before it chases you
+    chaseTime: 0,      // frames left of chasing you
+    lostTime: 0,       // frames since it last saw you, mid-chase
+    noticeRest: 0,     // frames before it can notice you again
   };
   placeOnTile(shrimp, col, row);
   setKind(shrimp, kind); // sets its health
@@ -75,6 +81,7 @@ function makeShrimp(col, row, axis, kind = "normal") {
 function resetSkills(shrimp) {
   shrimp.charge = "none";
   shrimp.shoot = "none";
+  forgetPlayer(shrimp); // enemies/notice.js: stop chasing you, too
 }
 
 // Find every H and V on the map, create a shrimp there, and turn the
@@ -165,7 +172,7 @@ function updateEnemyShrimp(shrimp) {
     shrimp.mode = "patrol"; // afterwards, just patrol from wherever we end up
   } else if (shrimp.minion) {
     chase(shrimp, player, shrimpSpeed() * 1.15, 0); // the boss's minions hunt you down
-  } else {
+  } else if (!noticeAndChase(shrimp)) { // enemies/notice.js: spotted you? "!", then chase!
     wander(shrimp);
   }
 }
@@ -193,6 +200,8 @@ function penguinTouches(shrimp) {
     butterShrimp(shrimp);
   } else if (shrimp.state === "frozen" && skillHitsOnContact()) {
     shatterShrimp(shrimp); // COMBO: dive into a frozen shrimp!
+  } else if (shrimp.state === "normal" && skillHitsOnContact()) {
+    diveIntoShrimp(shrimp); // enemies/combat.js: the belly dive knocks it flying
   } else if (shrimp.state === "normal" && !playerIsSafe() && shrimp.charge !== "dazed" && !(shrimp.stunTime > 0)) {
     if (shrimp.charge === "charging") {
       hurtPlayer(shrimp, MANTIS_DAMAGE);
@@ -200,6 +209,7 @@ function penguinTouches(shrimp) {
     } else {
       hurtPlayer(shrimp, 1);
     }
+    calmDown(shrimp); // enemies/notice.js: got you! It backs off for a bit
   } else if (shrimp.state === "cooked") {
     eatChiliShrimp(shrimp);
   }

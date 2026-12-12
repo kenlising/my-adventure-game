@@ -14,6 +14,7 @@ const PISTOL_SHOT_SPEED = 4.5;   // the bubble's speed (pixels per frame)
 defineKind("pistol", {
   firstStage: 3,
   maxCount: 4,
+  chases: false,             // it shoots from a distance instead (enemies/notice.js)
   colors: kindColors("#7f8cff", "#3b3f9e"),
   minimapColor: "#7f8cff",
   act: updatePistol,

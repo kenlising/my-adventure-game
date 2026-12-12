@@ -32,6 +32,7 @@ const player = {
   skillCooldown: 0,     // frames until it's ready again (0 = ready)
   skillCooldownMax: 300, // how long it takes to recharge (an upgrade can shorten it)
   skillHitBoss: false,  // so one dive only hits the boss once (boss/boss.js)
+  skillShrimpHits: new Set(), // ...and each shrimp once (enemies/combat.js)
   aiming: false,        // holding the skill key to aim it (see updateAiming)
   aimMoved: false,      // ...and pointed it somewhere (so it was AIMED, not just tapped)
   skillAimed: false,    // the skill now going was aimed (the octopus grabs that way)
@@ -48,7 +49,8 @@ const player = {
 
   // Weapons (see player/weapons.js)
   weapon: "none", // "none", "ice" or "fire"
-  fireCooldown: 0, // frames until the next ice cube can be thrown
+  fireCooldown: 0, // frames until the next ice cube can be thrown (or the next bop)
+  bopTime: 0,      // frames left of the bop's swoosh picture
   iceCubes: 0,    // how many ice cubes we can throw
   spicyTime: 0,   // frames of fire breath left after eating a chili
 
@@ -155,6 +157,7 @@ function startSkill(aimed = false) {
   player.skillTime = a.skillTime;
   player.skillCooldown = player.skillCooldownMax;
   player.skillHitBoss = false;
+  player.skillShrimpHits.clear();
   if (a.startSkill) a.startSkill();
 }
 

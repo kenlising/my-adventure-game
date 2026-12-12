@@ -34,7 +34,7 @@ function drawTouchButton(button) {
 
   // Is the button useful right now? (Greyed out if not.)
   let ready = true;
-  if (button.key === " ") ready = player.weapon !== "none" || powerUsesWeaponButton();
+  if (button.key === " ") ready = player.weapon !== "none" || powerUsesWeaponButton() || player.fireCooldown === 0; // (no weapon: a bop)
   if (button.key === "shift") ready = player.skillCooldown === 0;
   if (button.key === "q") ready = (player.iceCubes > 0) && (player.spicyTime > 0);
 
@@ -70,6 +70,7 @@ function drawTouchButton(button) {
   let label = button.label;
   if (button.key === "m") label = muted ? "OFF" : "SND";
   if (button.key === "shift") label = animal().skillButton; // player/animals.js
+  if (button.key === " " && player.weapon === "none") label = "BOP";
   if (button.key === " " && powerUsesWeaponButton()) label = { charge: "DASH", bubble: "SHOOT", sting: "ZAP" }[player.power]; // player/octopus.js
   const labelY = button.key === " " && player.weapon !== "none" ? c.y + 46 : c.y + 7;
   ctx.fillText(label, c.x, labelY);

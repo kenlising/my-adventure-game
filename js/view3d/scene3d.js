@@ -304,6 +304,7 @@ function drawOverlay3D() {
       drawHealthBar(s.x, s.y, 20 * sizeUp, shrimp.hp / shrimp.maxHp, shrimp.state === "buttered" ? "#f4d03f" : undefined);
     }
     if (shrimp.charge === "windup") drawWarningMark(s.x, s.y - 6, 22);
+    if (isNoticing(shrimp)) drawWarningMark(s.x, s.y - 6, 22, "#ffd700"); // enemies/notice.js: spotted you!
     if (shrimp.charge === "dazed" || shrimp.stunTime > 0) drawDizzyStars(s.x, s.y - 4, 3, 12, 4, 4, 0.12);
     if (shrimp.state === "normal" && player.butterTime > 0) drawWarningMark(s.x + 14, s.y + 8, 16, "#ffffff"); // scared!
   }

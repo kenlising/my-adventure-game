@@ -3,6 +3,7 @@
 //  WEAPONS: ice cubes and chili fire breath
 //    They appear randomly on the map (see world/pickups.js)
 //    SPACE = use weapon    Q = switch weapon
+//  No weapon? SPACE does a BOP: a quick hit right in front of you.
 //  Weapons fire in the direction you last walked.
 //  Needs the shared/ files and the enemies/ files to be loaded first.
 // =====================================================================
@@ -19,6 +20,14 @@ const FLAME_SIZE = 8;
 const FLAME_SPEED = 4;
 const FLAME_LIFE = 20;     // frames each flame puff lasts (sets the range)
 
+// The bop (no weapon needed): a short-range hit
+const BOP_REACH = 24;      // how far in front of you it lands (pixels)
+const BOP_SIZE = 28;       // how big the hit area is
+const BOP_COOLDOWN = 24;   // frames between bops (hold SPACE to keep bopping)
+const BOP_DAMAGE = 1;      // a plain shrimp takes 3 bops
+const BOP_PUSH = 14;       // pixels it knocks a shrimp back
+const BOP_TIME = 10;       // frames the swoosh shows
+
 const iceShots = [];  // ice cubes flying through the air
 const flames = [];    // little puffs of fire
 
@@ -30,6 +39,7 @@ function updateWeapons() {
   if (justPressed("q")) switchWeapon();
 
   tick(player, "fireCooldown");
+  tick(player, "bopTime");
 
   // The chili's spiciness wears off over time.
   if (tick(player, "spicyTime")) {
@@ -78,7 +88,7 @@ function useWeapon() {
   const c = centerOf(player);
 
   if (player.weapon === "none") {
-    if (justPressed(" ")) message = "You don't have a weapon yet. Look around!";
+    if (player.fireCooldown === 0) bop(ax, ay, c);
     return;
   }
 
@@ -113,6 +123,26 @@ function useWeapon() {
       });
     }
   }
+}
+
+// BOP! A quick hit right in front of you (ax, ay = which way; c = your middle).
+function bop(ax, ay, c) {
+  player.fireCooldown = BOP_COOLDOWN;
+  player.bopTime = BOP_TIME;
+  const hx = c.x + ax * BOP_REACH, hy = c.y + ay * BOP_REACH;
+  const area = { x: hx - BOP_SIZE / 2, y: hy - BOP_SIZE / 2, size: BOP_SIZE };
+  let landed = false;
+  for (const shrimp of touchingBadShrimp(area, 0)) { // enemies/combat.js
+    hitShrimp(shrimp, BOP_DAMAGE, ax, ay, BOP_PUSH);
+    landed = true;
+  }
+  if (bossAlive() && touching(area, boss, 0)) {
+    damageBoss(BOP_DAMAGE); // boss/boss.js
+    landed = true;
+  }
+  burst(hx, hy, landed ? "#ffffff" : "#d6eaf8", landed ? 8 : 3, landed ? 2 : 1);
+  beep(landed ? "bonk" : "throw");
+  if (landed) shake(2, 4);
 }
 
 // Ice cubes fly until they hit a wall, the boss, or a shrimp.
@@ -169,6 +199,18 @@ function updateFlames() {
 // DRAW: called from draw() in core/draw.js
 // ---------------------------------------------------------------------
 function drawWeapons() {
+  // The bop: a little white swoosh in front of you
+  if (player.bopTime > 0) {
+    const c = centerOf(player);
+    const angle = Math.atan2(player.aimY, player.aimX);
+    const t = player.bopTime / BOP_TIME; // 1 = just bopped, 0 = gone
+    ctx.strokeStyle = "rgba(255, 255, 255, " + (t * 0.9) + ")";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, BOP_REACH - 4 + (1 - t) * 8, angle - 0.8 + (1 - t) * 0.6, angle + 0.8 + (1 - t) * 0.6);
+    ctx.stroke();
+  }
+
   // Ice cubes: spinning light-blue squares
   for (const shot of iceShots) {
     const c = centerOf(shot);
