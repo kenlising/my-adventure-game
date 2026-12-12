@@ -64,6 +64,13 @@ function updateThings3D() {
     o.userData.body.rotation.y = frameCount * 0.03;
     o.visible = !hiddenInDark3D(c.x, c.y);
   });
+  syncObjects("snacks", snacks, makeSnack3D, (o, snack) => { // world/snacks.js
+    const c = centerOf(snack);
+    placeAt(o, c.x, c.y);
+    o.userData.body.position.y = (7 + Math.sin(frameCount * 0.1 + c.x) * 1.5) * PX;
+    o.userData.body.rotation.y = frameCount * 0.04;
+    o.visible = !snackHidden(snack) && !hiddenInDark3D(c.x, c.y);
+  });
   syncObjects("ice", iceShots, () => {
     const o = model();
     block(o.userData.body, "#aee6ff", 0, 0, 0, 10, 10, 10, { see: 0.85 });
@@ -133,6 +140,23 @@ function makePickup3D(item) {
   }
   cartoonize(p, 0.7);
   o.add(makeShadow(8));
+  return o;
+}
+
+// A little fish snack (world/snacks.js): a plump blue fish with a tail.
+function makeSnack3D() {
+  const o = model();
+  const p = o.userData.body;
+  ball(p, "#85c1e9", 1, 0, 0, 8, 5, 4.5);
+  ball(p, "#d6eaf8", 2, -1.8, 0, 5.5, 2.5, 3.5);
+  turn(ball(p, "#5dade2", -8, 0, 0, 1.5, 5, 3.5), 0, 0, 0);
+  turn(ball(p, "#5dade2", 0, 4.5, 0, 3.5, 2.2, 0.8), 0, 0, -0.3); // back fin
+  for (const side of [1, -1]) {                                     // eyes, on the sides of its head
+    ball(p, "#ffffff", 5.5, 1.3, side * 3.4, 1.5, 1.5, 0.7);
+    ball(p, "#111111", 5.9, 1.3, side * 3.8, 0.9, 0.9, 0.5);
+  }
+  cartoonize(p, 0.6);
+  o.add(makeShadow(7));
   return o;
 }
 

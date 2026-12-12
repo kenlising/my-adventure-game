@@ -24,7 +24,7 @@ const FLAME_LIFE = 20;     // frames each flame puff lasts (sets the range)
 const BOP_REACH = 24;      // how far in front of you it lands (pixels)
 const BOP_SIZE = 28;       // how big the hit area is
 const BOP_COOLDOWN = 24;   // frames between bops (hold SPACE to keep bopping)
-const BOP_DAMAGE = 1;      // a plain shrimp takes 3 bops
+const BOP_DAMAGE = 1;      // a plain shrimp takes 3 bops (player.bopDamage: the Power Bop upgrade doubles it)
 const BOP_PUSH = 14;       // pixels it knocks a shrimp back
 const BOP_TIME = 10;       // frames the swoosh shows
 
@@ -42,6 +42,7 @@ function updateWeapons() {
   tick(player, "bopTime");
 
   // The chili's spiciness wears off over time.
+  warnRunningOut(player.spicyTime);
   if (tick(player, "spicyTime")) {
     message = "The spiciness wore off.";
     switchWeapon();
@@ -57,6 +58,18 @@ function updateWeapons() {
 
   updateIceShots();
   updateFlames();
+}
+
+// Fire breath, butter or a copied power about to run out? A little "tick"
+// at 3, 2 and 1 seconds left (and the HUD line blinks: ui/hud.js).
+const RUNNING_OUT = 180; // frames left when the warning starts (3 seconds)
+function warnRunningOut(framesLeft) {
+  if (framesLeft > 0 && framesLeft <= RUNNING_OUT && framesLeft % 60 === 0) beep("tick");
+}
+
+// Is a timer running out? (For blinking it on the HUD.)
+function runningOut(framesLeft) {
+  return framesLeft > 0 && framesLeft <= RUNNING_OUT;
 }
 
 // Go to the next weapon we can actually use.
@@ -100,6 +113,8 @@ function useWeapon() {
       dx: ax * ICE_SPEED,
       dy: ay * ICE_SPEED,
       spin: 0,
+      pierce: player.icePierce, // shrimp it can still fly through (Piercing Ice: world/chest.js)
+      hit: new Set(),           // shrimp it already went through
     });
     player.iceCubes -= 1;
     player.fireCooldown = ICE_COOLDOWN;
@@ -133,11 +148,11 @@ function bop(ax, ay, c) {
   const area = { x: hx - BOP_SIZE / 2, y: hy - BOP_SIZE / 2, size: BOP_SIZE };
   let landed = false;
   for (const shrimp of touchingBadShrimp(area, 0)) { // enemies/combat.js
-    hitShrimp(shrimp, BOP_DAMAGE, ax, ay, BOP_PUSH);
+    hitShrimp(shrimp, player.bopDamage, ax, ay, BOP_PUSH); // (Power Bop: double)
     landed = true;
   }
   if (bossAlive() && touching(area, boss, 0)) {
-    damageBoss(BOP_DAMAGE); // boss/boss.js
+    damageBoss(player.bopDamage); // boss/boss.js
     landed = true;
   }
   burst(hx, hy, landed ? "#ffffff" : "#d6eaf8", landed ? 8 : 3, landed ? 2 : 1);
@@ -163,15 +178,20 @@ function updateIceShots() {
         damageBoss(1);
         return true;
       }
-      const shrimp = touchingBadShrimp(shot, 0)[0];
+      const shrimp = touchingBadShrimp(shot, 0).find(s => !shot.hit.has(s));
       if (!shrimp) return false;
       const kind = kindOf(shrimp);
       if (kind.iceProof) {
         // CLINK! Ice bounces off.
         celebrate(c.x, c.y, { color: "#ffffff", particles: 6, speed: 2, beep: "clink" });
         message = kind.iceBounceMessage;
-      } else {
-        freezeShrimp(shrimp);
+        return true; // (it can't fly through a shell)
+      }
+      freezeShrimp(shrimp);
+      if (shot.pierce > 0) { // Piercing Ice: keep going!
+        shot.pierce -= 1;
+        shot.hit.add(shrimp);
+        return false;
       }
       return true;
     });

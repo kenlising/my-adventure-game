@@ -93,7 +93,7 @@ function drawTitleScreen() {
     "Left thumb: move  ·  USE: weapon / bop  ·  SWAP: switch  ·  skill button  ·  flick buttons to aim  ·  II: pause",
     "Tap an animal, then NEW GAME" + (save ? " or CONTINUE" : ""),
   ] : [
-    "Arrows/WASD: move  ·  SPACE: weapon / bop  ·  Q: switch  ·  SHIFT: skill (hold to aim)  ·  P: pause  ·  M: sound",
+    "Arrows/WASD: move  ·  Mouse: aim  ·  SPACE / click: weapon / bop  ·  Q: switch  ·  SHIFT: skill (hold to aim)  ·  P: pause  ·  M: sound",
     "LEFT / RIGHT: choose an animal  ·  ENTER: new game" + (save ? "  ·  C: continue" : "") + (hasWon() ? "  ·  E: endless" : "") + "  ·  H: how to play  ·  V: 3D",
   ];
   controls.forEach((line, i) => centerText(line, 368 + i * 24, 15, "#ffffff"));

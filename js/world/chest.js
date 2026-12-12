@@ -3,19 +3,19 @@
 //  TREASURE CHEST: open it (tile "T") and the game pauses so you can
 //  choose your reward:
 //    HEAL     - get all your health back
-//    UPGRADE  - spin the WHEEL: every upgrade you can still get is one
-//               slice of it, and each has exactly the same chance
+//    UPGRADE  - three random upgrades appear: YOU pick the one you want
 //  Then the stairs appear (see world/stage.js).
-//  (Drawing the cards and the wheel: world/chest-draw.js.)
+//  (Drawing the cards: world/chest-draw.js.)
 // =====================================================================
 
 // ---------------------------------------------------------------------
-// UPGRADES: the slices of the wheel.
-//   name      - shown on the wheel
+// UPGRADES: three of these are offered each time (ones you can still get).
+//   name      - shown on its card
 //   text      - what it does
-//   color     - its slice's color
-//   canOffer  - (optional) only on the wheel if this says true
-//   apply     - what happens when you win it
+//   color     - its card's color
+//   canOffer  - (optional) only offered if this says true (most have a
+//               limit, so they can't be taken forever)
+//   apply     - what happens when you take it
 // Add your own ideas here!
 // ---------------------------------------------------------------------
 const UPGRADES = [
@@ -38,10 +38,12 @@ const UPGRADES = [
   },
   {
     name: "Hot Mouth", text: "Chili fire breath lasts 3s longer", color: "#e67e22",
+    canOffer: () => player.chiliDuration < 480 + 3 * 180,   // up to 3 times
     apply() { player.chiliDuration += 180; },
   },
   {
     name: "Extra Butter", text: "Butter lasts 3s longer", color: "#d4ac0d",
+    canOffer: () => player.butterDuration < 600 + 3 * 180, // up to 3 times
     apply() { player.butterDuration += 180; },
   },
   {
@@ -49,28 +51,53 @@ const UPGRADES = [
     canOffer: () => player.speed < 4.2,
     apply() { player.speed += 0.3; },
   },
+  {
+    name: "Piercing Ice", text: "Ice cubes fly through 1 more shrimp", color: "#76d7ea",
+    canOffer: () => player.icePierce < 2,
+    apply() { player.icePierce += 1; },
+  },
+  {
+    name: "Deep Freeze", text: "Frozen shrimp stay frozen 2s longer", color: "#3498db",
+    canOffer: () => player.freezeBonus < 240,
+    apply() { player.freezeBonus += 120; },
+  },
+  {
+    name: "Power Bop", text: "Your bop does double damage", color: "#a569bd",
+    canOffer: () => player.bopDamage < 2,
+    apply() { player.bopDamage = 2; },
+  },
+  {
+    name: "Magnet", text: "Grab items and snacks from further away", color: "#e74c3c",
+    canOffer: () => player.pickupReach < 32,
+    apply() { player.pickupReach += 16; },
+  },
+  {
+    name: "Spiky Back", text: "Shrimp that poke you get hurt too", color: "#8e44ad",
+    canOffer: () => player.thorns === 0,
+    apply() { player.thorns = 1; },
+  },
+  {
+    name: "Snack Pack", text: "Heal 1 at the start of every stage", color: "#16a085",
+    canOffer: () => player.stageHeal < 2,
+    apply() { player.stageHeal += 1; },
+  },
 ];
 
-const SPIN_TIME = 180;   // frames the wheel spins (3 seconds)
-const SPIN_TURNS = 4;    // full turns before it settles
+const UPGRADE_CHOICES = 3; // how many upgrades you get to pick from
 
 // What's happening in the chest menu right now.
 const chest = {
-  phase: "pick",   // "pick" (HEAL or UPGRADE?), "spin" (the wheel turning), "won" (showing the prize)
+  phase: "pick",   // "pick" (HEAL or UPGRADE?) or "upgrade" (choosing one of the upgrade cards)
   selected: 0,     // which card is highlighted: 0 = HEAL, 1 = UPGRADE
-  slices: [],      // the upgrades on the wheel
-  winner: 0,       // which slice it will land on (picked BEFORE it spins, fairly)
-  angle: 0,        // how far the wheel is turned (radians)
-  from: 0, to: 0,  // the spin goes from this angle to that one
-  timer: 0,        // frames into the spin
-  lastSlice: -1,   // the slice under the pointer last frame (for the click-click sound)
+  options: [],     // the upgrades on offer
+  choice: 0,       // which upgrade card is highlighted
 };
 let chestSpot = null; // where the chest is, so we know where to put the stairs
 
 // The two choices: HEAL or UPGRADE.
 const CHEST_CHOICES = [
   { name: "HEAL", text: () => "Get all your health back (" + player.hp + " / " + player.maxHp + " now)", pick: () => healFromChest() },
-  { name: "UPGRADE", text: () => "Spin the wheel for a random upgrade!", pick: () => spinWheel() },
+  { name: "UPGRADE", text: () => "Pick 1 of " + UPGRADE_CHOICES + " random upgrades!", pick: () => offerUpgrades() },
 ];
 
 
@@ -91,8 +118,7 @@ function openChest(col, row) {
 // Called every frame while the chest menu is open (from core/update.js).
 function updateChestChoice() {
   if (chest.phase === "pick") updatePickChoice();
-  else if (chest.phase === "spin") updateSpin();
-  else if (justPressed("enter") || justPressed(" ")) takeWheelPrize(); // "won": any key to carry on
+  else updateUpgradeChoice();
 }
 
 // HEAL or UPGRADE? LEFT/RIGHT (or A/D) to choose, ENTER or SPACE to take
@@ -118,61 +144,54 @@ function healFromChest() {
 
 
 // ---------------------------------------------------------------------
-// THE WHEEL
+// PICKING AN UPGRADE
 // ---------------------------------------------------------------------
 
-// Start the wheel. The prize is picked first, completely fairly (every
-// slice has the same chance), and then the wheel spins and lands on it.
-function spinWheel() {
-  chest.slices = UPGRADES.filter(up => !up.canOffer || up.canOffer());
-  chest.winner = randInt(0, chest.slices.length - 1); // shared/math.js: each one equally likely
+// The upgrades you could take right now (not the ones you've maxed out).
+function availableUpgrades() {
+  return UPGRADES.filter(up => !up.canOffer || up.canOffer());
+}
 
-  // Turn the wheel so the middle of the winning slice ends up under the
-  // pointer (at the top), a little off-center so it doesn't look exact,
-  // after a few full turns.
-  const slice = (Math.PI * 2) / chest.slices.length;
-  const wobble = (Math.random() - 0.5) * slice * 0.6;
-  const landing = -Math.PI / 2 - (chest.winner + 0.5) * slice + wobble;
-  const extra = ((landing - chest.angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-  chest.from = chest.angle;
-  chest.to = chest.angle + extra + SPIN_TURNS * Math.PI * 2;
-  chest.timer = 0;
-  chest.lastSlice = -1;
-  chest.phase = "spin";
+// Deal out 3 different upgrades at random (each equally likely).
+function offerUpgrades() {
+  const pool = availableUpgrades();
+  shuffle(pool); // shared/math.js
+  chest.options = pool.slice(0, UPGRADE_CHOICES);
+  chest.choice = 0;
+  chest.phase = "upgrade";
   beep("select");
 }
 
-// Each frame of the spin: fast at first, then slowing down to a stop.
-function updateSpin() {
-  chest.timer += 1;
-  const t = Math.min(1, chest.timer / SPIN_TIME);
-  const easeOut = 1 - Math.pow(1 - t, 3);
-  chest.angle = chest.from + (chest.to - chest.from) * easeOut;
-
-  const under = sliceUnderPointer();
-  if (under !== chest.lastSlice) {
-    chest.lastSlice = under;
-    beep("select"); // click!
+// LEFT/RIGHT to look through them, ENTER or SPACE to take one (or press
+// 1, 2 or 3). ESCAPE goes back to HEAL or UPGRADE.
+function updateUpgradeChoice() {
+  const count = chest.options.length;
+  if (justPressed("arrowleft") || justPressed("a")) {
+    chest.choice = (chest.choice + count - 1) % count;
+    beep("select");
   }
-  if (t >= 1) {
-    chest.phase = "won";
-    beep("upgrade");
+  if (justPressed("arrowright") || justPressed("d")) {
+    chest.choice = (chest.choice + 1) % count;
+    beep("select");
   }
+  if (justPressed("escape") || justPressed("backspace")) {
+    chest.phase = "pick";
+    beep("select");
+    return;
+  }
+  for (let i = 0; i < count; i++) {
+    if (justPressed(String(i + 1))) return takeUpgrade(i);
+  }
+  if (justPressed("enter") || justPressed(" ")) takeUpgrade(chest.choice);
 }
 
-// Which slice is under the pointer (at the top of the wheel) right now?
-// Slice i covers the angles from angle + i * slice to angle + (i + 1) * slice.
-function sliceUnderPointer() {
-  const slice = (Math.PI * 2) / chest.slices.length;
-  const fromStart = ((-Math.PI / 2 - chest.angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-  return Math.floor(fromStart / slice) % chest.slices.length;
-}
-
-// The wheel stopped: take the prize.
-function takeWheelPrize() {
-  const upgrade = chest.slices[chest.winner];
+// Take upgrade card number i.
+function takeUpgrade(i) {
+  const upgrade = chest.options[i];
+  if (!upgrade) return;
   upgrade.apply();
-  beep("upgrade");
+  const c = centerOf(player);
+  celebrate(c.x, c.y, { color: upgrade.color, particles: 20, text: upgrade.name.toUpperCase(), textRise: 20, beep: "upgrade" });
   closeChest(upgrade.name + "!");
 }
 

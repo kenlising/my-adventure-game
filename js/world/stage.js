@@ -39,6 +39,7 @@ function isFinalStage(stageNumber = stage) {
 // Called from core/update.js when the penguin steps on the stairs.
 function goToNextStage() {
   addScore(500);
+  if (twistFor()) addScore(TWIST_BONUS); // core/endless.js: a twist stage is worth more
   beep("stairs");
   startStage(stage + 1);
 }
@@ -51,6 +52,7 @@ function startStage(stageNumber) {
   recordEndless(stage);  // core/endless.js: your best Endless stage
 
   buildMap();            // world/map.js: brand-new level (a little bigger each stage)
+  applyStageTwist();     // core/endless.js: Endless mode's twist (a dark stage...)
   placePlayerAtStart();  // player/player.js
   spawnShrimpFromMap();  // enemies/shrimp.js: more shrimp this time!
   spawnMiniBoss();       // enemies/giants.js: on stages 8 and 13
@@ -59,6 +61,8 @@ function startStage(stageNumber) {
   waves.length = 0;      // player/orca.js   // player/weapons.js: clear anything still flying
   flames.length = 0;
   clearEffects();        // shared/effects.js
+  clearSnacks();         // world/snacks.js
+  resetStreak();         // enemies/combat.js
   resetFog();            // world/fog.js: a new map to explore
 
   // Keep health, upgrades and ice cubes, but start the stage fresh otherwise.
@@ -70,6 +74,9 @@ function startStage(stageNumber) {
   clearPower();   // player/octopus.js: copied powers don't carry over
   setFireSound(false);
   switchWeapon(); // pick a weapon we still have (or none)
+  if (player.stageHeal > 0 && player.hp < player.maxHp) { // Snack Pack (world/chest.js)
+    player.hp = Math.min(player.maxHp, player.hp + player.stageHeal);
+  }
   setUpCage();      // boss/cage.js: a caged animal to free, on some stages
   saveCheckpoint(); // core/save.js: you can continue from here later
 
@@ -92,7 +99,9 @@ function startStage(stageNumber) {
     if (giant) special.push("and a " + kindOf(giant).label + "!");
     const urchins = map.flat().filter(tile => tile === "U").length; // world/urchins.js
     if (urchins > 0) special.push(urchins + " sea urchins");
-    message = "Stage " + stage + ": " + theme.name + "! " + (theme.intro ? theme.intro + " " : "") + // world/themes.js
+    const twist = twistFor() ? STAGE_TWISTS[twistFor()] : null; // core/endless.js
+    message = (twist ? "TWIST: " + twist.name + "! " + twist.text + " " : "") +
+      "Stage " + stage + ": " + theme.name + "! " + (theme.intro ? theme.intro + " " : "") + // world/themes.js
       enemies.length + " shrimp lurk here" + (special.length > 0 ? " (" + special.join(", ") + ")" : "") + "...";
   }
 }
@@ -103,7 +112,7 @@ function showStageBanner() {
   const bossStage = isBossStage(stage);
   clearBanners();
   showBanner("STAGE " + stage + (isFinalStage() ? ": FINAL BOSS!" : bossStage ? ": BOSS!" : miniBossFor(stage) ? ": MINI BOSS!" : ""),
-             theme.name + "  ·  " + difficultyName(),       // world/themes.js, core/difficulty.js
+             theme.name + "  ·  " + difficultyName() + (twistFor() ? "  ·  " + STAGE_TWISTS[twistFor()].name : ""), // world/themes.js, core/difficulty.js, core/endless.js
              bossStage ? "#ff5555" : "#ffd700", { now: true });
 }
 

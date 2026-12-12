@@ -42,6 +42,7 @@ function drawWorld2D() {
   drawMap();      // world/map-draw.js
   drawLightRipples(); // world/map-draw.js (soft light drifting over the floor)
   drawPickups();  // world/pickups.js
+  drawSnacks();   // world/snacks.js
   drawEnemies();  // enemies/shrimp-draw.js
   drawBoss();     // boss/boss-draw.js
   drawBubbles();  // boss/bubbles.js

@@ -29,7 +29,7 @@ const TUTORIAL_PAGES = [
       { icon: () => drawDoorIcon(), name: "2. Open the VAULT DOOR",
         text: "Walk up to the locked door while you have the key." },
       { icon: () => drawChestIcon(), name: "3. Open the TREASURE CHEST",
-        text: "+200 points, then choose: HEAL (all your health back) or UPGRADE (spin the wheel!)." },
+        text: "+200 points, then choose: HEAL (all your health back) or UPGRADE (pick 1 of 3 random upgrades!)." },
       { icon: () => drawStairs(-16, -16), name: "4. Take the STAIRS",
         text: "On to the next stage, with more shrimp. Every 5th stage, a boss! Beat the boss on stage 15 to WIN." },
     ],

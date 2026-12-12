@@ -24,7 +24,7 @@ Files that only draw something end in `-draw.js` (like `penguin-draw.js`).
 | Change an animal's health or speed  | its file in `player/` (like `seal.js`) |
 | Add a new animal                    | a new file in `player/` that calls `defineAnimal()` (copy `seal.js`) |
 | Change what gets saved              | `core/save.js` |
-| Add a treasure chest upgrade        | `world/chest.js` (the `UPGRADES` list: each one is a slice of the wheel) |
+| Add a treasure chest upgrade        | `world/chest.js` (the `UPGRADES` list: 3 random ones are offered, you pick 1) |
 | Add a new pickup                    | `world/pickups.js` (the `ITEM_TYPES` table) |
 | Add a new kind of shrimp            | a new file in `enemies/` that calls `defineKind()` (copy `pistol.js`) |
 | Change how big the maps are         | `world/map.js` (the numbers at the top) |

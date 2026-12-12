@@ -133,6 +133,7 @@ const BEEPS = {
   throw:    [[500, 300, 0.06, "triangle", 0]],
   charge:   [[200, 600, 0.35, "sawtooth", 0]],
   bonk:     [[120, 60, 0.15, "square", 0]],
+  tick:     [[1100, 1100, 0.04, "square", 0]],                  // something's about to run out
   select:   [[700, 700, 0.06, "square", 0]],
   upgrade:  [[440, 880, 0.25, "triangle", 0]],
   gameover: [[392, 392, 0.25, "triangle", 0], [330, 330, 0.25, "triangle", 0.25], [262, 200, 0.6, "triangle", 0.5]],

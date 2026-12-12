@@ -12,7 +12,7 @@
 // =====================================================================
 
 let score = 0;
-const stats = { cooked: 0, buttered: 0, eaten: 0, combos: 0, bosses: 0, frames: 0 };
+const stats = { cooked: 0, buttered: 0, eaten: 0, combos: 0, bosses: 0, frames: 0, bestStreak: 0 };
 
 function addScore(points) {
   score += points;
@@ -132,7 +132,7 @@ function drawVictoryScreen() {
   const lines = [
     "All 15 stages, as the " + animal().name + "      Bosses defeated: " + stats.bosses,
     "Shrimp cooked: " + stats.cooked + "      Shrimp buttered: " + stats.buttered,
-    "Chili shrimp eaten: " + stats.eaten + "      Combos: " + stats.combos,
+    "Chili shrimp eaten: " + stats.eaten + "      Combos: " + stats.combos + "      Best streak: " + stats.bestStreak,
     "Time: " + formatTime(stats.frames),
   ];
   lines.forEach((line, i) => centerText(line, 335 + i * 28, 19, "#dddddd"));
@@ -173,7 +173,7 @@ function drawGameOverScreen() {
       (stats.bosses > 0 ? "      Bosses defeated: " + stats.bosses : ""),
     "Shrimp cooked: " + stats.cooked,
     "Shrimp buttered: " + stats.buttered,
-    "Chili shrimp eaten: " + stats.eaten + "      Combos: " + stats.combos,
+    "Chili shrimp eaten: " + stats.eaten + "      Combos: " + stats.combos + "      Best streak: " + stats.bestStreak,
     "Time: " + formatTime(stats.frames),
   ];
   lines.forEach((line, i) => centerText(line, 300 + i * 28, 19, "#dddddd"));

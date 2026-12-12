@@ -187,6 +187,7 @@ function clearPower() {
 
 // Every frame (from updatePlayer in player/player.js): the power wears off.
 function updatePower() {
+  warnRunningOut(player.powerTime); // player/weapons.js
   tick(player, "powerCooldown");
   if (player.power && tick(player, "powerTime")) {
     message = "Your power wore off.";

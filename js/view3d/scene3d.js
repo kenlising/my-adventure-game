@@ -289,6 +289,23 @@ function screenSpot3D(x, y, height = 0) {
   return { x: (v.x + 1) / 2 * view.width, y: (1 - v.y) / 2 * view.height };
 }
 
+// The other way round: the map spot (map pixels) under a point on the
+// screen (game pixels), at about shrimp height. For aiming with the mouse
+// (input/mouse.js). null if that point looks at the sky.
+const MOUSE_AIM_HEIGHT = 8; // pixels above the floor (about the middle of a shrimp)
+function mapSpotUnderScreen3D(sx, sy) {
+  const camera = scene3D.camera;
+  if (!camera) return null;
+  const ndcX = (sx / view.width) * 2 - 1, ndcY = 1 - (sy / view.height) * 2;
+  const near = new THREE.Vector3(ndcX, ndcY, -1).unproject(camera);
+  const far = new THREE.Vector3(ndcX, ndcY, 1).unproject(camera);
+  const level = MOUSE_AIM_HEIGHT * PX;
+  if (Math.abs(far.y - near.y) < 1e-9) return null;
+  const t = (level - near.y) / (far.y - near.y); // how far along the line it crosses that height
+  if (t < 0 || t > 1) return null;
+  return { x: (near.x + (far.x - near.x) * t) / PX, y: (near.z + (far.z - near.z) * t) / PX };
+}
+
 function drawOverlay3D() {
   if (!scene3D.camera) return;
   const sizeUp = 1.3; // labels are a bit bigger than in the world

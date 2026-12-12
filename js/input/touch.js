@@ -126,8 +126,13 @@ function handleTouchStart(e) {
             tapKey("enter");
           }
         });
-      } else if (chest.phase === "won") {
-        tapKey("enter"); // the wheel stopped: tap anywhere to carry on
+      } else if (chest.phase === "upgrade") {
+        upgradeCardRects().forEach((card, i) => { // world/chest-draw.js: tap the upgrade you want
+          if (pointInRect(p, { ...card, y: card.y - 10, h: card.h + 10 })) {
+            chest.choice = i;
+            tapKey("enter");
+          }
+        });
       }
       continue;
     }

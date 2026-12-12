@@ -1,16 +1,27 @@
 // Copyright (c) 2026 kenlising. All rights reserved. See LICENSE.
 // =====================================================================
-//  TREASURE CHEST (drawing): the HEAL / UPGRADE choice, the spinning
-//  wheel, and the opened chest on the map. (How they work: world/chest.js.)
+//  TREASURE CHEST (drawing): the HEAL / UPGRADE choice, the three
+//  upgrade cards, and the opened chest on the map.
+//  (How they work: world/chest.js.)
 // =====================================================================
-
-const WHEEL_RADIUS = 145;
 
 function drawChestChoice() {
   ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
   ctx.fillRect(0, 0, view.width, view.height);
   if (chest.phase === "pick") drawPickCards();
-  else drawWheelScreen();
+  else drawUpgradeCards();
+}
+
+// One card: a dark box that pops up a little when it's selected.
+// Returns the y it was drawn at.
+function drawCard(rect, selected, color = "#ffd700") {
+  const y = selected ? rect.y - 8 : rect.y;
+  ctx.fillStyle = selected ? "#3d3420" : "#222222";
+  ctx.fillRect(rect.x, y, rect.w, rect.h);
+  ctx.strokeStyle = selected ? color : "#555555";
+  ctx.lineWidth = selected ? 3 : 1;
+  ctx.strokeRect(rect.x, y, rect.w, rect.h);
+  return y;
 }
 
 // HEAL or UPGRADE: two big cards.
@@ -20,21 +31,16 @@ function drawPickCards() {
   chestCardRects().forEach((rect, i) => {
     const choice = CHEST_CHOICES[i];
     const selected = i === chest.selected;
-    const y = selected ? rect.y - 8 : rect.y; // the selected card pops up a little
-    ctx.fillStyle = selected ? "#3d3420" : "#222222";
-    ctx.fillRect(rect.x, y, rect.w, rect.h);
-    ctx.strokeStyle = selected ? "#ffd700" : "#555555";
-    ctx.lineWidth = selected ? 3 : 1;
-    ctx.strokeRect(rect.x, y, rect.w, rect.h);
+    const y = drawCard(rect, selected);
 
-    // A picture: a heart, or a little wheel
+    // A picture: a heart, or a little fan of upgrade cards
     ctx.save();
     ctx.translate(rect.x + rect.w / 2, y + 62);
     if (i === 0) {
       ctx.scale(1.4, 1.4);
       drawHeartIcon(); // ui/tutorial-draw.js
     } else {
-      drawMiniWheel();
+      drawCardFan();
     }
     ctx.restore();
 
@@ -63,92 +69,64 @@ function chestCardRects() {
   return [0, 1].map(i => ({ x: left + i * (w + gap), y: 195, w, h }));
 }
 
-// The wheel: slices with the upgrades' names, and a pointer at the top.
-function drawWheelScreen() {
-  const won = chest.phase === "won";
-  centerText(won ? "You won!" : "Spinning...", 100, 32, "#ffd700", true);
+// The upgrades on offer: pick one!
+function drawUpgradeCards() {
+  centerText("Pick an upgrade", 140, 32, "#ffd700", true);
 
-  const cx = view.width / 2;
-  const cy = 300;
-  const count = chest.slices.length;
-  const slice = (Math.PI * 2) / count;
+  upgradeCardRects().forEach((rect, i) => {
+    const upgrade = chest.options[i];
+    const selected = i === chest.choice;
+    const y = drawCard(rect, selected, upgrade.color);
 
-  chest.slices.forEach((upgrade, i) => {
-    const start = chest.angle + i * slice;
-    // The slice
+    // A band of the upgrade's color, with a big star badge
     ctx.fillStyle = upgrade.color;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, WHEEL_RADIUS, start, start + slice);
-    ctx.closePath();
-    ctx.fill();
-    // The winner glows once it has stopped
-    if (won && i === chest.winner && frameCount % 30 < 20) {
-      ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
-      ctx.fill();
-    }
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    // Its name, along the middle of the slice
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(start + slice / 2);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 15px sans-serif";
-    ctx.textAlign = "right";
-    ctx.fillText(upgrade.name, WHEEL_RADIUS - 12, 5);
-    ctx.restore();
+    ctx.fillRect(rect.x + 1, y + 30, rect.w - 2, 50);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+    drawStar(rect.x + rect.w / 2, y + 55, 16); // shared/shapes.js
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#888888";
+    ctx.font = "14px sans-serif";
+    ctx.fillText("[" + (i + 1) + "]", rect.x + rect.w / 2, y + 22);
+    ctx.fillStyle = selected ? "#ffd700" : "#ffffff";
+    ctx.font = "bold 21px sans-serif";
+    ctx.fillText(upgrade.name, rect.x + rect.w / 2, y + 110);
+    ctx.fillStyle = "#cccccc";
+    ctx.font = "14px sans-serif";
+    wrapText(upgrade.text, rect.w - 24).forEach((line, n) => ctx.fillText(line, rect.x + rect.w / 2, y + 136 + n * 18));
   });
 
-  // The middle and the rim
-  ctx.fillStyle = "#222222";
-  drawEllipse(cx, cy, 18, 18);
-  ctx.strokeStyle = "#ffd700";
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.arc(cx, cy, WHEEL_RADIUS, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // The pointer at the top
-  ctx.fillStyle = "#ffffff";
-  ctx.strokeStyle = "#000000";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(cx - 14, cy - WHEEL_RADIUS - 20);
-  ctx.lineTo(cx + 14, cy - WHEEL_RADIUS - 20);
-  ctx.lineTo(cx, cy - WHEEL_RADIUS + 8);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  if (won) {
-    const prize = chest.slices[chest.winner];
-    centerText(prize.name + ": " + prize.text, 488, 22, "#ffffff", true);
-    if (frameCount % 60 < 40) centerText(isTouch ? "Tap to carry on" : "Press ENTER to carry on", 525, 18, "#ffd700");
-  }
+  const help = isTouch ? "Tap the one you want"
+                       : "LEFT / RIGHT to choose, ENTER to take it (or press 1, 2, 3)   ·   ESC: back";
+  centerText(help, 420, 16, "#aaaaaa");
 }
 
-// A tiny wheel for the UPGRADE card.
-function drawMiniWheel() {
-  const colors = UPGRADES.map(up => up.color);
-  const slice = (Math.PI * 2) / colors.length;
-  const turn = frameCount * 0.02;
+// Where the upgrade cards are. (Also used by input/touch.js.)
+function upgradeCardRects() {
+  const count = chest.options.length;
+  const w = 220;
+  const h = 185;
+  const gap = 26;
+  const left = (view.width - (count * w + (count - 1) * gap)) / 2;
+  return chest.options.map((_, i) => ({ x: left + i * (w + gap), y: 195, w, h }));
+}
+
+// Three little upgrade cards, fanned out (for the UPGRADE card).
+function drawCardFan() {
+  const colors = ["#c0392b", "#27ae60", "#2980b9"];
+  const sway = Math.sin(frameCount * 0.05) * 0.05;
   colors.forEach((color, i) => {
+    ctx.save();
+    ctx.rotate((i - 1) * 0.35 + sway);
+    ctx.translate(0, -6);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-13, -22, 26, 38);
     ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, 26, turn + i * slice, turn + (i + 1) * slice);
-    ctx.closePath();
-    ctx.fill();
+    ctx.fillRect(-11, -20, 22, 34);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+    drawStar(0, -3, 7);
+    ctx.restore();
   });
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.moveTo(-6, -34);
-  ctx.lineTo(6, -34);
-  ctx.lineTo(0, -22);
-  ctx.closePath();
-  ctx.fill();
 }
 
 // An opened treasure chest (tile "O"), at the tile's top-left corner (x, y).

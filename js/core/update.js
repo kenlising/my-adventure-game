@@ -28,6 +28,7 @@ function update() {
   updateWeapons();  // player/weapons.js
   updateWaves();    // player/orca.js: the orca's tidal waves
   updatePickups();  // world/pickups.js
+  updateSnacks();   // world/snacks.js: fish snacks from beaten shrimp
   updateEnemies();  // enemies/shrimp.js
   updateBoss();     // boss/boss.js (only does something on boss stages)
   if (gameState !== "playing") return; // a shrimp or the boss just knocked us out

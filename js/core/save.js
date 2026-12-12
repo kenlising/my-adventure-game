@@ -145,6 +145,8 @@ function saveCheckpoint() {
     skillCooldownMax: player.skillCooldownMax,
     chiliDuration: player.chiliDuration, butterDuration: player.butterDuration,
     iceCubes: player.iceCubes,
+    icePierce: player.icePierce, freezeBonus: player.freezeBonus, bopDamage: player.bopDamage,
+    pickupReach: player.pickupReach, thorns: player.thorns, stageHeal: player.stageHeal,
     stats: { ...stats },
     endless: endlessMode, // core/endless.js
   };
@@ -182,7 +184,7 @@ function readSavedGame() {
 
   const maxHp = Math.floor(safeNumber(data.maxHp, 1, 20, a.maxHp));
   const stats = {};
-  for (const key of ["cooked", "buttered", "eaten", "combos", "bosses", "frames"]) {
+  for (const key of ["cooked", "buttered", "eaten", "combos", "bosses", "frames", "bestStreak"]) {
     stats[key] = safeWholeNumber(data.stats && data.stats[key]);
   }
   return {
@@ -196,6 +198,13 @@ function readSavedGame() {
     chiliDuration: safeNumber(data.chiliDuration, 60, 6000, 480),
     butterDuration: safeNumber(data.butterDuration, 60, 6000, 600),
     iceCubes: Math.min(999, safeWholeNumber(data.iceCubes)),
+    // The newer upgrades (world/chest.js), each within its limit.
+    icePierce: Math.floor(safeNumber(data.icePierce, 0, 2, 0)),
+    freezeBonus: safeNumber(data.freezeBonus, 0, 240, 0),
+    bopDamage: Math.floor(safeNumber(data.bopDamage, 1, 2, 1)),
+    pickupReach: safeNumber(data.pickupReach, 0, 32, 0),
+    thorns: Math.floor(safeNumber(data.thorns, 0, 1, 0)),
+    stageHeal: Math.floor(safeNumber(data.stageHeal, 0, 2, 0)),
     stats,
     endless: data.endless === true,
   };
@@ -207,7 +216,8 @@ function continueSavedGame() {
   const save = savedGame();
   if (!save) return;
   becomeAnimal(save.animal); // player/animals.js
-  for (const key of ["hp", "maxHp", "speed", "skillCooldownMax", "chiliDuration", "butterDuration", "iceCubes"]) {
+  for (const key of ["hp", "maxHp", "speed", "skillCooldownMax", "chiliDuration", "butterDuration", "iceCubes",
+                     "icePierce", "freezeBonus", "bopDamage", "pickupReach", "thorns", "stageHeal"]) {
     player[key] = save[key];
   }
   score = save.score;

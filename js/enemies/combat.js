@@ -9,6 +9,53 @@ const FIRE_DAMAGE = 0.1;     // health lost per frame in the fire (3 / 0.1 = 30 
 const ATTACK_DELAY = 45;     // frames between a buttered shrimp's hits
 const CHILI_SHRIMP_HEAL = 2; // health you get back from eating chili shrimp
 
+// ---------------------------------------------------------------------
+// STREAKS: beat shrimp quickly, one after another, for more points!
+// Beat the next one within STREAK_TIME to keep the streak going:
+//   shrimp 1-3: normal points, 4-6: x2, 7-9: x3, 10 and on: x4.
+// ---------------------------------------------------------------------
+const STREAK_TIME = 240;   // frames you have to beat the next shrimp (4 seconds)
+const STREAK_STEP = 3;     // every 3 shrimp, the multiplier goes up by 1...
+const STREAK_MAX = 4;      // ...up to x4
+const streak = { count: 0, timer: 0 };
+
+function streakMultiplier() {
+  return Math.min(STREAK_MAX, 1 + Math.floor(Math.max(0, streak.count - 1) / STREAK_STEP));
+}
+
+// A shrimp was beaten: count it in the streak, maybe drop a fish snack
+// (world/snacks.js), and return the points it's worth (base x multiplier).
+function shrimpBeaten(shrimp, base) {
+  const before = streakMultiplier();
+  streak.count = streak.timer > 0 ? streak.count + 1 : 1;
+  streak.timer = STREAK_TIME;
+  stats.bestStreak = Math.max(stats.bestStreak, streak.count); // ui/screens.js
+  const times = streakMultiplier();
+  if (times > before) {
+    const c = centerOf(player);
+    floatText(c.x, c.y - 34, "STREAK x" + times + "!", "#ff9ff3");
+    beep("upgrade");
+  }
+  maybeDropSnack(shrimp);
+  return base * times;
+}
+
+// "+80", or "+160 (x2)" during a streak.
+function pointsText(points) {
+  return "+" + points + (streakMultiplier() > 1 ? " (x" + streakMultiplier() + ")" : "");
+}
+
+// Called every frame (enemies/shrimp.js): too slow, and the streak ends.
+function updateStreak() {
+  if (tick(streak, "timer")) streak.count = 0;
+}
+
+// A new stage (world/stage.js): start counting again.
+function resetStreak() {
+  streak.count = 0;
+  streak.timer = 0;
+}
+
 // Buttered shrimp: chase the nearest enemy shrimp and nibble it. With
 // none left, nibble the boss; with no boss either, follow you like a pet.
 function huntOtherShrimp(shrimp) {
@@ -72,7 +119,8 @@ function damageShrimp(target, amount) {
     celebrate(c.x, c.y, { color: "#f4d03f", particles: 14, beep: "defeat" });
     message = "Oh no! One of your buttered shrimp was defeated!";
   } else {
-    celebrate(c.x, c.y, { color: "#ff8f70", particles: 14, beep: "defeat", text: "+40", textColor: "#f7dc6f", score: 40 });
+    const points = shrimpBeaten(target, 40);
+    celebrate(c.x, c.y, { color: "#ff8f70", particles: 14, beep: "defeat", text: pointsText(points), textColor: "#f7dc6f", score: points });
     message = "A buttered shrimp defeated another shrimp!";
   }
 }
@@ -82,7 +130,7 @@ function freezeShrimp(shrimp) {
   if (isMiniBoss(shrimp)) return hurtMiniBoss(shrimp, MINI_BOSS_ICE_DAMAGE); // enemies/giants.js: too big to freeze
   if (!isBadShrimp(shrimp) || kindOf(shrimp).iceProof) return;
   shrimp.state = "frozen";
-  shrimp.frozenTime = FREEZE_TIME;
+  shrimp.frozenTime = FREEZE_TIME + player.freezeBonus; // (Deep Freeze: world/chest.js)
   resetSkills(shrimp); // a frozen shrimp can't charge or shoot
   const c = centerOf(shrimp);
   celebrate(c.x, c.y, { color: "#aee6ff", particles: 12, sound: ["ice", 0.5] });
@@ -106,14 +154,15 @@ function burnShrimp(shrimp) {
   shrimpDied(shrimp); // a new shrimp will show up somewhere later
   stats.cooked += 1;
   const c = centerOf(shrimp);
+  const points = shrimpBeaten(shrimp, steamed ? 80 : 50);
   if (steamed) {
-    celebrate(c.x, c.y, { color: "#ffffff", particles: 26, speed: 3.5, text: "+80 STEAMED!",
-                          shake: [3, 8], freeze: 5, beep: "defeat", score: 80 });
+    celebrate(c.x, c.y, { color: "#ffffff", particles: 26, speed: 3.5, text: pointsText(points) + " STEAMED!",
+                          shake: [3, 8], freeze: 5, beep: "defeat", score: points });
     stats.combos += 1;
     message = "COMBO! Ice + fire = instant steamed shrimp!";
   } else {
-    celebrate(c.x, c.y, { color: "#ff9800", particles: 16, speed: 3, text: "+50",
-                          shake: [3, 8], beep: "defeat", score: 50 });
+    celebrate(c.x, c.y, { color: "#ff9800", particles: 16, speed: 3, text: pointsText(points),
+                          shake: [3, 8], beep: "defeat", score: points });
     message = "You made chili shrimp! Eat it when you're hurt.";
   }
 }
@@ -132,8 +181,9 @@ function hitShrimp(shrimp, damage, dirX, dirY, push, points = 30) {
   shrimp.gone = true;
   shrimpDied(shrimp);
   const c = centerOf(shrimp);
-  celebrate(c.x, c.y, { color: "#ff8f70", particles: 14, beep: "defeat", text: "+" + points, textColor: "#f7dc6f", score: points });
-  message = "You beat a shrimp!";
+  const score = shrimpBeaten(shrimp, points);
+  celebrate(c.x, c.y, { color: "#ff8f70", particles: 14, beep: "defeat", text: pointsText(score), textColor: "#f7dc6f", score });
+  message = streakMultiplier() > 1 ? "You beat a shrimp! Streak: " + streak.count + "!" : "You beat a shrimp!";
 }
 
 // The belly dive slams into a shrimp: it's knocked flying and sees stars
@@ -161,8 +211,9 @@ function shatterShrimp(shrimp) {
   shrimpDied(shrimp);
   const c = centerOf(shrimp);
   burst(c.x, c.y, "#ffffff", 10, 2);
-  celebrate(c.x, c.y, { color: "#aee6ff", particles: 30, speed: 4.5, text: "+60 SHATTER!",
-                        shake: [6, 12], freeze: 6, sound: ["ice", 0.7], beep: "defeat", score: 60 });
+  const points = shrimpBeaten(shrimp, 60);
+  celebrate(c.x, c.y, { color: "#aee6ff", particles: 30, speed: 4.5, text: pointsText(points) + " SHATTER!",
+                        shake: [6, 12], freeze: 6, sound: ["ice", 0.7], beep: "defeat", score: points });
   stats.combos += 1;
   message = "COMBO! You shattered a frozen shrimp!";
 }

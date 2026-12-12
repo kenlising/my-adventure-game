@@ -41,6 +41,12 @@ const player = {
   // Stats that treasure chest upgrades can improve (see world/chest.js)
   chiliDuration: 480,   // frames of fire breath from one chili (8 seconds)
   butterDuration: 600,  // frames of butteriness from one butter (10 seconds)
+  icePierce: 0,         // how many shrimp an ice cube flies THROUGH (Piercing Ice)
+  freezeBonus: 0,       // extra frames a frozen shrimp stays frozen (Deep Freeze)
+  bopDamage: 1,         // how hard a bop hits (Power Bop)
+  pickupReach: 0,       // extra pixels you grab items and snacks from (Magnet)
+  thorns: 0,            // 1 = shrimp that poke you get hurt too (Spiky Back)
+  stageHeal: 0,         // health you get back at the start of every stage (Snack Pack)
 
   // Aim: the last direction we walked. Weapons fire this way.
   // (aimX: -1 left, 1 right, 0 neither. aimY: -1 up, 1 down, 0 neither.)
@@ -98,6 +104,7 @@ function updatePlayer() {
   }
   if (move.dx !== 0) player.facing = Math.sign(move.dx); // only left/right turns us
   if (usingFirstPerson()) aimFirstPerson(); // (walking backwards still aims ahead)
+  else if (mouseAiming()) aimAtMouse();     // input/mouse.js: computers aim with the mouse
 }
 
 // Which way the arrow keys / WASD (or the phone joystick) want to go.
@@ -138,6 +145,9 @@ function updateAiming() {
   const point = walkingKeys();
   if (usingFirstPerson()) { // first person: turn to aim, it goes where you look
     aimFirstPerson();
+    player.aimMoved = true;
+  } else if (mouseAiming()) { // input/mouse.js: point the mouse where it should go
+    aimAtMouse();
     player.aimMoved = true;
   } else if (point.dx !== 0 || point.dy !== 0) {
     player.aimX = Math.sign(point.dx);

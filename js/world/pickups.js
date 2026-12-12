@@ -64,6 +64,7 @@ function resetPickups() {
 function updatePickups() {
   // Butteriness wears off over time.
   if (tick(player, "butterTime")) message = "The butter wore off.";
+  warnRunningOut(player.butterTime); // player/weapons.js
 
   for (const item of pickups) {
     const info = ITEM_TYPES[item.type];
@@ -71,9 +72,9 @@ function updatePickups() {
       if (info.waitWhile && info.waitWhile()) continue;
       item.timer -= 1;
       if (item.timer <= 0) spawnItem(item);
-    } else if (touching(player, item)) {
+    } else if (touching(player, item, 4 - player.pickupReach)) { // (Magnet: world/chest.js, a bigger reach)
       item.onMap = false;
-      item.timer = Math.round(info.respawnDelay * difficulty("itemWait")); // core/difficulty.js
+      item.timer = Math.round(info.respawnDelay * difficulty("itemWait") * twistItemWait()); // core/difficulty.js, core/endless.js
       const c = centerOf(item);
       burst(c.x, c.y, info.color, 12);
       info.collect();

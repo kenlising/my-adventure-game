@@ -8,7 +8,52 @@
 const HUD_PHONE_SCALE = 1.25;
 
 // HUD = "heads-up display": the text drawn on top of the game.
+// A timer's color, flashing red in its last 3 seconds (player/weapons.js).
+function blinkIfRunningOut(framesLeft, color) {
+  return runningOut(framesLeft) && frameCount % 20 < 10 ? "#ff4d4d" : color;
+}
+
+// DANGER ARROWS (2D view): a shrimp off the screen is winding up to charge
+// or shoot at you, or the boss is: a red arrow at the edge of the screen
+// points at it, so you're never hit by something you couldn't see coming.
+const DANGER_RANGE = 520; // only things this close (map pixels)
+function drawDangerArrows() {
+  if (using3D() || gameState !== "playing") return; // view3d/view-mode.js
+  const dangers = enemies.filter(s => s.state === "normal" && (s.charge === "windup" || s.shoot === "aim"));
+  if (bossAlive() && boss.state === "windup") dangers.push(boss);
+  const p = centerOf(player);
+  for (const thing of dangers) {
+    const c = centerOf(thing);
+    const sx = (c.x - camera.x) * camera.zoom, sy = (c.y - camera.y) * camera.zoom; // where it is on screen
+    if (sx > 0 && sy > 0 && sx < view.width && sy < view.height) continue; // on screen: you can see it
+    if (Math.hypot(c.x - p.x, c.y - p.y) > DANGER_RANGE) continue;
+    // Slide from the middle of the screen toward it, stopping at the edge.
+    const cx = view.width / 2, cy = view.height / 2, margin = 30;
+    const dx = sx - cx, dy = sy - cy;
+    const scale = Math.min((cx - margin) / Math.abs(dx || 1e-6), (cy - margin) / Math.abs(dy || 1e-6));
+    const ax = cx + dx * scale, ay = cy + dy * scale;
+    const pulse = 1.35 + Math.sin(frameCount * 0.4) * 0.2;
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.rotate(Math.atan2(dy, dx));
+    ctx.scale(pulse, pulse);
+    ctx.fillStyle = "rgba(255, 59, 59, 0.9)";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(16, 0);
+    ctx.lineTo(-8, -12);
+    ctx.lineTo(-8, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    drawWarningMark(ax - Math.cos(Math.atan2(dy, dx)) * 22, ay - Math.sin(Math.atan2(dy, dx)) * 22 + 7, 20); // shared/shapes.js
+  }
+}
+
 function drawHUD() {
+  drawDangerArrows();
   // Message bar along the bottom. On touch screens it only uses the
   // middle, between the joystick and the buttons, so it wraps onto
   // more lines if it's too long. (Narrow touch screens: near the top.)
@@ -63,15 +108,23 @@ function drawHUD() {
   }
   if (player.spicyTime > 0) {
     const arrow = player.weapon === "fire" ? "> " : "   ";
-    lines.push({ text: arrow + "Fire breath: " + Math.ceil(player.spicyTime / 60) + "s", color: "#ff9800" });
+    lines.push({ text: arrow + "Fire breath: " + Math.ceil(player.spicyTime / 60) + "s", color: blinkIfRunningOut(player.spicyTime, "#ff9800") });
   }
   if (player.power) { // player/octopus.js
     const name = Object.values(POWERS).find(p => p.id === player.power).name;
     const button = powerUsesWeaponButton() ? (isTouch ? " [USE]" : " [SPACE]") : "";
-    lines.push({ text: name + button + " " + Math.ceil(player.powerTime / 60) + "s", color: "#d7bde2" });
+    lines.push({ text: name + button + " " + Math.ceil(player.powerTime / 60) + "s", color: blinkIfRunningOut(player.powerTime, "#d7bde2") });
   }
   if (player.butterTime > 0) {
-    lines.push({ text: "Buttery! " + Math.ceil(player.butterTime / 60) + "s", color: "#f7dc6f" });
+    lines.push({ text: "Buttery! " + Math.ceil(player.butterTime / 60) + "s", color: blinkIfRunningOut(player.butterTime, "#f7dc6f") });
+  }
+  if (streakMultiplier() > 1) { // enemies/combat.js: the bar shows how long you have to beat the next one
+    lines.push({ text: "Streak " + streak.count + "  x" + streakMultiplier(), color: "#ff9ff3",
+                 bar: streak.timer / STREAK_TIME, barColor: "#ff9ff3" });
+  }
+  if (twistFor()) { // core/endless.js
+    const twist = STAGE_TWISTS[twistFor()];
+    lines.push({ text: "Twist: " + twist.name, color: twist.color });
   }
   if (muted) {
     lines.push({ text: "Sound off [M]", color: "#888888" });

@@ -28,7 +28,7 @@ const enemies = [];
 // Give a shrimp its kind, and the health that kind starts with.
 function setKind(shrimp, kind) {
   shrimp.kind = kind;
-  shrimp.maxHp = ENEMY_KINDS[kind].hp;
+  shrimp.maxHp = ENEMY_KINDS[kind].hp + twistExtraHp(); // core/endless.js: the ARMORED twist
   shrimp.hp = shrimp.maxHp;
 }
 
@@ -36,7 +36,7 @@ function setKind(shrimp, kind) {
 // axis "H" = patrols left/right, "V" = patrols up/down.
 // How fast enemy shrimp swim on this stage (core/difficulty.js).
 function shrimpSpeed() {
-  return ENEMY_SPEED * difficulty("shrimpSpeed");
+  return ENEMY_SPEED * difficulty("shrimpSpeed") * twistShrimpSpeed(); // core/endless.js: the FRENZY twist
 }
 
 function makeShrimp(col, row, axis, kind = "normal") {
@@ -132,6 +132,7 @@ function shrimpOnTile(col, row) {
 // ---------------------------------------------------------------------
 function updateEnemies() {
   updateRespawns();
+  updateStreak(); // enemies/combat.js
 
   for (const shrimp of enemies) {
     tick(shrimp, "hitFlash");
@@ -210,6 +211,10 @@ function penguinTouches(shrimp) {
       hurtPlayer(shrimp, 1);
     }
     calmDown(shrimp); // enemies/notice.js: got you! It backs off for a bit
+    if (player.thorns > 0) { // Spiky Back (world/chest.js): ouch, for the shrimp too!
+      const dir = directionTo(player, shrimp);
+      hitShrimp(shrimp, player.thorns, dir.x, dir.y, 10); // enemies/combat.js
+    }
   } else if (shrimp.state === "cooked") {
     eatChiliShrimp(shrimp);
   }

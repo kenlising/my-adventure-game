@@ -16,6 +16,10 @@ const HINTS = [
   { id: "bop", when: () => player.weapon === "none" && !powerUsesWeaponButton() &&
                            enemies.some(s => isBadShrimp(s) && directionTo(player, s).distance < 90),
     text: () => "No weapon? " + (isTouch ? "Tap BOP" : "Press SPACE") + " to BOP a shrimp right in front of you!" },
+  { id: "snack", when: () => snacks.length > 0, // world/snacks.js
+    text: "A beaten shrimp dropped a FISH SNACK! Eat it for +1 health, before it swims away." },
+  { id: "streak", when: () => streakMultiplier() > 1, // enemies/combat.js
+    text: "STREAK! Beat shrimp quickly, one after another, for double, triple, even x4 points!" },
   { id: "mantis", when: () => shrimpVisible({ kind: "mantis", state: "normal" }),
     text: "Teal MANTIS shrimp charge when they see you! Step sideways, or use your special skill (SHIFT) to be safe." },
   { id: "urchin", when: () => urchinOnScreen(),
