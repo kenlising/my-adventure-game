@@ -20,6 +20,10 @@ const HINTS = [
     text: "A beaten shrimp dropped a FISH SNACK! Eat it for +1 health, before it swims away." },
   { id: "streak", when: () => streakMultiplier() > 1, // enemies/combat.js
     text: "STREAK! Beat shrimp quickly, one after another, for double, triple, even x4 points!" },
+  { id: "puffer", when: () => shrimpVisible({ kind: "puffer", state: "normal" }),
+    text: "Yellow PUFFERFISH puff up when you get close, then shoot spikes all around! Back off when one swells." },
+  { id: "shield", when: () => pickups.some(item => item.onMap && item.type === "shield" && tileOnScreen(tileOf(item).col, tileOf(item).row)),
+    text: "A BUBBLE SHIELD! Grab it: it blocks the next hit you take." },
   { id: "mantis", when: () => shrimpVisible({ kind: "mantis", state: "normal" }),
     text: "Teal MANTIS shrimp charge when they see you! Step sideways, or use your special skill (SHIFT) to be safe." },
   { id: "urchin", when: () => urchinOnScreen(),

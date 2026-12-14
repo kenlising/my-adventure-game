@@ -6,6 +6,7 @@
 //    Ice cubes - throw them to freeze shrimp
 //    Chili     - breathe fire for a while, cooks shrimp into chili shrimp
 //    Butter    - shrimp scatter and hide; touch one to butter it
+//    Bubble shield - (from stage 3, rarer) blocks the next hit
 //  Needs the shared/ files, the enemies/ files and player/weapons.js to be loaded first.
 // =====================================================================
 
@@ -38,7 +39,14 @@ const ITEM_TYPES = {
     collect: collectButter, draw: drawButterPickup,
     waitWhile: () => player.butterTime > 0,               // new butter only once the old wore off
   },
+  shield: {
+    count: 1, firstDelay: 900, respawnDelay: 1800,        // 15s, then 30s after pickup
+    color: "#9be7ff", appear: "A bubble shield appeared!",
+    collect: collectShield, draw: drawShieldPickup,
+    waitWhile: () => stage < SHIELD_FIRST_STAGE || player.shield > 0, // from stage 3, and only one at a time
+  },
 };
+const SHIELD_FIRST_STAGE = 3;
 
 // Make the actual list of pickups: "count" copies of each type.
 const pickups = [];
@@ -96,6 +104,12 @@ function collectChili() {
   message = "SPICY! Hold " + (isTouch ? "USE" : "SPACE") + " to breathe fire and make chili shrimp!";
 }
 
+function collectShield() {
+  beep("bubble");
+  player.shield = 1;
+  message = "BUBBLE SHIELD! It blocks the next hit.";
+}
+
 function collectButter() {
   beep("pickup");
   player.butterTime = player.butterDuration;
@@ -143,6 +157,7 @@ function drawPickups() {
     ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
     drawEllipse(c.x, c.y, pulse, pulse);
     ITEM_TYPES[item.type].draw(c.x, c.y);
+    if (settings.contrast) drawContrastRing(c.x, c.y, 15, "#ffe600"); // core/settings.js: high contrast
   }
 }
 
@@ -166,6 +181,26 @@ function drawChiliPickup(cx, cy) {
   ctx.fillStyle = "#27ae60";
   ctx.fillRect(cx + 5, cy - 8, 3, 6);          // stem
   drawEllipse(cx + 5, cy - 3, 3, 2);           // leafy cap
+}
+
+// A shimmering bubble with a little shield inside
+function drawShieldPickup(cx, cy) {
+  ctx.fillStyle = "rgba(155, 231, 255, 0.35)";
+  drawEllipse(cx, cy, 11, 11);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 1.5;
+  strokeCircle(cx, cy, 11);
+  ctx.fillStyle = "#5dade2";
+  ctx.beginPath();
+  ctx.moveTo(cx - 5, cy - 5);
+  ctx.lineTo(cx + 5, cy - 5);
+  ctx.lineTo(cx + 5, cy);
+  ctx.quadraticCurveTo(cx + 4, cy + 5, cx, cy + 7);
+  ctx.quadraticCurveTo(cx - 4, cy + 5, cx - 5, cy);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  drawEllipse(cx - 4, cy - 6, 2.5, 1.5, -0.6);
 }
 
 // A block of butter on a plate

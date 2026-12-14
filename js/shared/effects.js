@@ -26,6 +26,7 @@ function freezeFrame(frames) {
 }
 
 function shake(strength, frames) {
+  if (!settings.shake) return; // core/settings.js: screen shake switched off
   // A bigger shake replaces a smaller one; a small one doesn't cancel a big one.
   if (strength >= shakeStrength || shakeTime <= 0) {
     shakeStrength = strength;
@@ -53,8 +54,31 @@ function burst(x, y, color, count = 10, speed = 2.5) {
   }
 }
 
-function floatText(x, y, text, color) {
-  floatingTexts.push({ x: x, y: y, text: text, color: color, life: 50 });
+function floatText(x, y, text, color, size = 16) {
+  floatingTexts.push({ x: x, y: y, text: text, color: color, life: 50, size });
+}
+
+// A boss's last hit: a white flash, and a moment of SLOW MOTION.
+let flashTime = 0;      // frames left of the white flash
+let slowTime = 0;       // frames left of slow motion
+const FLASH_TIME = 18;
+function flashScreen() {
+  if (settings.shake) flashTime = FLASH_TIME; // (flashes are off with screen shake: core/settings.js)
+}
+function slowMotion(frames) {
+  slowTime = Math.max(slowTime, frames);
+}
+// Called every frame (core/update.js): true = skip this frame (half speed).
+function slowMotionStep() {
+  if (flashTime > 0) flashTime -= 1;
+  if (slowTime <= 0) return false;
+  slowTime -= 1;
+  return slowTime % 2 === 1;
+}
+function drawScreenFlash() {
+  if (flashTime <= 0) return;
+  ctx.fillStyle = "rgba(255, 255, 255, " + (flashTime / FLASH_TIME) * 0.6 + ")";
+  ctx.fillRect(0, 0, view.width, view.height);
 }
 
 // A big moment, all in one call. Pick any of these:
@@ -125,10 +149,10 @@ function drawEffects() {
   }
   ctx.globalAlpha = 1;
 
-  ctx.font = "bold 16px sans-serif";
   ctx.textAlign = "center";
   ctx.lineWidth = 3;
   for (const t of floatingTexts) {
+    ctx.font = "bold " + (t.size || 16) + "px sans-serif";
     ctx.globalAlpha = Math.min(1, t.life / 20);
     ctx.strokeStyle = "#000";
     ctx.strokeText(t.text, t.x, t.y);   // dark outline so it's readable anywhere

@@ -26,6 +26,8 @@ const player = {
   hp: 5,
   maxHp: 5,      // can go up with a treasure chest upgrade
   invincibleTime: 0, // while above 0, shrimp can't hurt us (we blink)
+  shield: 0,         // 1 = a bubble shield: it blocks the next hit (world/pickups.js)
+  hurtThisStage: false, // for the "Untouchable" trophy (ui/achievements.js)
 
   // The animal's special skill (SHIFT)
   skillTime: 0,         // frames left of the skill (0 = not using it)
@@ -104,6 +106,7 @@ function updatePlayer() {
   }
   if (move.dx !== 0) player.facing = Math.sign(move.dx); // only left/right turns us
   if (usingFirstPerson()) aimFirstPerson(); // (walking backwards still aims ahead)
+  else if (padAiming()) aimWithPad();       // input/gamepad.js: a controller's right stick
   else if (mouseAiming()) aimAtMouse();     // input/mouse.js: computers aim with the mouse
 }
 
@@ -145,6 +148,9 @@ function updateAiming() {
   const point = walkingKeys();
   if (usingFirstPerson()) { // first person: turn to aim, it goes where you look
     aimFirstPerson();
+    player.aimMoved = true;
+  } else if (padAiming()) { // input/gamepad.js: point the right stick
+    aimWithPad();
     player.aimMoved = true;
   } else if (mouseAiming()) { // input/mouse.js: point the mouse where it should go
     aimAtMouse();
@@ -213,6 +219,16 @@ placePlayerAtStart();
 function hurtPlayer(attacker, damage = 1, ouch = null) {
   if (gameState !== "playing") return; // already knocked out this frame: one game over is enough
   damage = powerDamage(damage); // player/octopus.js: the shell and spiky powers
+  if (damage > 0 && player.shield > 0) { // a bubble shield: POP! It takes the hit for you.
+    player.shield = 0;
+    player.invincibleTime = INVINCIBLE_TIME;
+    const sc = centerOf(player);
+    celebrate(sc.x, sc.y, { color: "#bde8ff", particles: 16, speed: 3, text: "POP!", textColor: "#bde8ff", beep: "bubble" });
+    const away = directionTo(attacker, player);
+    pushAway(player, away.x, away.y, KNOCKBACK);
+    message = "Your bubble shield popped! It saved you.";
+    return;
+  }
   if (damage <= 0) {
     player.invincibleTime = 30; // blocked! (a short moment so it doesn't happen every frame)
     const c = centerOf(player);
@@ -221,6 +237,7 @@ function hurtPlayer(attacker, damage = 1, ouch = null) {
   }
   player.hp -= damage;
   player.invincibleTime = INVINCIBLE_TIME;
+  player.hurtThisStage = true;
 
   const c = centerOf(player);
   burst(c.x, c.y, "#ffffff", 8);

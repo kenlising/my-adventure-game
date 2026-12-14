@@ -36,7 +36,7 @@ function setKind(shrimp, kind) {
 // axis "H" = patrols left/right, "V" = patrols up/down.
 // How fast enemy shrimp swim on this stage (core/difficulty.js).
 function shrimpSpeed() {
-  return ENEMY_SPEED * difficulty("shrimpSpeed") * twistShrimpSpeed(); // core/endless.js: the FRENZY twist
+  return ENEMY_SPEED * difficulty("shrimpSpeed") * twistShrimpSpeed() * gentleSpeed(); // core/endless.js: FRENZY; core/settings.js: gentle mode
 }
 
 function makeShrimp(col, row, axis, kind = "normal") {

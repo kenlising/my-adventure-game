@@ -59,6 +59,17 @@ function drawDizzyStars(x, y, count, spreadX, spreadY, starSize, speed) {
   }
 }
 
+// HIGH CONTRAST (core/settings.js): a bright double ring that stands out
+// on any floor (red for enemies, gold for items and friends).
+function drawContrastRing(x, y, r, color) {
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#000000";
+  strokeCircle(x, y, r + 1.5);
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = color;
+  strokeCircle(x, y, r);
+}
+
 // A bold "!" warning, centered at (x, y).
 function drawWarningMark(x, y, size, color = "#ff3b3b") {
   ctx.fillStyle = color;

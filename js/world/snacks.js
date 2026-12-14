@@ -47,6 +47,7 @@ function updateSnacks() {
 }
 
 function eatSnack(snack) {
+  stats.snacks += 1;
   playSound("eat", 0.5);
   const c = centerOf(snack);
   if (player.hp < player.maxHp) {
@@ -76,6 +77,7 @@ function drawSnacks() {
   for (const snack of snacks) {
     if (snackHidden(snack)) continue;
     const c = centerOf(snack);
+    if (settings.contrast) drawContrastRing(c.x, c.y, 13, "#ffe600"); // core/settings.js
     const wiggle = Math.sin(frameCount * 0.25 + c.x) * 0.15;
     ctx.save();
     ctx.translate(c.x, c.y + Math.sin(frameCount * 0.1 + c.y) * 1.5);

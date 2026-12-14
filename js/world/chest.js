@@ -21,7 +21,7 @@
 const UPGRADES = [
   {
     name: "Tough Hide", text: "+1 max health, and heal 1", color: "#c0392b",
-    canOffer: () => player.maxHp < 10,
+    canOffer: () => player.maxHp < 10 + gentleHp(), // (core/settings.js)
     apply() { player.maxHp += 1; player.hp += 1; },
   },
   {

@@ -140,15 +140,29 @@ function tryToGenerateMap(shrimpCount, urchinCount, roomPlan, wantsBossRoom) {
 
 // 6b. A big room for a mini boss (enemies/giants.js): not the start or the
 // key's room, roomy enough for a giant, as far from the start as possible.
+// (Far in a straight line too: a room can be a long walk away but just
+// the other side of a wall, close enough to see you from the start.)
+const MINI_BOSS_MIN_DISTANCE = 10; // tiles, in a straight line from where you start
 function pickBossRoom(grid, rooms, reach) {
+  const start = findInGrid(grid, "P");
   let best = null;
   for (const room of rooms) {
     if (room.w < 6 || room.h < 5 || roomHas(grid, room, "P") || roomHas(grid, room, "K")) continue; // world/rooms.js
+    if (start && Math.hypot(room.cx - start.col, room.cy - start.row) < MINI_BOSS_MIN_DISTANCE) continue;
     if (!surroundedByFloor(grid, room.cx, room.cy)) continue; // world/urchins.js: space for the giant
     const steps = (reach.get(room.cy + "," + room.cx) || { steps: 0 }).steps;
     if (!best || steps > best.steps) best = { room, steps };
   }
   return best ? best.room : null;
+}
+
+// Where is this tile on the grid? { col, row }, or null.
+function findInGrid(grid, tile) {
+  for (let row = 0; row < grid.length; row++) {
+    const col = grid[row].indexOf(tile);
+    if (col >= 0) return { col, row };
+  }
+  return null;
 }
 
 // 2. Rooms of random sizes in random places, with at least 2 tiles of

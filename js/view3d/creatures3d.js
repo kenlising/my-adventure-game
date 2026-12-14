@@ -55,6 +55,38 @@ function shrimpExtras3D(p, kindName, body, outline) {
   }
 }
 
+// A pufferfish (enemies/puffer.js): a round fish that swells up into a
+// spiky ball. Its spikes hide until it puffs (animateShrimp3D).
+function buildPuffer3D(p, body, outline) {
+  const puff = group(p);
+  puff.position.y = 9;
+  ball(puff, body, 0, 0, 0, 8, 7.4, 7.4);
+  ball(puff, "#fff6d8", 1.5, -3, 0, 6, 3.5, 5.5);                       // pale belly
+  for (const [x, y, z] of [[-3, 4, 4], [1, 6, 2], [-5, 1, -5], [2, 4, -5]]) ball(puff, "#b07d1a", x, y, z, 1.1, 1.1, 0.5); // spots
+  for (const side of [1, -1]) {
+    beadEye(puff, 5, 2.5, side * 4.6, 1.8);                              // view3d/kit3d.js
+    turn(ball(puff, outline, -1, -1, side * 7, 2.8, 1.2, 0.6), 0, side * 0.5, 0.4); // side fins
+  }
+  ball(puff, "#7a4a10", 7.9, -0.5, 0, 1, 0.9, 1.1);                      // little round mouth
+  const tail = group(p);
+  tail.position.set(-8, 9, 0);
+  ball(tail, body, -3, 0, 0, 3.5, 4.5, 1);
+  // The spikes: all around, pointing out (hidden until it puffs up)
+  const spikes = group(puff);
+  const up = new THREE.Vector3(0, 1, 0);
+  for (const lat of [-0.75, -0.25, 0.25, 0.75]) {
+    for (let i = 0; i < 6; i++) {
+      const lon = (i / 6) * Math.PI * 2 + lat;
+      const d = new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon));
+      const s = spike(spikes, outline, d.x * 7, d.y * 7, d.z * 7, 1, 4.5);
+      s.quaternion.setFromUnitVectors(up, d);
+    }
+  }
+  spikes.visible = false;
+  return { tail, legs: [], puff, spikes };
+}
+
+
 // A mantis shrimp's eyes are green (real ones have amazing colorful eyes).
 function shrimpEyeColor(shrimp) {
   return /mantis/i.test(shrimp.kind) && shrimp.state !== "cooked" && shrimp.state !== "buttered" ? "#2f6f4f" : "#111111";
@@ -82,8 +114,9 @@ function makeShrimp3D(shrimp) {
     return outer;
   }
   const [body, outline] = kind.colors[shrimp.state] || kind.colors.normal;
-  outer.userData.parts = shrimpBody3D(holder, body, outline, shrimpEyeColor(shrimp));
-  if (shrimp.state !== "buttered") shrimpExtras3D(holder, shrimp.kind, body, outline);
+  if (shrimp.kind === "puffer") outer.userData.parts = buildPuffer3D(holder, body, outline);
+  else outer.userData.parts = shrimpBody3D(holder, body, outline, shrimpEyeColor(shrimp));
+  if (shrimp.state !== "buttered" && shrimp.kind !== "puffer") shrimpExtras3D(holder, shrimp.kind, body, outline);
   if (shrimp.state === "frozen") {        // a block of ice around it
     const ice = block(holder, "#aadcff", 0, 9, 0, 30, 21, 20, { see: 0.45 });
     ice.userData.noFlash = true;
@@ -102,6 +135,11 @@ function animateShrimp3D(object, shrimp) {
   parts.legs.forEach((leg, i) => { leg.rotation.z = Math.sin(swim * 0.5 + i) * 0.4; });
   // A little bounce as it scuttles along.
   object.userData.holder.position.y = shrimp.state === "frozen" ? 0 : Math.abs(Math.sin(swim * 0.25)) * 1.5;
+  if (parts.puff) { // a pufferfish swells up, and its spikes come out (enemies/puffer.js)
+    const puff = puffAmount(shrimp);
+    parts.puff.scale.setScalar(1 + puff * 0.6);
+    parts.spikes.visible = puff > 0.25;
+  }
   if (object.userData.ice) { // blinks in its last second before thawing
     object.userData.ice.visible = !(shrimp.frozenTime <= 60 && frameCount % 10 >= 5);
   }

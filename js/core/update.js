@@ -6,6 +6,9 @@
 // =====================================================================
 
 function update() {
+  pollGamepad();                          // input/gamepad.js: a game controller presses keys too
+  updateMusic();                          // shared/music.js
+  checkTrophies();                        // ui/achievements.js
   if (isPortraitPhone()) return;          // input/touch.js: wait until the phone is turned sideways
   if (justPressed("m")) toggleMute();     // M = sound on/off, any time
   if (justPressed("v")) toggleView();     // V = 3D view on/off, any time (view3d/view-mode.js)
@@ -16,6 +19,7 @@ function update() {
     hitStop -= 1;
     return;
   }
+  if (slowMotionStep()) return; // shared/effects.js: a boss's last moment, in slow motion
 
   stats.frames += 1;
   startNoticeFrame(); // core/config.js
@@ -43,6 +47,10 @@ function update() {
 // Returns true when the game itself should run this frame.
 function updateScreens() {
   if (gameState !== "playing") player.aiming = false; // player/player.js: no surprise skill afterwards
+  if (MENU_SCREENS[gameState]) {  // ui/menus.js: settings, trophies, the shop
+    MENU_SCREENS[gameState].update();
+    return false;
+  }
   if (gameState === "tutorial") {
     updateTutorial(); // ui/tutorial.js: the "how to play" guide
     return false;
@@ -90,7 +98,7 @@ function checkTileUnderPlayer() {
     openChest(col, row); // world/chest.js: the game pauses while you choose an upgrade
     return;
   } else if (here === "S") {
-    goToNextStage();     // world/stage.js: the whole map changes
+    takeStairs();        // ui/shop.js: the next stage (in Endless mode, the shop first)
     return;
   } else if (here === "G") {
     openGift(col, row);  // world/rooms.js: a secret room's gift

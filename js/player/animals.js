@@ -61,8 +61,8 @@ function isUnlocked(id) {
 function becomeAnimal(id) {
   const a = ANIMALS[id];
   player.animal = id;
-  player.maxHp = a.maxHp;
-  player.hp = a.maxHp;
+  player.maxHp = a.maxHp + gentleHp(); // core/settings.js: gentle mode gives extra health
+  player.hp = player.maxHp;
   player.speed = a.speed;
   player.skillCooldownMax = a.skillCooldown;
   player.skillTime = 0;

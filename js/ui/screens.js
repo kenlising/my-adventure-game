@@ -12,9 +12,11 @@
 // =====================================================================
 
 let score = 0;
-const stats = { cooked: 0, buttered: 0, eaten: 0, combos: 0, bosses: 0, frames: 0, bestStreak: 0 };
+const stats = { cooked: 0, buttered: 0, eaten: 0, combos: 0, bosses: 0, frames: 0, bestStreak: 0,
+                beaten: 0, snacks: 0, twists: 0, bought: 0 };
 
 function addScore(points) {
+  earnPearls(points); // ui/shop.js: pearls, in Endless mode
   score += points;
 }
 
@@ -48,6 +50,7 @@ function winGame() {
   wonAnimal = ANIMAL_ORDER.find(id => ANIMALS[id].winReward && !isUnlocked(id)) || null; // player/animals.js
   if (wonAnimal) freeAnimal(wonAnimal); // core/save.js
   rememberWin();   // core/endless.js: Endless mode is unlocked
+  playVictoryTune(); // shared/music.js
   saveHighScore(); // core/save.js
   deleteSave();    // this run is complete
   setFireSound(false);

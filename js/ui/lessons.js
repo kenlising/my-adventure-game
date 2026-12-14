@@ -290,6 +290,11 @@ const LESSONS = [
 let lessonsWaiting = false; // a stage just started: show its lessons
 
 // A stage is starting (world/stage.js, or a new game: ui/screens.js).
+// Skip every lesson from now on (the lesson screen's SKIP ALL, ESC or X).
+function skipAllLessons() {
+  for (const lesson of LESSONS) markLessonSeen(lesson.id);
+}
+
 function startStageLessons() {
   lessonsWaiting = true;
 }

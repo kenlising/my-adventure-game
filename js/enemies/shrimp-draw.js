@@ -7,6 +7,10 @@
 
 function drawEnemies() {
   for (const shrimp of enemies) {
+    if (settings.contrast) { // core/settings.js: a bright ring (red = danger, gold = friend or food)
+      const c = centerOf(shrimp);
+      drawContrastRing(c.x, c.y, shrimp.size * 0.5 * (kindOf(shrimp).drawScale || 1) + 4, isBadShrimp(shrimp) ? "#ff2d2d" : "#ffe600");
+    }
     ctx.save();
     ctx.translate(shrimp.x + shrimp.size / 2, shrimp.y + shrimp.size / 2);
     const scale = kindOf(shrimp).drawScale || 1; // mini bosses are drawn bigger
@@ -101,6 +105,7 @@ function drawLiveShrimp(shrimp) {
   ctx.restore();
 
   if (shrimp.charge === "windup") drawWarningMark(0, -22, 18);
+  if (shrimp.kind === "puffer" && shrimp.shoot === "aim") drawWarningMark(0, -26, 18); // enemies/puffer.js: about to shoot spikes!
   if (isNoticing(shrimp)) drawWarningMark(0, -22 - Math.sin(shrimp.noticeTime * 0.3) * 2, 18, "#ffd700"); // enemies/notice.js: spotted you!
   if (shrimp.charge === "dazed" || shrimp.stunTime > 0) drawDizzyStars(0, -16, 3, 10, 3, 3, 0.12);
   if (shrimp.state === "frozen") drawIceBlock(shrimp);

@@ -97,6 +97,7 @@ function updateThings3D() {
     const c = centerOf(b);
     placeAt(o, c.x, c.y, b.jelly ? 8 : 10);
     if (b.jelly) o.userData.body.rotation.y = frameCount * 0.05;
+    if (o.userData.spike) o.userData.body.rotation.y = -Math.atan2(b.dy, b.dx); // pointing the way it flies
     if (o.userData.friendly !== b.friendly) { // the turtle sent it back: it changes color
       o.userData.bubble.material = paint(b.friendly ? "#f7dc6f" : "#aadcff", { see: b.friendly ? 0.6 : 0.5 });
       o.userData.friendly = b.friendly;
@@ -129,6 +130,10 @@ function makePickup3D(item) {
     block(p, "#aee6ff", -3, 0, -2, 8, 8, 8, { see: 0.85 });
     block(p, "#d6f1ff", 3, 0, 2, 7, 7, 7, { see: 0.85 });
     turn(block(p, "#aee6ff", 0, 6, 0, 6, 6, 6, { see: 0.85 }), 0.4, 0.5, 0);
+  } else if (item.type === "shield") { // a shimmering bubble with a shield in it
+    ball(p, "#9be7ff", 0, 0, 0, 9, 9, 9, { see: 0.35 });
+    block(p, "#5dade2", 0, 0, 0, 7, 8, 2);
+    ball(p, "#ffffff", -3, 4, -3, 2, 1.2, 1.2);
   } else if (item.type === "chili") {
     turn(ball(p, "#ff3b1f", 0, 2, 0, 9, 3.5, 3.5), 0, 0, 0.35);
     turn(ball(p, "#ff3b1f", -7, -1, 0, 3, 2.5, 2.5), 0, 0, 0.8);
@@ -163,6 +168,12 @@ function makeSnack3D() {
 function makeBubble3D(b) {
   const o = model();
   const p = o.userData.body;
+  if (b.spike) { // a pufferfish spike (enemies/puffer.js)
+    o.userData.bubble = ball(p, b.friendly ? "#f7dc6f" : "#d9a640", 0, 0, 0, 5, 2, 2);
+    o.userData.friendly = b.friendly;
+    o.userData.spike = true;
+    return o;
+  }
   if (b.jelly) { // a baby jellyfish
     ball(p, "#f78fe0", 0, 4, 0, 7, 5, 7, { see: 0.85 });
     for (const [x, z] of [[-3, 0], [2, 3], [2, -3]]) rod(p, "#ff8fd8", x, -2, z, 0.8, 9);

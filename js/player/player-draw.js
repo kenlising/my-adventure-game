@@ -10,6 +10,17 @@
 
 function drawPlayer() {
   const a = animal(); // player/animals.js
+  if (player.shield > 0) { // a bubble shield around you (world/pickups.js)
+    const c = centerOf(player);
+    const wobble = Math.sin(frameCount * 0.12) * 1.2;
+    ctx.fillStyle = "rgba(155, 231, 255, 0.18)";
+    drawEllipse(c.x, c.y, 19 + wobble, 19 - wobble);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+    ctx.lineWidth = 1.5;
+    strokeCircle(c.x, c.y, 19);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+    drawEllipse(c.x - 9, c.y - 11, 3.5, 2, -0.7); // shine
+  }
   const usingSkill = player.skillTime > 0;
   if (player.aiming) drawAimArrow(a.aimReach);
   else if (player.throwAiming) drawAimArrow(ICE_AIM_REACH);

@@ -43,13 +43,14 @@ function drawTutorial() {
   const buttons = tutorialButtonRects();
   const last = tutorialPage === count - 1;
   if (tutorialPage > 0) drawMenuButton(buttons.prev, "< PREV", false);
-  drawMenuButton(buttons.close, inLesson ? "SKIP" : "CLOSE", false);
+  drawMenuButton(buttons.close, inLesson ? "SKIP ALL" : "CLOSE", false);
   drawMenuButton(buttons.next, last ? (inLesson ? "GOT IT!" : "DONE") : "NEXT >", true);
   ctx.textAlign = "center";
   if (inLesson) {
     ctx.fillStyle = frameCount % 60 < 40 ? "#ffd700" : "#aa8f20";
     ctx.font = "bold 15px sans-serif";
-    ctx.fillText(isTouch ? "Tap anywhere to carry on" : "Press any key to carry on", view.width / 2, view.height - 6);
+    ctx.fillText(isTouch ? "Tap anywhere to carry on  ·  SKIP ALL: no more lessons"
+                         : "Press any key to carry on  ·  ESC: skip all lessons", view.width / 2, view.height - 6);
   } else if (!isTouch) {
     ctx.fillStyle = "#888888";
     ctx.font = "13px sans-serif";

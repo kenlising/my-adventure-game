@@ -7,6 +7,8 @@
 //    H             how to play (ui/tutorial.js)
 //    E             Endless mode, once you've won (core/endless.js)
 //    V             2D or 3D view (view3d/view-mode.js; V works any time)
+//    O             settings (ui/settings-menu.js)
+//    T             trophies (ui/achievements.js)
 //  On phones: tap an animal, then tap NEW GAME, CONTINUE, HOW TO PLAY or VIEW.
 //  Locked animals show how to unlock them (player/animals.js).
 // =====================================================================
@@ -27,6 +29,8 @@ function updateTitle() {
     openTutorial(); // ui/tutorial.js
     return;
   }
+  if (justPressed("o")) return openSettings(); // ui/settings-menu.js
+  if (justPressed("t")) return openTrophies(); // ui/achievements.js
   if (justPressed("e") && hasWon()) {
     startEndless(ANIMAL_ORDER[titleChoice]); // core/endless.js
     return;
@@ -72,6 +76,10 @@ function titleButtonRects() {
   const left = (view.width - (names.length * w + (names.length - 1) * gap)) / 2;
   const rects = {};
   names.forEach((name, i) => { rects[name] = { x: left + i * (w + gap), y, w, h }; });
+  // A second, smaller row underneath.
+  const small = 170;
+  rects.settings = { x: view.width / 2 - small - gap / 2, y: y + h + 10, w: small, h: 32 };
+  rects.trophies = { x: view.width / 2 + gap / 2, y: y + h + 10, w: small, h: 32 };
   return rects;
 }
 
@@ -94,7 +102,7 @@ function drawTitleScreen() {
     "Tap an animal, then NEW GAME" + (save ? " or CONTINUE" : ""),
   ] : [
     "Arrows/WASD: move  ·  Mouse: aim  ·  SPACE / click: weapon / bop  ·  Q: switch  ·  SHIFT: skill (hold to aim)  ·  P: pause  ·  M: sound",
-    "LEFT / RIGHT: choose an animal  ·  ENTER: new game" + (save ? "  ·  C: continue" : "") + (hasWon() ? "  ·  E: endless" : "") + "  ·  H: how to play  ·  V: 3D",
+    "LEFT / RIGHT: choose an animal  ·  ENTER: new game" + (save ? "  ·  C: continue" : "") + (hasWon() ? "  ·  E: endless" : "") + "  ·  H: guide  ·  V: 3D  ·  O: settings  ·  T: trophies",
   ];
   controls.forEach((line, i) => centerText(line, 368 + i * 24, 15, "#ffffff"));
 
@@ -115,7 +123,9 @@ function drawTitleScreen() {
   if (buttons.endless) drawMenuButton(buttons.endless, "ENDLESS", false);
   drawMenuButton(buttons.howTo, "HOW TO PLAY", false);
   drawMenuButton(buttons.view, viewButtonLabel(), false);
-  centerText("© 2026 " + GAME_AUTHOR + "  ·  All rights reserved", view.height - 14, 12, "#888888");
+  drawMenuButton(buttons.settings, "SETTINGS", false);
+  drawMenuButton(buttons.trophies, "TROPHIES " + earnedTrophies.size + "/" + TROPHIES.length, false); // ui/achievements.js
+  centerText("© 2026 " + GAME_AUTHOR + "  ·  All rights reserved", view.height - 6, 11, "#888888");
 }
 
 // One animal's card: the animal and its name. Locked animals are just a

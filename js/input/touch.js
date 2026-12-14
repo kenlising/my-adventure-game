@@ -96,6 +96,10 @@ function handleTouchStart(e) {
     const p = touchToCanvas(touch);
 
     // Menus: tap a card or a button.
+    if (MENU_SCREENS[gameState]) { // ui/menus.js: settings, trophies, the shop
+      MENU_SCREENS[gameState].tap(p);
+      continue;
+    }
     if (gameState === "title") {
       tryFullscreen();
       tapTitle(p);
@@ -245,6 +249,8 @@ function tapTitle(p) {
   if (pointInRect(p, buttons.howTo)) tapKey("h");
   if (buttons.endless && pointInRect(p, buttons.endless)) tapKey("e");
   if (pointInRect(p, buttons.view)) tapKey("v");
+  if (pointInRect(p, buttons.settings)) tapKey("o");
+  if (pointInRect(p, buttons.trophies)) tapKey("t");
 }
 
 // A flick: turn your aim the way the finger slid (8 directions, like the

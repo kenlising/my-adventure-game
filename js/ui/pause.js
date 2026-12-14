@@ -18,7 +18,7 @@ const PAUSE_OPTIONS = [
   { label: () => "How to play", pick: () => openTutorial() },                                // ui/tutorial.js
   { label: () => (stage >= 2 ? "Save & quit" : "Quit to title"), pick: () => saveAndQuit() }, // core/save.js
   { label: () => "Start over", pick: () => restartGame() },                                  // ui/screens.js
-  { label: () => "Sound: " + (muted ? "OFF" : "ON"), pick: () => toggleMute() },              // shared/sound.js
+  { label: () => "Settings", pick: () => openSettings() },                                    // ui/settings-menu.js (sound, music...)
   { label: () => "View: " + viewName(), pick: () => toggleView() },                         // view3d/view-mode.js
 ];
 

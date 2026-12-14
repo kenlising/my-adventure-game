@@ -70,6 +70,12 @@ function drawVignette() {
 
 // SCREEN: things stuck to the screen, which don't move with the camera.
 function drawScreen() {
+  drawScreenFlash(); // shared/effects.js
+  if (MENU_SCREENS[gameState]) { // ui/menus.js: settings, trophies, the shop
+    MENU_SCREENS[gameState].draw();
+    drawTrophyPopup();
+    return;
+  }
   // (No HUD on the title screen, or the guide opened from it.)
   const onTitle = gameState === "title" || (gameState === "tutorial" && tutorialReturnTo === "title");
   if (onTitle) {
@@ -86,5 +92,6 @@ function drawScreen() {
     drawTouchControls(); // ui/touch-draw.js (only shows on phones and tablets)
   }
   if (gameState === "tutorial") drawTutorial(); // ui/tutorial-draw.js
+  drawTrophyPopup(); // ui/achievements.js
   if (isPortraitPhone()) drawRotateHint(); // input/touch.js
 }

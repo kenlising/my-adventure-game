@@ -178,6 +178,12 @@ function turnTutorialPage(step) {
 
 // Called every frame while the guide is open (from core/update.js).
 function updateTutorial() {
+  if (inLesson && (justPressed("escape") || justPressed("x") || justPressed("backspace"))) {
+    skipAllLessons(); // ui/lessons.js: no more lessons (they're all in How to play)
+    closeTutorial();
+    message = "Lessons skipped. You can read them any time in How to play.";
+    return;
+  }
   if (justPressed("escape") || justPressed("h") || justPressed("backspace")) {
     closeTutorial();
     return;

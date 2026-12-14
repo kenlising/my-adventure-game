@@ -122,6 +122,8 @@ function drawHUD() {
     lines.push({ text: "Streak " + streak.count + "  x" + streakMultiplier(), color: "#ff9ff3",
                  bar: streak.timer / STREAK_TIME, barColor: "#ff9ff3" });
   }
+  if (player.shield > 0) lines.push({ text: "Bubble shield", color: "#9be7ff" }); // world/pickups.js
+  if (endlessMode) lines.push({ text: "Pearls: " + pearls, color: "#aee6ff" });     // ui/shop.js
   if (twistFor()) { // core/endless.js
     const twist = STAGE_TWISTS[twistFor()];
     lines.push({ text: "Twist: " + twist.name, color: twist.color });

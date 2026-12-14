@@ -39,7 +39,10 @@ function isFinalStage(stageNumber = stage) {
 // Called from core/update.js when the penguin steps on the stairs.
 function goToNextStage() {
   addScore(500);
-  if (twistFor()) addScore(TWIST_BONUS); // core/endless.js: a twist stage is worth more
+  if (twistFor()) {
+    addScore(TWIST_BONUS); // core/endless.js: a twist stage is worth more
+    stats.twists += 1;
+  }
   beep("stairs");
   startStage(stage + 1);
 }
@@ -71,6 +74,7 @@ function startStage(stageNumber) {
   player.spicyTime = 0;
   player.skillTime = 0;
   player.invincibleTime = 0;
+  player.hurtThisStage = false; // (the "Untouchable" trophy: ui/achievements.js)
   clearPower();   // player/octopus.js: copied powers don't carry over
   setFireSound(false);
   switchWeapon(); // pick a weapon we still have (or none)

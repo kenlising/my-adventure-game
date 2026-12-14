@@ -433,7 +433,11 @@ function damageBoss(amount) {
   boss.hitFlash = 8;
   if (amount >= 1) {
     const c = centerOf(boss);
-    floatText(c.x + (Math.random() - 0.5) * 30, c.y - 40, "-" + Math.round(amount), "#ffd700");
+    if (boss.state === "dazed") { // double damage: make it SHOW
+      floatText(c.x + (Math.random() - 0.5) * 30, c.y - 46, "-" + Math.round(amount) + " x2!", "#ff5c5c", 24);
+    } else {
+      floatText(c.x + (Math.random() - 0.5) * 30, c.y - 40, "-" + Math.round(amount), "#ffd700");
+    }
   }
   if (!boss.angry && boss.hp <= boss.maxHp / 2 && boss.hp > 0) {
     boss.angry = true;
@@ -452,6 +456,9 @@ function defeatBoss() {
                         shake: [14, 40], freeze: 20, beep: "bossDown", score: 1000 });
   stats.bosses += 1;
   bubbles.length = 0;
+  flashScreen();      // shared/effects.js: a white flash...
+  slowMotion(90);     // ...and a moment of slow motion
+  if (!player.hurtThisStage) earnTrophy("flawless"); // ui/achievements.js
 
   // The leftover minions run away in a puff of smoke.
   for (const s of enemies) {

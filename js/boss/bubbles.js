@@ -64,11 +64,30 @@ function drawBabyJelly(x, y) {
   ctx.fill();
 }
 
+// A pufferfish spike (enemies/puffer.js), pointing the way it flies.
+function drawSpike(x, y, b) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.atan2(b.dy, b.dx));
+  ctx.fillStyle = b.friendly ? "#f7dc6f" : "#b07d1a";
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(7, 0);
+  ctx.lineTo(-5, -3);
+  ctx.lineTo(-5, 3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 // Friendly bubbles (from your buttered pistol shrimp) are golden.
 function drawBubbles() {
   for (const b of bubbles) {
     const c = centerOf(b);
     if (b.jelly) { drawBabyJelly(c.x, c.y); continue; }
+    if (b.spike) { drawSpike(c.x, c.y, b); continue; }
     ctx.fillStyle = b.friendly ? "rgba(247, 220, 111, 0.55)" : "rgba(170, 220, 255, 0.45)";
     drawEllipse(c.x, c.y, 6, 6);
     ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";

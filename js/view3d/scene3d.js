@@ -308,6 +308,15 @@ function mapSpotUnderScreen3D(sx, sy) {
 
 function drawOverlay3D() {
   if (!scene3D.camera) return;
+  // Your bubble shield (world/pickups.js): a shimmering ring around you (not in first person: it's all around you).
+  if (player.shield > 0 && !usingFirstPerson()) {
+    const pc = centerOf(player), spot = screenSpot3D(pc.x, pc.y, 12);
+    if (spot) {
+      ctx.strokeStyle = "rgba(190, 240, 255, 0.85)";
+      ctx.lineWidth = 2;
+      strokeCircle(spot.x, spot.y, 26 + Math.sin(frameCount * 0.12) * 1.5);
+    }
+  }
   const sizeUp = 1.3; // labels are a bit bigger than in the world
   // First person: only label what you can actually see (not things behind walls).
   const seen = thing => !usingFirstPerson() || canSee(player, thing); // shared/collision.js
@@ -321,6 +330,11 @@ function drawOverlay3D() {
       drawHealthBar(s.x, s.y, 20 * sizeUp, shrimp.hp / shrimp.maxHp, shrimp.state === "buttered" ? "#f4d03f" : undefined);
     }
     if (shrimp.charge === "windup") drawWarningMark(s.x, s.y - 6, 22);
+    if (shrimp.kind === "puffer" && shrimp.shoot === "aim") drawWarningMark(s.x, s.y - 6, 22); // enemies/puffer.js
+    if (settings.contrast) { // core/settings.js: a bright ring at its feet
+      const feet = screenSpot3D(c.x, c.y, 0);
+      if (feet) drawContrastRing(feet.x, feet.y, 16 * big, isBadShrimp(shrimp) ? "#ff2d2d" : "#ffe600");
+    }
     if (isNoticing(shrimp)) drawWarningMark(s.x, s.y - 6, 22, "#ffd700"); // enemies/notice.js: spotted you!
     if (shrimp.charge === "dazed" || shrimp.stunTime > 0) drawDizzyStars(s.x, s.y - 4, 3, 12, 4, 4, 0.12);
     if (shrimp.state === "normal" && player.butterTime > 0) drawWarningMark(s.x + 14, s.y + 8, 16, "#ffffff"); // scared!

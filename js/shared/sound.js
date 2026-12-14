@@ -3,7 +3,8 @@
 //  SHARED: SOUND - sound effects
 //    playSound("ice")  plays one of the sound files in the sounds folder
 //    beep("pickup")    plays a little sound made by code (no file needed!)
-//    M = mute / unmute
+//    M = mute / unmute (the volumes are in the Settings menu: core/settings.js)
+//  (The music is in shared/music.js.)
 // =====================================================================
 
 let muted = false;
@@ -71,6 +72,8 @@ function playBuffer(name, volume, loop) {
 // overlap itself (like two ice cubes hitting at once).
 function playSound(name, volume = 0.6) {
   if (muted) return;
+  volume *= soundVolume(); // core/settings.js
+  if (volume <= 0) return;
   if (soundBuffers[name]) {
     playBuffer(name, volume, false);
   } else if (sounds[name]) {
@@ -85,13 +88,13 @@ function playSound(name, volume = 0.6) {
 let fireSoundOn = false;
 let fireSource = null;
 function setFireSound(on) {
-  if (on && !muted && !fireSoundOn) {
+  if (on && !muted && !fireSoundOn && soundVolume() > 0) {
     if (soundBuffers.fire) {
-      fireSource = playBuffer("fire", 0.45, true);
+      fireSource = playBuffer("fire", 0.45 * soundVolume(), true);
     } else if (sounds.fire) {
       sounds.fire.currentTime = 0;
       sounds.fire.loop = true;
-      sounds.fire.volume = 0.45;
+      sounds.fire.volume = 0.45 * soundVolume();
       sounds.fire.play().catch(() => {});
     }
     fireSoundOn = true;
@@ -148,7 +151,7 @@ const BEEPS = {
 };
 
 function beep(name) {
-  if (muted || !BEEPS[name] || !audioContext) return; // no sound until the first key press / tap
+  if (muted || !BEEPS[name] || !audioContext || soundVolume() === 0) return; // no sound until the first key press / tap
   const now = audioContext.currentTime;
   for (const [from, to, length, wave, delay] of BEEPS[name]) {
     const osc = audioContext.createOscillator();  // makes the tone
@@ -156,7 +159,7 @@ function beep(name) {
     osc.type = wave;
     osc.frequency.setValueAtTime(from, now + delay);
     osc.frequency.linearRampToValueAtTime(to, now + delay + length);
-    volume.gain.setValueAtTime(0.08, now + delay);
+    volume.gain.setValueAtTime(0.08 * soundVolume(), now + delay); // core/settings.js
     volume.gain.linearRampToValueAtTime(0, now + delay + length); // fade out
     osc.connect(volume);
     volume.connect(audioContext.destination);     // send it to the speakers

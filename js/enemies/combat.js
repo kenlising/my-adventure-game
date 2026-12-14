@@ -26,6 +26,8 @@ function streakMultiplier() {
 // A shrimp was beaten: count it in the streak, maybe drop a fish snack
 // (world/snacks.js), and return the points it's worth (base x multiplier).
 function shrimpBeaten(shrimp, base) {
+  stats.beaten += 1;
+  if (shrimp.kind === "puffer") earnTrophy("puffer"); // ui/achievements.js
   const before = streakMultiplier();
   streak.count = streak.timer > 0 ? streak.count + 1 : 1;
   streak.timer = STREAK_TIME;

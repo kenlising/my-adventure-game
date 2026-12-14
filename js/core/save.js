@@ -147,6 +147,7 @@ function saveCheckpoint() {
     iceCubes: player.iceCubes,
     icePierce: player.icePierce, freezeBonus: player.freezeBonus, bopDamage: player.bopDamage,
     pickupReach: player.pickupReach, thorns: player.thorns, stageHeal: player.stageHeal,
+    shield: player.shield, pearls, pearlProgress,
     stats: { ...stats },
     endless: endlessMode, // core/endless.js
   };
@@ -184,7 +185,7 @@ function readSavedGame() {
 
   const maxHp = Math.floor(safeNumber(data.maxHp, 1, 20, a.maxHp));
   const stats = {};
-  for (const key of ["cooked", "buttered", "eaten", "combos", "bosses", "frames", "bestStreak"]) {
+  for (const key of ["cooked", "buttered", "eaten", "combos", "bosses", "frames", "bestStreak", "beaten", "snacks", "twists", "bought"]) {
     stats[key] = safeWholeNumber(data.stats && data.stats[key]);
   }
   return {
@@ -205,6 +206,9 @@ function readSavedGame() {
     pickupReach: safeNumber(data.pickupReach, 0, 32, 0),
     thorns: Math.floor(safeNumber(data.thorns, 0, 1, 0)),
     stageHeal: Math.floor(safeNumber(data.stageHeal, 0, 2, 0)),
+    shield: Math.floor(safeNumber(data.shield, 0, 1, 0)),
+    pearls: Math.min(9999, safeWholeNumber(data.pearls)),
+    pearlProgress: Math.min(PEARL_POINTS - 1, safeWholeNumber(data.pearlProgress)),
     stats,
     endless: data.endless === true,
   };
@@ -217,10 +221,12 @@ function continueSavedGame() {
   if (!save) return;
   becomeAnimal(save.animal); // player/animals.js
   for (const key of ["hp", "maxHp", "speed", "skillCooldownMax", "chiliDuration", "butterDuration", "iceCubes",
-                     "icePierce", "freezeBonus", "bopDamage", "pickupReach", "thorns", "stageHeal"]) {
+                     "icePierce", "freezeBonus", "bopDamage", "pickupReach", "thorns", "stageHeal", "shield"]) {
     player[key] = save[key];
   }
   score = save.score;
+  pearls = save.pearls;               // ui/shop.js
+  pearlProgress = save.pearlProgress;
   Object.assign(stats, save.stats);
   endlessMode = save.endless; // core/endless.js
   saveIsFromThisGame = true;
