@@ -63,6 +63,7 @@ function updateSky3D(camera, scene) {
   scene.fog.color.set(theme.sky[1]).lerp(new THREE.Color(theme.rock), 0.35); // far away melts into the sky
   const c = centerOf(player);
   sky3D.rays.forEach((ray, i) => {
+    ray.visible = !settings.lowDetail; // core/settings.js: Low detail 3D: no light rays
     const a = i * 2.4 + frameCount * 0.0015;
     const reach = (usingFirstPerson() ? 3 : 7) + (i % 3) * 3; // (the 3D camera is up high: keep them away from it)
     ray.position.set(c.x * PX + Math.cos(a) * reach, 8, c.y * PX + Math.sin(a) * reach);

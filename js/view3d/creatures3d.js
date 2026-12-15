@@ -86,6 +86,63 @@ function buildPuffer3D(p, body, outline) {
   return { tail, legs: [], puff, spikes };
 }
 
+// An eel (enemies/eel.js): a long wiggly body (most of it stays inside
+// the wall, hidden by the wall itself), a head with yellow eyes, and,
+// for when it's hiding, glowing eyes and bubbles at its hole.
+const EEL_3D_LENGTH = 110; // pixels of body behind its head
+function buildEel3D(p, body, outline) {
+  const chain = [];
+  for (let x = 3; x > -EEL_3D_LENGTH; x -= 4.5) {
+    const r = 3.4 + 1.8 * Math.max(0, 1 + x / EEL_3D_LENGTH);
+    const piece = ball(p, body, x, 6, 0, r, r * 0.9, r);
+    piece.userData.baseX = x;
+    chain.push(piece);
+  }
+  const head = group(p);
+  head.position.set(8, 6.5, 0);
+  ball(head, body, 0, 0, 0, 7, 5.5, 5.5);
+  ball(head, "#e8f5d0", 1.5, -2.6, 0, 5, 2.2, 4);                       // pale chin
+  const mouth = ball(head, "#5a1f1f", 6.2, -0.8, 0, 2.2, 2, 3);          // open when it lunges
+  mouth.userData.noOutline = true;
+  for (const side of [1, -1]) {
+    ball(head, "#f4d03f", 3.5, 2.4, side * 3.6, 1.9).userData.noOutline = true; // yellow eyes...
+    ball(head, "#111111", 4.6, 2.6, side * 4.1, 0.9).userData.noOutline = true; // ...with black middles
+  }
+  ball(p, outline, -6, 11.5, 0, 6, 1.4, 0.8);                           // a fin along its back
+  // In its hole: glowing eyes at the opening, and bubbles rising out of it.
+  const peek = group(p);
+  const peekEyes = [1, -1].map(side => ball(peek, "#f4d03f", 0, 7, side * 3.5, 0.8, 1.5, 1.5, { glow: true, own: true }));
+  const bubbles = [0, 1, 2].map(() => ball(peek, "#e6f8ff", 2, 8, 0, 1.6, 1.6, 1.6, { see: 0.6, own: true }));
+  for (const o of [...peekEyes, ...bubbles]) o.userData.noFlash = o.userData.noOutline = true;
+  return { tail: group(p), legs: [], chain, head, mouth, peek, peekEyes, bubbles };
+}
+
+// Wiggle the eel, open its mouth, and show its eyes and bubbles at its hole.
+function animateEel3D(parts, eel, swim) {
+  // Only as much body as shows: up to just inside its wall (a thin wall mustn't
+  // show its tail on the other side), or a short eel if it has no hole.
+  const back = eel.hole ? TILE / 2 - eel.reach - 14 : -26;
+  for (const piece of parts.chain) {
+    piece.visible = piece.userData.baseX > back;
+    piece.position.z = Math.sin(swim * 0.3 + piece.userData.baseX * 0.25) * 2.5 * Math.min(1, -piece.userData.baseX / 30);
+  }
+  parts.mouth.visible = eel.shoot === "lunge" || eel.shoot === "aim";
+  const hiding = eelInHole(eel);
+  parts.peek.visible = hiding;
+  if (!hiding) return;
+  parts.peek.position.x = TILE / 2 - eel.reach + 0.5; // the wall's face
+  const ready = eel.shoot === "aim";
+  for (const eye of parts.peekEyes) {
+    eye.material.color.set(ready ? "#ff5252" : "#f4d03f");
+    eye.visible = eel.state !== "frozen" && (ready || frameCount % 160 > 8);
+  }
+  parts.bubbles.forEach((b, i) => {
+    const t = (frameCount * (ready ? 0.045 : 0.012) + i / 3) % 1;
+    b.position.set(3 + Math.sin(t * 7 + i) * 2, 6 + t * 30, Math.cos(t * 5 + i) * 2);
+    b.material.opacity = (1 - t) * 0.7;
+    b.visible = eel.state !== "frozen";
+  });
+}
 
 // A mantis shrimp's eyes are green (real ones have amazing colorful eyes).
 function shrimpEyeColor(shrimp) {
@@ -97,7 +154,7 @@ function makeShrimp3D(shrimp) {
   const kind = kindOf(shrimp);
   const outer = model();
   const holder = group(outer.userData.body);
-  holder.scale.setScalar(kind.drawScale || 1); // mini bosses are bigger
+  holder.scale.setScalar(shrimpDrawScale(shrimp)); // enemies/champions.js: mini bosses are bigger, split shrimp smaller
   outer.userData.holder = holder;
   outer.userData.look = shrimp.kind + "/" + shrimp.state;
 
@@ -115,14 +172,23 @@ function makeShrimp3D(shrimp) {
   }
   const [body, outline] = kind.colors[shrimp.state] || kind.colors.normal;
   if (shrimp.kind === "puffer") outer.userData.parts = buildPuffer3D(holder, body, outline);
+  else if (shrimp.kind === "eel") outer.userData.parts = buildEel3D(holder, body, outline);
   else outer.userData.parts = shrimpBody3D(holder, body, outline, shrimpEyeColor(shrimp));
-  if (shrimp.state !== "buttered" && shrimp.kind !== "puffer") shrimpExtras3D(holder, shrimp.kind, body, outline);
+  if (shrimp.state !== "buttered" && shrimp.kind !== "puffer" && shrimp.kind !== "eel") shrimpExtras3D(holder, shrimp.kind, body, outline);
   if (shrimp.state === "frozen") {        // a block of ice around it
     const ice = block(holder, "#aadcff", 0, 9, 0, 30, 21, 20, { see: 0.45 });
     ice.userData.noFlash = true;
     outer.userData.ice = ice;
   }
   cartoonize(holder);
+  if (shrimp.champion) { // enemies/champions.js: a glowing ring on the floor, and a faint glow around it
+    const color = CHAMPIONS[shrimp.champion].color;
+    const ring = part(holder, kit.ring, paint(color, { glow: true, see: 0.85, own: true }), 0, 0.6, 0, 15);
+    const aura = ball(holder, color, 0, 8, 0, 14, 10, 14, { see: 0.1, own: true });
+    ring.userData.noFlash = aura.userData.noFlash = true;
+    outer.userData.aura = aura;
+    outer.userData.ring = ring;
+  }
   return outer;
 }
 
@@ -139,6 +205,12 @@ function animateShrimp3D(object, shrimp) {
     const puff = puffAmount(shrimp);
     parts.puff.scale.setScalar(1 + puff * 0.6);
     parts.spikes.visible = puff > 0.25;
+  }
+  if (parts.chain) animateEel3D(parts, shrimp, swim);
+  if (object.userData.aura) { // (gently pulsing)
+    const pulse = Math.sin(frameCount * 0.12);
+    object.userData.aura.material.opacity = 0.08 + 0.05 * pulse;
+    object.userData.ring.scale.setScalar(15 + pulse * 1.2);
   }
   if (object.userData.ice) { // blinks in its last second before thawing
     object.userData.ice.visible = !(shrimp.frozenTime <= 60 && frameCount % 10 >= 5);

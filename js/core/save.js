@@ -185,7 +185,7 @@ function readSavedGame() {
 
   const maxHp = Math.floor(safeNumber(data.maxHp, 1, 20, a.maxHp));
   const stats = {};
-  for (const key of ["cooked", "buttered", "eaten", "combos", "bosses", "frames", "bestStreak", "beaten", "snacks", "twists", "bought"]) {
+  for (const key of ["cooked", "buttered", "eaten", "combos", "bosses", "frames", "bestStreak", "beaten", "snacks", "twists", "bought", "champions", "goals"]) {
     stats[key] = safeWholeNumber(data.stats && data.stats[key]);
   }
   return {

@@ -22,8 +22,19 @@ const SETTING_ROWS = [
     note: "+" + GENTLE_HP + " max health, and slower shrimp" },
   { name: "High contrast", value: () => onOff(settings.contrast), change: () => toggleSetting("contrast"),
     note: "Bright rings around shrimp and items" },
+  { name: "Vibration", value: () => onOff(settings.vibrate), change: () => { toggleSetting("vibrate"); rumble("chest"); },
+    note: () => (canRumble() ? "A buzz when you're hurt, open a chest, beat a boss" : "Phones and game controllers only") }, // shared/rumble.js
+  { name: "Low detail 3D", value: () => onOff(settings.lowDetail), change: () => toggleSetting("lowDetail"),
+    note: "Smoother 3D on older phones and laptops" },
+  { name: "Sidekick", value: () => sidekickChoiceName(), change: step => changeSidekick(step), // player/sidekick.js
+    note: () => (sidekickChoices().length > 1 ? "A freed animal follows you and helps" : "Free an animal from a cage first!") },
   { name: "Back", value: () => "", change: () => closeMenu(), back: true },
 ];
+
+// A note can depend on things (like your device): a function, or plain text.
+function rowNote(row) {
+  return typeof row.note === "function" ? row.note() : row.note;
+}
 
 // "■■■■■■□□□□"
 function volumeBar(level) {
@@ -62,7 +73,7 @@ MENU_SCREENS.settings = {
 
   draw() {
     darkenScreen(0.85); // ui/screens.js
-    centerText("SETTINGS", 105, 40, "#ffffff", true);
+    centerText("SETTINGS", 62, 36, "#ffffff", true);
     const rects = settingRowRects();
     rects.forEach((rect, i) => {
       const row = SETTING_ROWS[i];
@@ -76,20 +87,21 @@ MENU_SCREENS.settings = {
         return;
       }
       ctx.textAlign = "left";
-      ctx.fillText(row.name, rect.x + 16, rect.y + (row.note ? 20 : 26));
-      if (row.note) {
+      const note = rowNote(row);
+      ctx.fillText(row.name, rect.x + 16, rect.y + (note ? 18 : 25));
+      if (note) {
         ctx.font = "12px sans-serif";
         ctx.fillStyle = "#aaaaaa";
-        ctx.fillText(row.note, rect.x + 16, rect.y + 36);
+        ctx.fillText(note, rect.x + 16, rect.y + 34);
       }
       ctx.textAlign = "right";
       ctx.font = "bold 17px sans-serif";
       ctx.fillStyle = row.value() === "OFF" ? "#888888" : "#aee6ff";
-      ctx.fillText(row.value(), rect.x + rect.w - 16, rect.y + 27);
+      ctx.fillText(row.value(), rect.x + rect.w - 16, rect.y + 26);
     });
     const help = isTouch ? "Tap a setting (volume: tap the left half for quieter, the right half for louder)"
                          : "UP / DOWN: choose  ·  LEFT / RIGHT: change  ·  ESC: back";
-    centerText(help, rects[rects.length - 1].y + 75, 15, "#cccccc");
+    centerText(help, rects[rects.length - 1].y + 66, 15, "#cccccc");
   },
 
   tap(p) {
@@ -104,5 +116,5 @@ MENU_SCREENS.settings = {
 };
 
 function settingRowRects() {
-  return menuRowRects(SETTING_ROWS.length, 140, 540, 46, 8);
+  return menuRowRects(SETTING_ROWS.length, 84, 540, 42, 4);
 }

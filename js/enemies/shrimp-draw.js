@@ -7,13 +7,15 @@
 
 function drawEnemies() {
   for (const shrimp of enemies) {
+    if (kindOf(shrimp).drawSpecial && kindOf(shrimp).drawSpecial(shrimp)) continue; // (an eel in its hole: enemies/eel.js)
+    if (shrimp.champion) drawChampionGlow(shrimp); // enemies/champions.js
     if (settings.contrast) { // core/settings.js: a bright ring (red = danger, gold = friend or food)
       const c = centerOf(shrimp);
       drawContrastRing(c.x, c.y, shrimp.size * 0.5 * (kindOf(shrimp).drawScale || 1) + 4, isBadShrimp(shrimp) ? "#ff2d2d" : "#ffe600");
     }
     ctx.save();
     ctx.translate(shrimp.x + shrimp.size / 2, shrimp.y + shrimp.size / 2);
-    const scale = kindOf(shrimp).drawScale || 1; // mini bosses are drawn bigger
+    const scale = shrimpDrawScale(shrimp); // enemies/champions.js: mini bosses are drawn bigger, split shrimp smaller
     ctx.scale(scale, scale);
     if (shrimp.state === "cooked") {
       drawChiliShrimp();

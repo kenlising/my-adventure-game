@@ -38,6 +38,7 @@ function isFinalStage(stageNumber = stage) {
 
 // Called from core/update.js when the penguin steps on the stairs.
 function goToNextStage() {
+  goalAtStairs(); // world/goals.js: "don't get hurt" and the like are done now
   addScore(500);
   if (twistFor()) {
     addScore(TWIST_BONUS); // core/endless.js: a twist stage is worth more
@@ -85,6 +86,8 @@ function startStage(stageNumber) {
   saveCheckpoint(); // core/save.js: you can continue from here later
 
   showStageBanner();
+  pickStageGoal();     // world/goals.js: a side goal (its banner comes after the stage's)
+  placeSidekick();     // player/sidekick.js: your sidekick comes along
   startStageLessons(); // ui/lessons.js: explain what's new on this stage
   if (isBossStage(stage)) {
     spawnBoss(); // boss/boss.js
@@ -101,6 +104,8 @@ function startStage(stageNumber) {
     }
     const giant = liveMiniBoss(); // enemies/giants.js
     if (giant) special.push("and a " + kindOf(giant).label + "!");
+    const champions = enemies.filter(s => s.champion).length; // enemies/champions.js
+    if (champions > 0) special.push(champions + " glowing champion" + (champions > 1 ? "s" : ""));
     const urchins = map.flat().filter(tile => tile === "U").length; // world/urchins.js
     if (urchins > 0) special.push(urchins + " sea urchins");
     const twist = twistFor() ? STAGE_TWISTS[twistFor()] : null; // core/endless.js

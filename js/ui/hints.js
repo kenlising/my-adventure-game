@@ -22,6 +22,14 @@ const HINTS = [
     text: "STREAK! Beat shrimp quickly, one after another, for double, triple, even x4 points!" },
   { id: "puffer", when: () => shrimpVisible({ kind: "puffer", state: "normal" }),
     text: "Yellow PUFFERFISH puff up when you get close, then shoot spikes all around! Back off when one swells." },
+  { id: "eel", when: () => enemies.some(s => s.kind === "eel" && s.hole && tileOnScreen(s.hole.col, s.hole.row)),
+    text: "Bubbles coming out of a wall? An EEL lives in there! It lunges when you stop in front of its hole. Make it miss, then hit it while it's tired." },
+  { id: "champion", when: () => enemies.some(s => s.champion && s.state === "normal" && onScreen(s)),
+    text: "A glowing CHAMPION! Silver = armored (more hits), green = speedy, pink = splits in two. Worth double points!" },
+  { id: "sidekick", when: () => !!sidekick.animal, // player/sidekick.js
+    text: () => "Your " + ANIMALS[sidekick.animal].name.toUpperCase() + " friend is helping you! Change your sidekick in Settings." },
+  { id: "goal", when: () => !!stageGoal, // world/goals.js
+    text: "A SIDE GOAL (top left)! Do it for +" + GOAL_POINTS + " points and +1 health." },
   { id: "shield", when: () => pickups.some(item => item.onMap && item.type === "shield" && tileOnScreen(tileOf(item).col, tileOf(item).row)),
     text: "A BUBBLE SHIELD! Grab it: it blocks the next hit you take." },
   { id: "mantis", when: () => shrimpVisible({ kind: "mantis", state: "normal" }),

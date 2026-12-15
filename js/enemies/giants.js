@@ -89,6 +89,7 @@ function defeatMiniBoss(giant) {
   const c = centerOf(giant);
   celebrate(c.x, c.y, { color: "#ffd700", particles: 40, speed: 5, text: "+500", textRise: 30,
                         shake: [10, 25], freeze: 10, beep: "bossDown", score: 500 });
+  rumble("boss"); // shared/rumble.js
   if (dropCageKey(giant)) { // boss/cage.js: stage 8's puffin cage
     showBanner("MINI BOSS DEFEATED!", "It dropped the CAGE KEY: free the " + ANIMALS[cagedAnimal].name + "!", "#2ecc71", { now: true });
     message = "You beat the " + kindOf(giant).label + "! Grab the cage key and free the " + ANIMALS[cagedAnimal].name + "!";

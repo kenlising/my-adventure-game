@@ -11,7 +11,8 @@
 //    "cooked"   - burned by fire breath: CHILI SHRIMP. Eat it to heal.
 //    "buttered" - on YOUR side: hunts other shrimp, never hurts you,
 //                 and keeps its kind's special skill.
-//  ...and a "kind" (see enemies/kinds.js): "normal", "mantis", "pistol", "hermit".
+//  ...and a "kind" (see enemies/kinds.js): "normal", "mantis", "pistol", "hermit",
+//  "puffer", "eel". A few are glowing CHAMPIONS, too (enemies/champions.js).
 //
 //  This file is loaded AFTER the other enemy files, because it fills the
 //  first stage with shrimp straight away (at the bottom).
@@ -30,6 +31,7 @@ function setKind(shrimp, kind) {
   shrimp.kind = kind;
   shrimp.maxHp = ENEMY_KINDS[kind].hp + twistExtraHp(); // core/endless.js: the ARMORED twist
   shrimp.hp = shrimp.maxHp;
+  if (ENEMY_KINDS[kind].setUp) ENEMY_KINDS[kind].setUp(shrimp); // (an eel finds its hole: enemies/eel.js)
 }
 
 // Make a new shrimp standing on tile (col, row).
@@ -37,6 +39,11 @@ function setKind(shrimp, kind) {
 // How fast enemy shrimp swim on this stage (core/difficulty.js).
 function shrimpSpeed() {
   return ENEMY_SPEED * difficulty("shrimpSpeed") * twistShrimpSpeed() * gentleSpeed(); // core/endless.js: FRENZY; core/settings.js: gentle mode
+}
+
+// How fast THIS shrimp swims (a speedy champion is faster: enemies/champions.js).
+function shrimpSpeedOf(shrimp) {
+  return shrimpSpeed() * (shrimp && shrimp.champion === "speedy" ? CHAMPION_SPEED : 1);
 }
 
 function makeShrimp(col, row, axis, kind = "normal") {
@@ -104,6 +111,7 @@ function spawnShrimpFromMap() {
     for (const shrimp of shuffled.slice(next, next + count)) setKind(shrimp, kind.name);
     next += count;
   }
+  crownChampions(); // enemies/champions.js: a few glowing champions, from stage 4
 }
 
 // Which way (H or V) has the most open room at this tile, and how much?
@@ -158,7 +166,7 @@ function updateEnemyShrimp(shrimp) {
     shrimp.stunTime -= 1;
     return;
   }
-  if (player.butterTime > 0) {
+  if (player.butterTime > 0 && kind.scatters !== false) {
     resetSkills(shrimp); // even a mantis is scared of butter
     scatter(shrimp);
     return;
@@ -168,11 +176,11 @@ function updateEnemyShrimp(shrimp) {
   // Is a buttered shrimp close by? Get it!
   const traitor = nearestShrimp(shrimp, other => other.state === "buttered", AGGRO_RANGE);
   if (traitor) {
-    chase(shrimp, traitor, shrimpSpeed() * 1.3, 0);
+    chase(shrimp, traitor, shrimpSpeedOf(shrimp) * 1.3, 0);
     tryAttack(shrimp, traitor);
     shrimp.mode = "patrol"; // afterwards, just patrol from wherever we end up
   } else if (shrimp.minion) {
-    chase(shrimp, player, shrimpSpeed() * 1.15, 0); // the boss's minions hunt you down
+    chase(shrimp, player, shrimpSpeedOf(shrimp) * 1.15, 0); // the boss's minions hunt you down
   } else if (!noticeAndChase(shrimp)) { // enemies/notice.js: spotted you? "!", then chase!
     wander(shrimp);
   }

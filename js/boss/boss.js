@@ -458,6 +458,7 @@ function defeatBoss() {
   bubbles.length = 0;
   flashScreen();      // shared/effects.js: a white flash...
   slowMotion(90);     // ...and a moment of slow motion
+  rumble("boss");     // shared/rumble.js: a long happy buzz
   if (!player.hurtThisStage) earnTrophy("flawless"); // ui/achievements.js
 
   // The leftover minions run away in a puff of smoke.

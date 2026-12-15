@@ -238,6 +238,7 @@ function hurtPlayer(attacker, damage = 1, ouch = null) {
   player.hp -= damage;
   player.invincibleTime = INVINCIBLE_TIME;
   player.hurtThisStage = true;
+  rumble("hurt"); // shared/rumble.js: phones and controllers buzz
 
   const c = centerOf(player);
   burst(c.x, c.y, "#ffffff", 8);

@@ -48,6 +48,7 @@ const SHOP_ITEMS = [
 
 // Taking the stairs (core/update.js): in Endless mode, shop first.
 function takeStairs() {
+  goalAtStairs(); // world/goals.js (before the shop, so its reward is yours to spend)
   if (endlessMode && stage >= FINAL_STAGE) { // world/stage.js
     openMenu("shop"); // ui/menus.js
     setFireSound(false);

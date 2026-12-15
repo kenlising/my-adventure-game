@@ -15,10 +15,12 @@ const CAMERA_HEIGHT = 7.6;      // tiles above you...
 const CAMERA_BACK = 5;          // ...and this far behind (toward the bottom of the map)
 const CAMERA_FOLLOW = 0.14;     // how quickly it catches up with you (1 = instantly)
 const MAX_3D_PIXELS = 2200000;  // don't draw more 3D pixels than this (phones stay smooth)
+const LOW_DETAIL_PIXELS = 800000; // ...or this, with Low detail 3D on (core/settings.js)
 
 const scene3D = {
   renderer: null, scene: null, camera: null, sun: null,
   playerModel: null, playerShadow: null, butterGlow: null,
+  sidekickModel: null,           // your sidekick (player/sidekick.js)
   heading: 0, last: null,        // which way you face, and where you were last frame
   playerHeight: 0,               // how high you are off the ground (hops, flying)
   creatures: null, bossHolder: null,
@@ -83,7 +85,8 @@ function fit3DCanvas() {
   const top = box.top + (canvas.clientTop || 0);
   const width = canvas.clientWidth || box.width;
   const height = canvas.clientHeight || box.height;
-  const shrink = Math.min(1, Math.sqrt(MAX_3D_PIXELS / (canvas.width * canvas.height)));
+  const most = settings.lowDetail ? LOW_DETAIL_PIXELS : MAX_3D_PIXELS; // core/settings.js
+  const shrink = Math.min(1, Math.sqrt(most / (canvas.width * canvas.height)));
   const pixelsWide = Math.max(1, Math.round(canvas.width * shrink));
   const pixelsHigh = Math.max(1, Math.round(canvas.height * shrink));
   const size = [left, top, width, height, pixelsWide, pixelsHigh].join(",");
@@ -99,8 +102,10 @@ function fit3DCanvas() {
 function draw3D() {
   fit3DCanvas();
   const { scene, renderer, camera } = scene3D;
+  kit.materials.get("ink").visible = !settings.lowDetail; // view3d/kit3d.js: Low detail 3D: no outlines
   updateWorld3D(scene);    // view3d/world3d.js
   updatePlayer3D();
+  updateSidekick3D();
   updateCreatures3D();
   updateBoss3D();
   updateThings3D();        // view3d/things3d.js
@@ -182,6 +187,39 @@ function updatePlayer3D() {
 }
 
 
+// Your sidekick (player/sidekick.js): the same 3D animal, smaller, hopping along.
+function updateSidekick3D() {
+  const id = sidekick.animal;
+  let o = scene3D.sidekickModel;
+  if (o && o.userData.animal !== id) {
+    scene3D.scene.remove(o);
+    forget3D(o); // view3d/kit3d.js
+    o = scene3D.sidekickModel = null;
+  }
+  if (!id) return;
+  if (!o) {
+    o = scene3D.sidekickModel = makeAnimal3D(id); // view3d/animals3d.js
+    o.userData.body.scale.multiplyScalar(SIDEKICK_SCALE);
+    o.add(makeShadow(8));
+    o.userData.heading = sidekick.facing > 0 ? 0 : Math.PI;
+    scene3D.scene.add(o);
+  }
+  const c = centerOf(sidekick);
+  const last = o.userData.last || c;
+  const dx = c.x - last.x, dy = c.y - last.y;
+  o.userData.last = { x: c.x, y: c.y };
+  if (Math.hypot(dx, dy) > 0.3 && Math.hypot(dx, dy) < TILE) o.userData.heading = turnToward(o.userData.heading, Math.atan2(dy, dx), 0.25);
+  o.rotation.y = -o.userData.heading;
+  placeAt(o, c.x, c.y);
+  const pose = o.userData.pose;
+  pose.position.y = Math.abs(Math.sin(sidekick.walkTime * 0.3)) * 2;
+  pose.rotation.x = Math.sin(sidekick.walkTime * 0.3) * ANIMALS[id].waddle;
+  pose.rotation.z = sidekick.mode === "dash" ? -0.3 : 0; // leaning in
+  blinkEyes(o);
+  o.visible = !hiddenInDark3D(c.x, c.y); // view3d/world3d.js
+}
+
+
 // ---------------------------------------------------------------------
 // SHRIMP AND THE BOSS
 // ---------------------------------------------------------------------
@@ -199,7 +237,7 @@ function updateCreatures3D() {
       store.set(shrimp, holder);
     }
     seen.add(shrimp);
-    const look = shrimp.kind + "/" + shrimp.state;
+    const look = shrimp.kind + "/" + shrimp.state + "/" + (shrimp.champion || ""); // (enemies/champions.js)
     if (holder.userData.look !== look) {
       if (holder.userData.model) holder.remove(holder.userData.model);
       holder.userData.model = makeShrimp3D(shrimp); // view3d/creatures3d.js
@@ -217,6 +255,7 @@ function updateCreatures3D() {
     const turning = holder.userData.heading ?? (shrimp.facing < 0 ? Math.PI : 0);
     const moving = Math.hypot(dx, dy) > 0.2 && Math.hypot(dx, dy) < TILE && shrimp.state !== "frozen" && shrimp.state !== "cooked";
     holder.userData.heading = moving ? turnToward(turning, Math.atan2(dy, dx), 0.2) : turning;
+    if (shrimp.hole) holder.userData.heading = Math.atan2(shrimp.hole.dy, shrimp.hole.dx); // an eel always faces out of its hole (enemies/eel.js)
     o.rotation.y = -holder.userData.heading;
     animateShrimp3D(o, shrimp);
     flashModel(o, shrimp.hitFlash > 0 && shrimp.hitFlash % 4 < 2);
@@ -323,7 +362,12 @@ function drawOverlay3D() {
   for (const shrimp of enemies) {
     const c = centerOf(shrimp);
     if (hiddenInDark3D(c.x, c.y) || !seen(shrimp)) continue;
-    const big = kindOf(shrimp).drawScale || 1;
+    if (eelInHole(shrimp)) { // an eel in its hole (enemies/eel.js): only its warning
+      const m = holeMouth(shrimp), at = screenSpot3D(m.x, m.y, 34);
+      if (at && shrimp.shoot === "aim") drawWarningMark(at.x, at.y, 22);
+      continue;
+    }
+    const big = shrimpDrawScale(shrimp); // enemies/champions.js
     const s = screenSpot3D(c.x, c.y, 26 * big);
     if (!s) continue;
     if (shrimp.state !== "cooked") {

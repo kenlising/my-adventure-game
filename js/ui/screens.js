@@ -13,7 +13,7 @@
 
 let score = 0;
 const stats = { cooked: 0, buttered: 0, eaten: 0, combos: 0, bosses: 0, frames: 0, bestStreak: 0,
-                beaten: 0, snacks: 0, twists: 0, bought: 0 };
+                beaten: 0, snacks: 0, twists: 0, bought: 0, champions: 0, goals: 0 };
 
 function addScore(points) {
   earnPearls(points); // ui/shop.js: pearls, in Endless mode
@@ -136,7 +136,7 @@ function drawVictoryScreen() {
     "All 15 stages, as the " + animal().name + "      Bosses defeated: " + stats.bosses,
     "Shrimp cooked: " + stats.cooked + "      Shrimp buttered: " + stats.buttered,
     "Chili shrimp eaten: " + stats.eaten + "      Combos: " + stats.combos + "      Best streak: " + stats.bestStreak,
-    "Time: " + formatTime(stats.frames),
+    "Time: " + formatTime(stats.frames) + "      Side goals: " + stats.goals + "      Champions beaten: " + stats.champions,
   ];
   lines.forEach((line, i) => centerText(line, 335 + i * 28, 19, "#dddddd"));
   if (wonAnimal) {
@@ -177,7 +177,7 @@ function drawGameOverScreen() {
     "Shrimp cooked: " + stats.cooked,
     "Shrimp buttered: " + stats.buttered,
     "Chili shrimp eaten: " + stats.eaten + "      Combos: " + stats.combos + "      Best streak: " + stats.bestStreak,
-    "Time: " + formatTime(stats.frames),
+    "Time: " + formatTime(stats.frames) + "      Side goals: " + stats.goals + "      Champions beaten: " + stats.champions,
   ];
   lines.forEach((line, i) => centerText(line, 300 + i * 28, 19, "#dddddd"));
 

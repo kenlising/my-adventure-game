@@ -24,7 +24,12 @@ const snacks = [];
 function maybeDropSnack(shrimp) {
   const chance = (player.hp <= SNACK_LOW_HP ? SNACK_CHANCE_HURT : SNACK_CHANCE) * twistSnackChance(); // core/endless.js: LUCKY WATERS
   if (Math.random() >= chance) return;
-  dropSnack(centerOf(shrimp));
+  let spot = centerOf(shrimp);
+  if (shrimp.hole && isSolid(tileAt(spot.x, spot.y))) { // an eel beaten in its hole: the fish lands just outside it
+    const mouth = holeMouth(shrimp); // enemies/eel.js
+    spot = { x: mouth.x + shrimp.hole.dx * 12, y: mouth.y + shrimp.hole.dy * 12 };
+  }
+  dropSnack(spot);
 }
 
 // Put a fish snack at this spot (x, y = its middle).

@@ -123,6 +123,8 @@ function drawHUD() {
                  bar: streak.timer / STREAK_TIME, barColor: "#ff9ff3" });
   }
   if (player.shield > 0) lines.push({ text: "Bubble shield", color: "#9be7ff" }); // world/pickups.js
+  const goal = goalHudLine(); // world/goals.js
+  if (goal) lines.push(goal);
   if (endlessMode) lines.push({ text: "Pearls: " + pearls, color: "#aee6ff" });     // ui/shop.js
   if (twistFor()) { // core/endless.js
     const twist = STAGE_TWISTS[twistFor()];

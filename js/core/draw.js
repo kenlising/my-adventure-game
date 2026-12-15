@@ -44,6 +44,7 @@ function drawWorld2D() {
   drawPickups();  // world/pickups.js
   drawSnacks();   // world/snacks.js
   drawEnemies();  // enemies/shrimp-draw.js
+  drawSidekick(); // player/sidekick.js
   drawBoss();     // boss/boss-draw.js
   drawBubbles();  // boss/bubbles.js
   drawDarkRooms(); // world/rooms-draw.js (before the player, so you can see yourself)

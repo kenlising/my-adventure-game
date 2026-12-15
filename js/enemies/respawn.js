@@ -42,7 +42,9 @@ function respawnShrimp(kind) {
   });
   if (spots.length === 0) return false;
   const spot = randomItem(spots);
-  enemies.push(makeShrimp(spot.col, spot.row, bestPatrolAxis(spot.col, spot.row).axis, kind));
+  const shrimp = makeShrimp(spot.col, spot.row, bestPatrolAxis(spot.col, spot.row).axis, kind);
+  maybeCrownRespawn(shrimp); // enemies/champions.js: sometimes a champion
+  enemies.push(shrimp);
   return true;
 }
 

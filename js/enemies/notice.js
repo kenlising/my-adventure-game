@@ -22,9 +22,9 @@
 const CHASE_LOSE_TIME = 90;   // a chase ends early if it can't see you for this long (1.5 seconds)
 const CHASE_SPEED_MAX = 2.3;  // never so fast the slowest animal (the turtle) can't get away
 
-// How fast a shrimp chases you on this stage.
-function chaseSpeed() {
-  return Math.min(CHASE_SPEED_MAX, shrimpSpeed() * difficulty("chaseBoost")); // enemies/shrimp.js
+// How fast this shrimp chases you on this stage (a speedy champion: faster, but never past the limit).
+function chaseSpeed(shrimp) {
+  return Math.min(CHASE_SPEED_MAX, shrimpSpeedOf(shrimp) * difficulty("chaseBoost")); // enemies/shrimp.js
 }
 
 // Can this shrimp chase you at all?
@@ -65,7 +65,7 @@ function noticeAndChase(shrimp) {
       calmDown(shrimp);
       return false;
     }
-    chase(shrimp, player, chaseSpeed(), 0); // enemies/movement.js
+    chase(shrimp, player, chaseSpeed(shrimp), 0); // enemies/movement.js
     return true;
   }
 

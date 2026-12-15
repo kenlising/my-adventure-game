@@ -25,7 +25,7 @@ const world3D = {
 
 // What the map looks like, as one string (if it changes, rebuild).
 function mapSignature() {
-  return theme.name + "|" + hiddenTiles.size + "|" + darkRooms.length + "|" + cagedAnimal + "|" +
+  return theme.name + "|" + settings.lowDetail + "|" + hiddenTiles.size + "|" + darkRooms.length + "|" + cagedAnimal + "|" +
          player.hasCageKey + "|" + map.map(row => row.join("")).join("/");
 }
 
@@ -111,18 +111,21 @@ function buildWorld3D(scene) {
     lumps.push({ x: t.col + 0.25 + tileNoise(t.col, t.row, 22) * 0.5, y: t.top + 3, z: t.row + 0.25 + tileNoise(t.col, t.row, 23) * 0.5,
                  sx: 6 + tileNoise(t.col, t.row, 24) * 5, sy: 3, sz: 5 + tileNoise(t.col, t.row, 25) * 5, color: theme.lump });
   }
+  // (Low detail 3D: no lumps, floor decorations or scenery: core/settings.js.)
+  if (settings.lowDetail) lumps.length = 0;
   if (theme.ground === "lava") addInstanced3D(root, kit.sphere, paint("#ffffff", { glow: true }), // glowing embers on the volcano's walls
     lumps.map(l => ({ ...l, sx: 2.5, sy: 1.5, sz: 2.5 })));
   else addInstanced3D(root, kit.sphere, paint("#ffffff", { flat: true }), lumps); // view3d/decor3d.js
 
   // Little things on the floor, to make it pretty (view3d/decor3d.js).
-  addDecorations3D(root, plainFloor);
+  if (settings.lowDetail) world3D.tallDecor = [];
+  else addDecorations3D(root, plainFloor);
 
   // Past the map's edge: the sea floor, with rock spires, ice, kelp or
   // smoking peaks standing on it (view3d/sky3d.js).
   const seabed = "#" + new THREE.Color(theme.floor[0]).multiplyScalar(0.7).getHexString();
   block(root, seabed, cols / 2, -2.5 * PX, rows / 2, cols + 120, PX, rows + 120, { flat: true });
-  addScenery3D(root, cols, rows);
+  if (!settings.lowDetail) addScenery3D(root, cols, rows);
 
   // Kelp fronds: three tall swaying blades on each kelp tile.
   world3D.kelp = null;

@@ -39,7 +39,7 @@ function shrimpBeaten(shrimp, base) {
     beep("upgrade");
   }
   maybeDropSnack(shrimp);
-  return base * times;
+  return base * times * championBeaten(shrimp); // enemies/champions.js: a champion is worth double
 }
 
 // "+80", or "+160 (x2)" during a streak.

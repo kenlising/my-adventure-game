@@ -109,6 +109,7 @@ function openChest(col, row) {
   const c = tileCenter(col, row);
   celebrate(c.x, c.y, { color: "#ffd700", particles: 24, speed: 3.5, text: "+200", textRise: 16,
                         shake: [4, 12], beep: "chest", score: 200 });
+  rumble("chest"); // shared/rumble.js
   chest.phase = "pick";
   chest.selected = player.hp < player.maxHp ? 0 : 1; // already at full health? point at UPGRADE
   setFireSound(false);
@@ -136,6 +137,7 @@ function updatePickChoice() {
 }
 
 function healFromChest() {
+  goalChestHealed(); // world/goals.js
   player.hp = player.maxHp;
   const c = centerOf(player);
   celebrate(c.x, c.y, { color: "#2ecc71", particles: 20, text: "FULL HEALTH", textRise: 20, beep: "upgrade" });

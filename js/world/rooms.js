@@ -343,7 +343,7 @@ function springTrap(trap) {
   }
 
   // Shrimp appear, not too close to you. Later stages: some special kinds.
-  const kinds = ["normal", ...specialKinds().filter(k => k.firstStage <= stage).map(k => k.name)]; // enemies/kinds.js
+  const kinds = ["normal", ...specialKinds().filter(k => k.firstStage <= stage && k.inTraps !== false).map(k => k.name)]; // enemies/kinds.js (no eels: their hole could be outside)
   const p = tileOf(player);
   const spots = [];
   for (let row = trap.y; row < trap.y + trap.h; row++) {

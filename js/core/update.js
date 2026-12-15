@@ -34,6 +34,8 @@ function update() {
   updatePickups();  // world/pickups.js
   updateSnacks();   // world/snacks.js: fish snacks from beaten shrimp
   updateEnemies();  // enemies/shrimp.js
+  updateSidekick(); // player/sidekick.js: your freed animal friend helps
+  updateGoal();     // world/goals.js: the side goal
   updateBoss();     // boss/boss.js (only does something on boss stages)
   if (gameState !== "playing") return; // a shrimp or the boss just knocked us out
   updateFog();      // world/fog.js: reveal the minimap around us

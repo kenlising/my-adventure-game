@@ -20,7 +20,7 @@ const PATROL_TIME_MAX = 900; // then roam somewhere new
 // patrol for a while, then roam to a new spot, then patrol again.
 function wander(shrimp) {
   if (shrimp.mode === "roam") {
-    followPath(shrimp, shrimpSpeed());
+    followPath(shrimp, shrimpSpeedOf(shrimp));
     if (!shrimp.path || shrimp.path.length === 0) startPatrolHere(shrimp);
   } else {
     patrol(shrimp);
@@ -34,8 +34,8 @@ function startPatrolHere(shrimp) {
   const t = tileOf(shrimp);
   const best = bestPatrolAxis(t.col, t.row);
   const sign = Math.random() < 0.5 ? 1 : -1;
-  shrimp.dx = best.axis === "H" ? shrimpSpeed() * sign : 0; // enemies/shrimp.js
-  shrimp.dy = best.axis === "V" ? shrimpSpeed() * sign : 0;
+  shrimp.dx = best.axis === "H" ? shrimpSpeedOf(shrimp) * sign : 0; // enemies/shrimp.js (a speedy champion: faster)
+  shrimp.dy = best.axis === "V" ? shrimpSpeedOf(shrimp) * sign : 0;
   shrimp.mode = "patrol";
   shrimp.patrolTime = randInt(PATROL_TIME_MIN, PATROL_TIME_MAX);
   shrimp.lastBounce = -999;

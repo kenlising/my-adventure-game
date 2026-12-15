@@ -111,6 +111,8 @@ function setUpAir3D(parent) {
 // Each one has its own spot in the world (so they stay put as you walk
 // past), and drifts up (bubbles, sparks) or down (snow), over and over.
 function updateAir3D(air) {
+  air.visible = !settings.lowDetail; // core/settings.js: Low detail 3D: none
+  if (!air.visible) return;
   const kind = theme.ground === "ice" ? "snow" : theme.ground === "lava" ? "sparks" : "bubbles";
   const look = { bubbles: ["#f0fbff", 0.7, 2.2], snow: ["#ffffff", 0.9, 1.3], sparks: ["#ffab40", 0.95, 0.9] }[kind];
   air.material.color.set(look[0]);
